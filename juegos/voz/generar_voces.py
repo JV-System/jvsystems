@@ -120,6 +120,21 @@ frase("bingo_jugador", "¡Se sumó uno más!", "¡Bienvenido a la mesa!", "¡Lle
 frase("bingo_a_una", "¡Ojo, ojo! Hay uno que está a una...", "¡Uyyy! ¡Alguien está a una nada más!", "¡Atenti, que esto se pone caliente! Hay uno a una.")
 frase("bingo_linea_ya", "¡La línea ya se cantó, che! Ahora vamos por el bingo.")
 
+# ---------- Dueños de la Ciudad ----------
+frase("salio_ciudad", "¡Salió Dueños de la Ciudad! A comprar barrios, que la ciudad es nuestra.")
+frase("ciudad_compra", "¡Compraste! Ahora sos dueño, eh.", "¡Vendido! Una masa de inversión.", "¡Tuyo! Que paguen alquiler los demás.")
+frase("ciudad_alquiler", "¡A pagar el alquiler, che!", "Uh... caíste en lo ajeno. ¡A garpar!", "¡Llegó la factura! Pagá el alquiler.")
+frase("ciudad_clasico", "¡Clásico! Sacaste doble en la cancha ajena: pagás el doble.")
+frase("ciudad_prenda", "¡Prenda! A ver, a ver... que la mesa decida.", "¡Uyyy, te tocó prenda!")
+frase("ciudad_inspector", "¡Te agarró el inspector! Derechito a la comisaría.", "¡Alto ahí! Para la comisaría, campeón.")
+frase("ciudad_sueldo", "¡Cobraste el sueldo! Doscientos pesitos.", "¡Pasaste por la salida! Sueldo cobrado.")
+frase("ciudad_quiebra", "¡Pah! Quebró... se fue a vivir al campo.")
+frase("ciudad_changa", "¡Changa! A ver qué te tocó...", "¡Carta de changa! Ojalá sea buena.")
+frase("ciudad_plaza", "¡Te llevaste el pozo de la plaza! Qué suerte, che.")
+frase("ciudad_mejora", "¡Mejora hecha! Esto ya es otro nivel.", "¡Inauguraste! Ahora el alquiler sale caro.")
+frase("ciudad_doble", "¡Doble! Tirás de nuevo.", "¡Sacaste doble, otra vez!")
+frase("ciudad_gana", "¡Tenemos dueño de la ciudad! ¡Aplausos para el más rico!")
+
 async def una(sem, clave, texto):
     destino = os.path.join(AQUI, clave + ".mp3")
     async with sem:
