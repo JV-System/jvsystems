@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>La Juntada · juegos para jugar en familia | JV Systems</title>
-<meta name="description" content="12 juegos de siempre y de ahora en un solo celu: Tutti Frutti con jurado por voz, Mímica, El Impostor, ¿Quién soy?, Sabelotodo y más. Hecho por JV Systems.">
+<meta name="description" content="13 juegos de siempre y de ahora en un solo celu: Tutti Frutti con jurado por voz, Mímica, El Impostor, ¿Quién soy?, Sabelotodo y más. Hecho por JV Systems.">
 <meta property="og:title" content="La Juntada · by JV Systems">
 <meta property="og:description" content="Juegos de siempre y de ahora, con jurado por voz. Un celu, toda la familia.">
 <meta property="og:image" content="https://jvsystems.com.ar/jvs-logo.png">
@@ -183,7 +183,7 @@ body.gated .app{visibility:hidden}
 /* ---------- En juego ---------- */
 .exit{position:fixed;top:max(12px,env(safe-area-inset-top));left:max(12px,calc(50% - 248px));z-index:60;width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:rgba(7,16,29,.6);backdrop-filter:blur(8px);font-size:16px}
 #stage{flex:1;display:flex;flex-direction:column;gap:14px}
-.top{display:flex;justify-content:flex-end;align-items:center;gap:8px;min-height:44px}
+.top{display:flex;justify-content:flex-end;align-items:center;gap:8px;min-height:44px;padding-left:52px;flex-wrap:wrap}
 .pill{border:1px solid var(--line);background:rgba(7,16,29,.5);backdrop-filter:blur(8px);border-radius:99px;padding:8px 14px;font:800 17px var(--disp);min-width:58px;text-align:center;font-variant-numeric:tabular-nums}
 .pill.hurry{background:var(--bad);border-color:var(--bad);animation:beat .5s infinite}
 .pill.live{font-size:12.5px;font-family:inherit;font-weight:800;color:#b5d1ff;background:rgba(47,128,255,.2);border-color:rgba(47,128,255,.4);display:flex;align-items:center;gap:6px}
@@ -296,6 +296,35 @@ body.gated .app{visibility:hidden}
 .count span{animation:pop .4s cubic-bezier(.2,1.6,.4,1);color:#fff;text-shadow:0 0 50px var(--c)}
 .count.word{font-size:19vw}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
+.roles2{display:grid;gap:10px}
+.role2{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:14px;align-items:center;text-align:left;border:1px solid var(--line);background:linear-gradient(135deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border-radius:22px;padding:16px}
+.role2 span{grid-row:1/3;font-size:40px}
+.role2 b{font:800 19px var(--disp)}
+.role2 small{color:var(--muted);font-size:13.5px;line-height:1.35}
+.role2:active{transform:scale(.98)}
+.ball{width:176px;height:176px;margin:2px auto 0;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 28%,#fff 0,#fde68a 18%,var(--c) 55%,#7c4a03 100%);box-shadow:0 30px 50px -24px #000,inset -10px -14px 30px rgba(0,0,0,.25)}
+.ball span{width:58%;height:58%;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;font:800 54px var(--disp);letter-spacing:-.03em;box-shadow:inset 0 -4px 10px rgba(0,0,0,.12)}
+.ball.roll{animation:roll .7s cubic-bezier(.2,1.3,.4,1)}
+@keyframes roll{from{transform:translateY(-60px) rotate(-260deg) scale(.5);opacity:0}}
+.callout{text-align:center;font:800 18px var(--disp);color:var(--accent2);min-height:24px}
+.recent{display:flex;gap:6px;justify-content:center;min-height:30px}
+.recent span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:800 13px var(--disp);background:rgba(255,255,255,.08);border:1px solid var(--line)}
+.board{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.board span{font:800 11px var(--disp);text-align:center;padding:6px 0;border-radius:7px;background:rgba(255,255,255,.04);color:#4f6283}
+.board span.on{background:var(--c);color:#1d1000}
+.bcard{background:#fff;color:var(--ink);border-radius:18px;padding:10px 10px 12px;box-shadow:0 20px 40px -24px #000;position:relative}
+.bcard::before{content:"";position:absolute;inset:0 0 auto;height:6px;border-radius:18px 18px 0 0;background:var(--c)}
+.bhead{display:flex;justify-content:space-between;font:800 12px var(--disp);color:#5b6b85;margin:4px 4px 8px;letter-spacing:.04em;text-transform:uppercase}
+.bhead .ok{color:#059669}
+.bgrid{display:grid;grid-template-columns:repeat(9,1fr);gap:3px}
+.bc{aspect-ratio:1/1.12;border-radius:8px;display:grid;place-items:center;font:800 clamp(13px,4vw,17px) var(--disp);background:#eef2f8;border:0;color:var(--ink);position:relative;padding:0}
+.bc.e{background:repeating-linear-gradient(45deg,#f5f7fb 0 4px,#e9edf5 4px 8px)}
+.bc.m::after{content:"";position:absolute;inset:7%;border-radius:50%;background:rgba(255,140,0,.6);mix-blend-mode:multiply;animation:pop .25s}
+.bc.hl{background:#a7f3d0;color:#064e3b}
+.claim{position:sticky;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 0 4px;background:linear-gradient(rgba(7,16,29,0),var(--bg) 40%);z-index:5}
+.claim .btn:disabled{opacity:.3}
+.bigcode{font:800 64px var(--disp);letter-spacing:.12em;color:#fff;text-shadow:0 0 30px var(--c)}
+.input.code{text-align:center;font:800 38px var(--disp);letter-spacing:.3em;text-transform:uppercase}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,160px);background:#fff;color:var(--ink);padding:12px 18px;border-radius:16px;font-weight:700;transition:transform .35s cubic-bezier(.2,1.4,.4,1);z-index:90;max-width:92vw;text-align:center;box-shadow:0 20px 40px -20px #000}
 .toast.show{transform:translate(-50%,0)}
 </style>
@@ -313,7 +342,7 @@ body.gated .app{visibility:hidden}
     <div class="hero">
       <h1>¿A qué jugamos <em>hoy?</em></h1>
       <p>Juegos de siempre y de ahora en un solo celu. Girá la ruleta o elegí abajo.</p>
-      <div class="stats"><span class="stat">🎲 12 juegos</span><span class="stat">👥 1 a 20</span><span class="stat">🎤 Jurado por voz</span><span class="stat">📴 Sin internet</span></div>
+      <div class="stats"><span class="stat">🎲 13 juegos</span><span class="stat">👥 1 a 20</span><span class="stat">🎤 Jurado por voz</span><span class="stat">📴 Sin internet</span></div>
       <div class="wheelWrap">
         <svg class="pointer" id="pointer" viewBox="0 0 28 34"><path d="M14 34 L2 8 Q0 2 6 2 L22 2 Q28 2 26 8 Z" fill="url(#pg)"/><defs><linearGradient id="pg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffb800"/><stop offset="1" stop-color="#ff8c00"/></linearGradient></defs></svg>
         <svg id="wheel" viewBox="0 0 300 300"></svg>
@@ -371,7 +400,7 @@ body.gated .app{visibility:hidden}
     <img class="glogo" src="../jvs-logo.png" alt="JV Systems">
     <div class="gk">by JV Systems</div>
     <h2>La Juntada</h2>
-    <p>Descargala gratis y usala como app: 12 juegos para la familia, con jurado por voz.</p>
+    <p>Descargala gratis y usala como app: 13 juegos para la familia, con jurado por voz.</p>
     <div class="gfeat"><span>📴 Sin internet</span><span>⚡ Abre al toque</span><span>🎤 Jurado por voz</span></div>
     <button class="btn brand" id="gInstall">📲 Descargar la app</button>
     <div id="gSteps"></div>
@@ -425,7 +454,10 @@ const GAMES={
     start:preferis},
   lobo:{e:"🐺",n:"El Lobo",tag:"Lobos contra aldeanos",era:"ahora",color:"#6366f1",min:6,max:16,dur:"15 min",
     rules:["Uno es el <b>narrador</b>: no juega y maneja el celu.","Se pasan el celu y cada uno ve su rol en secreto: lobo, vidente, médico o aldeano.","De noche los lobos atacan. De día todos debaten y votan a quién sacar.","Ganan los aldeanos si sacan a todos los lobos. Ganan los lobos si llegan a ser tantos como los aldeanos."],
-    opts:"players",pmin:5,pmax:15,start:lobo}
+    opts:"players",pmin:5,pmax:15,start:lobo},
+  bingo:{e:"🎱",n:"Bingo",tag:"Uno canta, todos con 3 cartones",era:"siempre",color:"#eab308",min:2,max:99,dur:"20 min",
+    rules:["Cada uno abre La Juntada en su celu y entra a <b>Bingo</b>.","Uno elige <b>Soy el que canta</b>: saca las bolillas y Mateo las canta en voz alta.","Los demás eligen <b>Soy jugador</b>: reciben 3 cartones y marcan los números que salen.","¿Completaste una fila? <b>¡LÍNEA!</b> ¿Cartón lleno? <b>¡BINGO!</b> El que canta lo verifica con tu código."],
+    opts:"bingo",start:s=>bingo(s)}
 };
 
 /* ======================= UTILIDADES ======================= */
@@ -592,6 +624,14 @@ function openGame(id){
       S.names.push(v);store.set("names",S.names);$("#nmIn").value="";$("#nmIn").focus();tone(880,.08,"triangle",.12);draw()};
     $("#nmAdd").onclick=add;$("#nmIn").addEventListener("keydown",e=>{if(e.key==="Enter")add()});draw();
   } else {$("#iGo").disabled=false;$("#iGo").textContent="▶ Jugar"}
+  if(g.opts==="bingo"){
+    o.innerHTML=`<div class="h3" style="margin-bottom:8px">¿Qué sos en este bingo?</div><div class="roles2">
+      <button class="role2" id="bCaller"><span>🎤</span><b>Soy el que canta</b><small>Un solo celu: saca las bolillas y Mateo las canta.</small></button>
+      <button class="role2" id="bPlayer"><span>🎟️</span><b>Soy jugador</b><small>Tus 3 cartones en tu celu. Marcás lo que sale.</small></button></div>`;
+    $("#bCaller").onclick=()=>{ac();click();G.bingoRole="caller";startGame()};
+    $("#bPlayer").onclick=()=>{ac();click();G.bingoRole="player";startGame()};
+  }
+  $("#iGo").hidden=g.opts==="bingo";
   show("intro");
 }
 $("#toHome").onclick=()=>{click();goHome()};
@@ -901,6 +941,99 @@ function rapidito(st){
         juryOn()?later(finishJ,700):finishJ()}},100);
   };
   ready();
+}
+
+/* ======================= BINGO ======================= */
+const BCALL={15:"¡La niña bonita!",22:"¡Los patitos!",33:"¡La edad de Cristo!",90:"¡El abuelo!"};
+const BABC="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function rngSeed(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+const newBCode=()=>Array.from({length:4},()=>BABC[Math.random()*BABC.length|0]).join("");
+function bCard(r){ // cartón de 90 bolillas: 3 filas x 9 columnas, 5 números por fila, cada columna con su decena
+  let rows;
+  for(;;){rows=[0,1,2].map(()=>{const c=[...Array(9).keys()];for(let i=8;i>0;i--){const j=r()*(i+1)|0;[c[i],c[j]]=[c[j],c[i]]}return c.slice(0,5)});
+    const cnt=Array(9).fill(0);rows.forEach(rw=>rw.forEach(c=>cnt[c]++));if(cnt.every(x=>x>=1))break}
+  const g=[0,1,2].map(()=>Array(9).fill(0));
+  for(let c=0;c<9;c++){const rw=[0,1,2].filter(i=>rows[i].includes(c)),lo=c===0?1:c*10,hi=c===8?90:c*10+9,pool=[];for(let n=lo;n<=hi;n++)pool.push(n);
+    const pk=rw.map(()=>pool.splice(r()*pool.length|0,1)[0]).sort((a,b)=>a-b);rw.forEach((ri,k)=>g[ri][c]=pk[k])}
+  return g;
+}
+const bCards=code=>{const r=rngSeed(hashStr("juntada-bingo-"+code));return[0,1,2].map(()=>bCard(r))};
+const bStatus=(g,set)=>{const lines=g.filter(row=>row.filter(Boolean).every(n=>set.has(n))).length;return{lines,full:lines===3}};
+function bCardHTML(g,i,{marks,called}={}){const set=marks||called,s=set?bStatus(g,set):{lines:0,full:false};
+  return`<div class="bcard"><div class="bhead"><span>Cartón ${i+1}</span><span class="${s.lines?"ok":""}">${s.full?"🎉 ¡Lleno!":s.lines?`✔ ${s.lines} línea${s.lines>1?"s":""}`:""}</span></div><div class="bgrid">${g.flat().map(n=>n?`<button class="bc ${marks&&marks.has(n)?"m":""} ${called&&called.has(n)?"hl":""}" data-n="${n}">${n}</button>`:`<div class="bc e"></div>`).join("")}</div></div>`}
+const BU={uno:1,un:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9};
+const BT={diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiuno:21,veintiun:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29};
+const BD={treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90};
+function parseNums(t){const out=new Set();(String(t).match(/\b\d{1,2}\b/g)||[]).forEach(x=>{const n=+x;if(n>=1&&n<=90)out.add(n)});
+  const w=norm(t).split(" ");for(let i=0;i<w.length;i++){if(BT[w[i]])out.add(BT[w[i]]);else if(BD[w[i]]){let n=BD[w[i]];if(w[i+1]==="y"&&BU[w[i+2]]){n+=BU[w[i+2]];i+=2}out.add(n)}}return out}
+function bingo(st){G.bingoRole==="caller"?bingoCaller(st):bingoPlayer(st)}
+
+function bingoCaller(st){
+  let B=store.get("bingo.caller",null),auto=false;
+  const fresh=()=>{B={bag:shuffle(Array.from({length:90},(_,i)=>i+1)),called:[]};store.set("bingo.caller",B)};
+  if(!B||!Array.isArray(B.bag))fresh();
+  const sched=()=>later(()=>{if(auto)next()},8500);
+  const draw=(roll)=>{const called=new Set(B.called),last=B.called[B.called.length-1];
+    st.innerHTML=`<div class="top"><div class="pill">🎱 ${B.called.length}/90</div></div>
+      <div class="ball ${roll?"roll":""}"><span>${last||"?"}</span></div>
+      <div class="callout">${last?(BCALL[last]||"&nbsp;"):"¡Cuando estén todos, sacá la primera!"}</div>
+      <div class="recent">${B.called.slice(-6,-1).reverse().map(n=>`<span>${n}</span>`).join("")}</div>
+      <button class="btn" id="bDraw" ${B.bag.length?"":"disabled"}>🎱 Sacar bolilla</button>
+      <div class="row2"><button class="btn ghost sm" id="bAuto">${auto?"⏸ Pausar":"▶ Automático"}</button><button class="btn light sm" id="bClaim">✋ ¡Cantaron!</button></div>
+      <div class="h3">Tablero</div><div class="board">${Array.from({length:90},(_,i)=>`<span class="${called.has(i+1)?"on":""}">${i+1}</span>`).join("")}</div>
+      <button class="link" id="bNew">🔄 Empezar un bingo nuevo</button>`;
+    $("#bDraw").onclick=()=>{auto=false;stopTimers();next()};
+    $("#bAuto").onclick=()=>{auto=!auto;click();stopTimers();if(auto)next();else draw()};
+    $("#bClaim").onclick=()=>{auto=false;stopTimers();verify()};
+    $("#bNew").onclick=()=>{if(!confirm("¿Empezar un bingo nuevo? Se borran las bolillas que salieron."))return;auto=false;stopTimers();fresh();say("bingo_arranca");draw()};
+  };
+  const next=()=>{if(!B.bag.length){auto=false;say("bingo_fin");draw();return}
+    const n=B.bag.pop();B.called.push(n);store.set("bingo.caller",B);tone(300,.25,"triangle",.12,0,900);vib(30);say("bingo_"+n);draw(true);if(auto)sched()};
+  const verify=()=>{say("bingo_verifico");
+    st.innerHTML=`<div class="jhead"><div class="k">✋ Verificación</div><h2>¿Quién cantó?</h2><p>Pedile el código de 4 letras que tiene en su celu</p></div>
+      <input class="input code" id="vc" maxlength="4" placeholder="ABCD" autocapitalize="characters" autocomplete="off" spellcheck="false">
+      <button class="btn" id="vgo">Verificar</button><div id="vres" style="display:flex;flex-direction:column;gap:10px"></div><div class="spacer"></div><button class="btn ghost" id="vback">← Seguir cantando</button>`;
+    $("#vc").focus();$("#vback").onclick=()=>{click();draw()};
+    const go=()=>{const code=$("#vc").value.trim().toUpperCase();
+      if(code.length!==4||[...code].some(c=>!BABC.includes(c))){toast("El código tiene 4 letras o números");return}
+      const called=new Set(B.called),cards=bCards(code),ss=cards.map(g=>bStatus(g,called)),best=ss.some(x=>x.full)?"bingo":ss.some(x=>x.lines)?"linea":"nada";
+      say(best==="bingo"?"bingo_ok":best==="linea"?"bingo_linea_ok":"bingo_falsa");
+      if(best==="bingo"){fanfare();confetti(220)}else if(best==="linea"){ding();confetti(80)}else nope();
+      $("#vres").innerHTML=`<div class="verdict ${best==="nada"?"bad":"ok"}"><span>Código ${code}</span><b>${best==="bingo"?"🎉 ¡BINGO válido!":best==="linea"?"✔ ¡Línea válida!":"✗ Falsa alarma"}</b><span>${ss.map((x,i)=>`Cartón ${i+1}: ${x.full?"lleno":x.lines?x.lines+" línea"+(x.lines>1?"s":""):"nada"}`).join(" · ")}</span></div>`+cards.map((g,i)=>bCardHTML(g,i,{called})).join("")};
+    $("#vgo").onclick=go;$("#vc").addEventListener("keydown",e=>{if(e.key==="Enter")go()});
+  };
+  if(!B.called.length)say("bingo_arranca");
+  draw();
+}
+
+function bingoPlayer(st){
+  let P=store.get("bingo.player",null);
+  if(!P||!P.code){P={code:newBCode(),marks:[]};store.set("bingo.player",P)}
+  let cards=bCards(P.code),marks=new Set(P.marks),listening=false,all=new Set(cards.flat(2).filter(Boolean));
+  const save=()=>{P.marks=[...marks];store.set("bingo.player",P)};
+  const upd=()=>{const ss=cards.map(g=>bStatus(g,marks));$("#cL").disabled=!ss.some(x=>x.lines);$("#cB").disabled=!ss.some(x=>x.full);
+    $$("#stage .bcard").forEach((c,i)=>{const h=c.querySelector(".bhead span:last-child"),x=ss[i];h.className=x.lines?"ok":"";h.textContent=x.full?"🎉 ¡Lleno!":x.lines?`✔ ${x.lines} línea${x.lines>1?"s":""}`:""})};
+  const mark=(n,on)=>{if(on)marks.add(n);else marks.delete(n);save();$$(`#stage .bc[data-n="${n}"]`).forEach(b=>b.classList.toggle("m",marks.has(n)));upd()};
+  const claim=kind=>{say(kind==="bingo"?"canto_bingo":"canto_linea");vib([100,50,100,50,200]);if(kind==="bingo")confetti(160);
+    const a=document.createElement("div");a.className="alarm";
+    a.innerHTML=`<div class="ae">${kind==="bingo"?"🎉":"✋"}</div><h2>¡${kind==="bingo"?"BINGO":"LÍNEA"}!</h2><p class="hint">Decile al que canta tu código:</p><div class="bigcode">${P.code}</div><button class="btn ghost" style="max-width:420px">Volver a mis cartones</button>`;
+    document.body.appendChild(a);a.querySelector(".btn").onclick=()=>a.remove()};
+  const listen=()=>{listening=!listening;click();EARS.forEach(e=>e.stop());
+    if(listening){ear({continuous:true,onText:ev=>{for(let k=ev.resultIndex;k<ev.results.length;k++){if(!ev.results[k].isFinal)continue;
+      parseNums(ev.results[k][0].transcript).forEach(n=>{if(all.has(n)&&!marks.has(n)){mark(n,true);tone(900,.06,"triangle",.1);toast(`🎤 Marqué el ${n}`)}})}}})}
+    draw()};
+  const draw=()=>{st.innerHTML=`<div class="top">${juryOn()?`<button class="pill ${listening?"live":""}" id="bListen">${listening?"Marcando solo":"🎤 Marcar escuchando"}</button>`:""}<div class="pill">🎟️ ${P.code}</div></div>
+      <div class="label">Tus 3 cartones · tocá los números que salen</div>
+      ${cards.map((g,i)=>bCardHTML(g,i,{marks})).join("")}
+      <div class="claim"><button class="btn ghost" id="cL">✋ ¡LÍNEA!</button><button class="btn" id="cB">🎉 ¡BINGO!</button></div>
+      <button class="link" id="bNewP">🔄 Pedir cartones nuevos</button>`;
+    $$("#stage .bc[data-n]").forEach(b=>b.onclick=()=>{const n=+b.dataset.n,on=!marks.has(n);mark(n,on);tone(on?900:500,.05,"triangle",.1);vib(12)});
+    $("#cL").onclick=()=>claim("linea");$("#cB").onclick=()=>claim("bingo");
+    if($("#bListen"))$("#bListen").onclick=listen;
+    $("#bNewP").onclick=()=>{if(!confirm("¿Cartones nuevos? Se borran tus marcas."))return;P={code:newBCode(),marks:[]};store.set("bingo.player",P);cards=bCards(P.code);marks=new Set();all=new Set(cards.flat(2).filter(Boolean));draw()};
+    upd()};
+  draw();
 }
 
 /* ======================= APP INSTALABLE Y SIN INTERNET ======================= */
