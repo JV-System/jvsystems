@@ -1,8 +1,10 @@
 /* La Juntada · service worker: guarda la app en el celu para jugar sin internet.
    Cuando cambies index.html, contenido.js o diccionario.js, subí el número de VERSION
    para que los celus que ya la tienen descarguen la versión nueva. */
-const VERSION = "juntada-v3";
-const CORE = ["./", "./index.html", "./contenido.js", "./diccionario.js", "./manifest.webmanifest", "../jvs-icon.png", "../jvs-logo.png"];
+const VERSION = "juntada-v4";
+importScripts("voz/lista.js"); // define self.VOZ con los audios de la voz uruguaya
+const CORE = ["./", "./index.html", "./contenido.js", "./diccionario.js", "./voz/lista.js", "./manifest.webmanifest", "../jvs-icon.png", "../jvs-logo.png"]
+  .concat(Object.values(self.VOZ || {}).map(f => "./voz/" + f));
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
