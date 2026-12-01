@@ -1,7 +1,7 @@
 /* La Juntada · service worker: guarda la app en el celu para jugar sin internet.
    Cuando cambies index.html, contenido.js o diccionario.js, subí el número de VERSION
    para que los celus que ya la tienen descarguen la versión nueva. */
-const VERSION = "juntada-v1";
+const VERSION = "juntada-v2";
 const CORE = ["./", "./index.html", "./contenido.js", "./diccionario.js", "./manifest.webmanifest", "../jvs-icon.png", "../jvs-logo.png"];
 
 self.addEventListener("install", e => {
