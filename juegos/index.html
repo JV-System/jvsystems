@@ -20,7 +20,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   color-scheme:dark;
@@ -549,11 +549,11 @@ body.gated .app{visibility:hidden}
 const TUTTI_DICT_CATS=["Nombre","Animal","Color","Fruta o verdura","País","Comida","Profesión","Deporte","Parte del cuerpo"];
 const TUTTI_OPEN=["Cosa","Marca","Famoso o famosa","Película o serie","Ciudad"];
 const GAMES={
-  truco:{e:"🃏",n:"Truco",cat:"cartas",nuevo:1,tag:"Contra Mateo o en vivo, cada uno con sus cartas",era:"siempre",color:"#16a34a",min:1,max:4,dur:"20 min",
-    rules:["Truco de 40 cartas, <b>sin flor</b>, a 15 o a 30. Mano a mano o en parejas (2 contra 2).","<b>Contra Mateo</b>: vos contra el celu, sin internet. <b>En vivo</b>: cada uno ve sus 3 cartas en su propio celu.","Cantá <b>Envido</b> en la primera, <b>Truco</b> cuando te dé el cuero y, si viene mal, <b>al mazo</b>. El celu cuenta los tantos y anota solo.","De mayor a menor: ancho de espada, ancho de basto, 7 de espada, 7 de oro, los 3, los 2, anchos falsos, 12, 11, 10, 7 falsos, 6, 5 y 4."],
+  truco:{e:"🃏",n:"Truco",cat:"cartas",nuevo:1,tag:"Contra Juance o en vivo, cada uno con sus cartas",era:"siempre",color:"#16a34a",min:1,max:4,dur:"20 min",
+    rules:["Truco de 40 cartas, <b>sin flor</b>, a 15 o a 30. Mano a mano o en parejas (2 contra 2).","<b>Contra Juance</b>, el gaucho del celu, sin internet. <b>En vivo</b>: cada uno ve sus 3 cartas en su propio celu.","Cantá <b>Envido</b> en la primera, <b>Truco</b> cuando te dé el cuero y, si viene mal, <b>al mazo</b>. El celu cuenta los tantos y anota solo.","De mayor a menor: ancho de espada, ancho de basto, 7 de espada, 7 de oro, los 3, los 2, anchos falsos, 12, 11, 10, 7 falsos, 6, 5 y 4."],
     opts:"truco",start:s=>trucoStart(s)},
   anotador:{e:"📝",n:"Anotador de Truco",cat:"cartas",nuevo:1,tag:"Fósforos y cantos para el mazo de verdad",era:"siempre",color:"#c2410c",min:2,max:6,dur:"libre",
-    rules:["Para jugar con cartas de verdad: el celu lleva los puntos con fósforos, a 15 o a 30.","Tocá <b>＋1</b> o los fósforos para sumar (−1 si te equivocaste). Tocá el nombre para cambiarlo.","¿Querés ponerle onda? Tocá un canto y Mateo lo grita por vos 🎙️"],
+    rules:["Para jugar con cartas de verdad: el celu lleva los puntos con fósforos, a 15 o a 30.","Tocá <b>＋1</b> o los fósforos para sumar (−1 si te equivocaste). Tocá el nombre para cambiarlo.","¿Querés ponerle onda? Tocá un canto y Juance lo grita por vos 🎙️"],
     start:s=>tqAnotador(s)},
   quien:{e:"🤳",n:"¿Quién soy?",tag:"Celu en la frente y a adivinar",era:"ahora",top:1,jury:1,color:"#06b6d4",min:2,max:20,dur:"1 min",
     rules:["Uno se pone el celu en la frente, con la pantalla para afuera.","Los demás le dan pistas sin decir la palabra.","Tocá a la <b>derecha</b> si acertó y a la <b>izquierda</b> para pasar. Si el jurado escucha la respuesta, la marca solo."],
@@ -751,6 +751,7 @@ function openGame(id){
     else j.innerHTML=`<div class="jury"><div class="je">🧑‍⚖️</div><div><b>Jurado a mano</b><small>Este navegador no permite reconocer la voz (probá con Chrome). Se corrige tocando botones.</small></div></div>`;
   }
   const o=$("#iOpts");o.innerHTML="";
+  if(window.tqHeroIntro)tqHeroIntro(id==="truco"||id==="anotador",id==="truco"?"Truco":"Anotador");
   if(g.opts==="quien"){
     o.innerHTML=`<div class="h3" style="margin-bottom:8px">Categoría</div><div class="opts">${[...Object.keys(QUIEN),"🎲 Mezcla"].map(c=>`<button class="chip ${c===G.cat?"on":""}">${c}</button>`).join("")}</div>`;
     o.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{G.cat=b.textContent;click();o.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b))});
@@ -783,7 +784,7 @@ function openGame(id){
   }
   if(g.opts==="truco"){
     o.innerHTML=`<div class="h3" style="margin-bottom:8px">🃏 ¿Cómo jugamos?</div><div class="roles2">
-      <button class="role2" id="tLocal"><span>🧉</span><b>Contra Mateo</b><small>Vos contra el celu, sin internet. Ideal para aprender o practicar.</small></button>
+      <button class="role2" id="tLocal"><span>🤠</span><b>Contra Juance</b><small>El gaucho de la pulpería, sin internet. Ideal para aprender o practicar.</small></button>
       <button class="role2" id="tHost"><span>🎤</span><b>Armar mesa en vivo <span class="tagvivo">con internet</span></b><small>Mano a mano o en parejas: cada uno ve sus cartas en su celu.</small></button>
       <button class="role2" id="tJoin"><span>🎟️</span><b>Unirme a una mesa</b><small>Con el código o el QR del que la armó.</small></button></div>`;
     const go=r=>()=>{ac();click();G.trucoRole=r;startGame()};
@@ -1258,6 +1259,7 @@ function tickC(){cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>
   raf=parts.length?requestAnimationFrame(tickC):null;if(!raf)cx.clearRect(0,0,innerWidth,innerHeight)}
 </script>
 <script src="bingo-vivo.js"></script>
+<script src="truco-arte.js"></script>
 <script src="truco.js"></script>
 <!-- <script src="ciudad.js"></script>  (Dueños de la Ciudad, oculto por ahora) -->
 </body>

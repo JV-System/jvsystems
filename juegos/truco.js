@@ -1,8 +1,8 @@
 /* La Juntada · Truco (argentino, 40 cartas, sin flor) y Anotador de Truco.
-   - Contra Mateo: vos contra el celu, sin internet.
+   - Contra Juance: vos contra el gaucho del celu, sin internet.
    - En vivo: el que crea la mesa es el "árbitro" (su celu aplica las reglas); cada uno ve SOLO sus cartas.
      Firebase: truco/{código}: host, creada, cfg, pub/j (mesa pública en JSON), manos/{uid} (privadas), jugadores, acc (jugadas).
-   - Anotador: para jugar con el mazo de verdad; fósforos y cantos con la voz de Mateo. */
+   - Anotador: para jugar con el mazo de verdad; fósforos y cantos con voz. */
 
 // <LOGICA> (reglas puras: se prueban en node sin navegador)
 const TQ_PALOS=["e","b","o","c"],TQ_NUMS=[1,2,3,4,5,6,7,10,11,12];
@@ -83,7 +83,7 @@ function tqAccion(s,seat,a){const L=tqLegal(s,seat),team=seat%2,otro=1-team,p=s.
   }
   return false}
 function tqPub(s){const {hands,orig,...r}=s;return r}
-// Mateo: jugador del celu (simple, con algo de picardía y mentira)
+// Juance: jugador del celu (simple, con algo de picardía y mentira)
 function tqBot(s,seat){const L=tqLegal(s,seat),h=s.hands[seat],team=seat%2,p=s.pend,tanto=tqTanto(s.orig[seat]),r=Math.random();
   const rk=h.map(tqRank).sort((a,b)=>b-a),max=rk[0]||0,gan=s.bazas.filter(x=>x===team).length,per=s.bazas.filter(x=>x===1-team).length;
   const fuerza=max+(rk[1]||0)*.5+gan*6-per*6;
@@ -105,92 +105,135 @@ function tqBot(s,seat){const L=tqLegal(s,seat),h=s.hands[seat],team=seat%2,p=s.p
   return{t:"jugar",c:asc.find(c=>tqRank(c)>tqRank(mejor.c))||asc[0]}}
 // </LOGICA>
 
-/* ======================= Dibujo: cartas españolas y fósforos ======================= */
-const TQ_SVG={
-  o:`<circle cx="20" cy="20" r="15" fill="#f2b705" stroke="#a66f00" stroke-width="2"/><circle cx="20" cy="20" r="8.5" fill="none" stroke="#a66f00" stroke-width="2"/><circle cx="20" cy="20" r="3" fill="#a66f00"/>`,
-  c:`<path d="M9 6h22c0 9-4 14.5-9 15.5V28h5.5v5h-15v-5H18v-6.5C13 20.5 9 15 9 6z" fill="#d62828" stroke="#7a1010" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 9h16" stroke="#ffd166" stroke-width="2"/>`,
-  e:`<path d="M20 2l3.2 5.5V27h-6.4V7.5z" fill="#cfe0f2" stroke="#2c4a70" stroke-width="1.6" stroke-linejoin="round"/><rect x="10.5" y="26.5" width="19" height="4" rx="2" fill="#2c4a70"/><rect x="18.2" y="30" width="3.6" height="6" fill="#7a4b1d"/><circle cx="20" cy="37.2" r="2.2" fill="#f2b705"/>`,
-  b:`<path d="M16.5 37.5c-1.5-8-.5-17 .8-26.5-1.3-3.5.6-8 3.9-8s5.2 4.3 3.9 8c.2 9.5-.3 18.5-2.3 26.5z" fill="#5f9e32" stroke="#25501a" stroke-width="1.6" stroke-linejoin="round"/><circle cx="18.6" cy="15" r="1.7" fill="#25501a"/><circle cx="22.4" cy="22" r="1.7" fill="#25501a"/><circle cx="19.2" cy="29" r="1.7" fill="#25501a"/>`};
-const TQ_COL={o:"#a66f00",c:"#c1121f",e:"#1d4f8a",b:"#2f6b1c"};
-function tqCard(cd,cls=""){const n=tqN(cd),p=tqP(cd),lab=n===10?"SOTA":n===11?"CABALLO":n===12?"REY":(cd==="1e"||cd==="1b")?"ANCHO":"";
-  return`<div class="tcard ${cls}" data-c="${cd}" style="--tc:${TQ_COL[p]}"><span class="tn">${n}</span><svg viewBox="0 0 40 40">${TQ_SVG[p]}</svg><span class="tn tn2">${n}</span>${lab?`<span class="tl">${lab}</span>`:""}</div>`}
-// Fósforos: cuadradito de 4 + uno cruzado = 5. Una fila = 15 (a 30: malas arriba, buenas abajo).
-function tqFos(n,meta){const rows=meta/15;let s="",y=2;
-  for(let r=0;r<rows;r++){for(let g=0;g<3;g++){const k=Math.max(0,Math.min(5,n-(r*15+g*5))),x=2+g*36,S=26;
-      const L=[[x,y+S,x,y],[x,y,x+S,y],[x+S,y,x+S,y+S],[x+S,y+S,x,y+S],[x,y+S,x+S,y]];
-      L.forEach((l,j)=>{const on=j<k;s+=`<line x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}" stroke="${on?"#f3d9a4":"rgba(255,255,255,.1)"}" stroke-width="3.2" stroke-linecap="round"/>`+(on?`<circle cx="${l[2]}" cy="${l[3]}" r="2.8" fill="#e0482b"/>`:"")})}
-    y+=26;if(r<rows-1){y+=14;s+=`<line x1="0" y1="${y-7}" x2="104" y2="${y-7}" stroke="rgba(255,255,255,.28)" stroke-dasharray="3 3"/>`}}
-  return`<svg class="fos" viewBox="-2 -2 108 ${y+4}">${s}</svg>`}
+// <FRASES> (las graba voz/generar_voces.py con la voz uruguaya; Juance es el gaucho de la pulpería)
+const TQ_FRASES={
+  salio_truco:"¡Salió el Truco! A ver quién miente mejor, paisano.",
+  salio_anotador:"¡Salió el Anotador de Truco! Saquen el mazo, que yo llevo los fósforos.",
+  truco_hola:["¡Buenas, buenas! Soy Juance. Siéntese, que el mate está caliente.","¡Bienvenido a la pulpería! Juance lo espera para un truquito.","¡Arrime la silla, paisano! A ver qué cartas le tocan."],
+  truco_truco:["¡Truco!","¡Truco, paisano!","¡Le canto truco, compadre!"],
+  truco_retruco:["¡Quiero retruco!","¡Quiero retruco, y aguántese esa!"],
+  truco_vale4:["¡Quiero vale cuatro!","¡Vale cuatro, y que sea lo que Dios quiera!"],
+  truco_envido:["¡Envido!","Envido, ¿eh?","Le canto envido, amigazo."],
+  truco_real:["¡Real envido!","¡Real envido, mi viejo!"],
+  truco_falta:["¡Falta envido!","¡Falta envido, a todo o nada!"],
+  truco_quiero:["¡Quiero!","¡Quiero, quiero!","Dale nomás... quiero."],
+  truco_noquiero:["No quiero.","Ni a palos, no quiero.","Pah... no quiero."],
+  truco_mazo:["Me voy al mazo.","Al mazo... con estas cartas ni el diablo."],
+  truco_buenas:["Son buenas.","Son buenas, son buenas...","Son buenas, qué le vamos a hacer."],
+  truco_parda:["¡Parda!","¡Pardas, che!"],
+  truco_mano_gana:["¡Esta es mía, paisano!","¡Se la llevó el gaucho!","¡Ta! Me la llevo para el rancho."],
+  truco_mano_pierde:["Bien jugada, compadre.","Uh... esa me dolió en el alma.","Ta, ta... la próxima es mía."],
+  truco_buenas15:["¡Entraron en las buenas!","¡Ya están en las buenas, che!"],
+  truco_partida:"¡Se terminó el partido! ¡Aplausos para los ganadores!",
+  truco_juance_gana:["¡Le gané, paisano! Vaya a practicar al galpón y vuelva.","¡Partido para Juance! ¿Quiere la revancha?"],
+  truco_juance_pierde:["Me ganó, compadre... pero quiero la revancha, eh.","¡Pah, qué paliza! Se nota que tiene calle."],
+  truco_sala:"¡Mesa de truco abierta! Arrimen las sillas, que se viene lindo.",
+  truco_arranca:"¡Se reparte! Que gane el que mejor miente."};
+[0,1,2,3,4,5,6,7,20,21,22,23,24,25,26,27,28,29,30,31,32,33].forEach(n=>TQ_FRASES["truco_t_"+n]=n>=20?`¡Tengo ${n}!`:`Tengo ${n}.`);
+// </FRASES>
+let tqUlt="";
+function tqVoz(key){const v=TQ_FRASES[key];if(v==null)return"";let k=key,txt=v;
+  if(Array.isArray(v)){let i;do{i=Math.random()*v.length|0}while(v.length>1&&key+"__"+(i+1)===tqUlt);k=key+"__"+(i+1);txt=v[i]}
+  tqUlt=k;say(k);return txt}
+function tqDice(txt,ms=2900){if(!txt)return;$$(".tq-dice").forEach(x=>x.remove());const d=document.createElement("div");d.className="tq-dice";
+  d.innerHTML=`<p>${esc(txt)}</p>${TQ_JUANCE}`;document.body.appendChild(d);setTimeout(()=>d.classList.add("out"),ms);setTimeout(()=>d.remove(),ms+450)}
+// Pantalla de entrada (intro) con la pulpería
+function tqHeroIntro(on,titulo){let h=$("#tqHero");$("#intro").classList.toggle("tq-intro",!!on);
+  if(!on){if(h)h.hidden=true;return}
+  if(!h){h=document.createElement("div");h.id="tqHero";h.className="tq-hero";$("#intro .ihero").before(h)}
+  h.hidden=false;h.innerHTML=`${tqPulperia()}<div class="tq-hero-t"><b>${titulo}</b><span>en la pulpería de Juance</span></div>`;tqAmbiente()}
 
-(function(){const css=`
+(function(){const RYE="'Rye',Georgia,serif",GU=`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='9'%3E%3Crect width='18' height='9' fill='%239b1c1c'/%3E%3Cpath d='M0 4.5L4.5 0 9 4.5 4.5 9z' fill='%23111'/%3E%3Cpath d='M9 4.5L13.5 0 18 4.5 13.5 9z' fill='%23f5efe0'/%3E%3Cpath d='M2.5 4.5l2-2 2 2-2 2z' fill='%23f5efe0'/%3E%3Cpath d='M11.5 4.5l2-2 2 2-2 2z' fill='%23111'/%3E%3C/svg%3E")`,css=`
+body.tq-on::before{opacity:1!important;background:linear-gradient(rgba(18,9,3,.45),rgba(18,9,3,.88)),repeating-linear-gradient(90deg,#5b3a22 0 38px,#4b2f1b 38px 40px,#664229 40px 78px,#462b18 78px 80px)!important}
+body.tq-on::after{display:none}
+.tq-intro .ihero{display:none}
+.tq-hero{position:relative;border-radius:20px;overflow:hidden;border:3px solid #4a2c16;box-shadow:0 20px 40px -16px #000;animation:pop .5s}
+.tq-hero .pulperia{display:block;width:100%;height:auto}
+.tq-hero-t{position:absolute;left:0;right:0;bottom:0;padding:6px 12px 8px;text-align:center;background:linear-gradient(transparent,rgba(20,10,4,.85))}
+.tq-hero-t b{display:block;font:400 40px/1 ${RYE};color:#f6d77a;text-shadow:0 3px 0 #3a1a08,0 0 18px rgba(246,196,49,.4);letter-spacing:.04em}
+.tq-hero-t span{font:700 13px var(--disp);color:#f3e2bf;letter-spacing:.06em}
 .tq-score{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch}
-.tq-team{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:8px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
-.tq-team small{font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tq-team b{font:800 26px/1 var(--disp)}
-.tq-team.me{border-color:var(--c);box-shadow:0 0 0 1px var(--c) inset}
-.tq-team .fos{width:76px;height:auto}
-.tq-meta{display:grid;place-items:center;text-align:center;color:var(--muted);font-size:12px;font-weight:700}
-.tq-meta b{font:800 20px var(--disp);color:var(--text)}
-.tq-mesa{background:radial-gradient(120% 90% at 50% 0,#1f7a46,#0f4a2a);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:10px;display:flex;flex-direction:column;gap:6px;box-shadow:inset 0 0 40px rgba(0,0,0,.35)}
-.tq-row{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,46px);gap:6px;align-items:center}
-.tq-row.amigo .tq-who b{color:#ffe08a}
+.tq-team{background:linear-gradient(#f5ead0,#e4d2aa);color:#3a2414;border-radius:6px 6px 16px 16px;padding:7px 10px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:0 10px 20px -10px #000,inset 0 -2px 0 rgba(0,0,0,.08)}
+.tq-team small{font-weight:800;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#7a5a3a;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tq-team b{font:400 26px/1 ${RYE};color:#3a2414}
+.tq-team.me{box-shadow:0 0 0 3px #f6c431,0 10px 20px -10px #000}
+.tq-team .fos{width:62px;height:auto}
+.tq-meta{display:grid;place-items:center;text-align:center;color:#e8d3a8;font-size:12px;font-weight:700}
+.tq-meta b{font:400 22px ${RYE};color:#f6d77a}
+.tq-mesa{position:relative;background:radial-gradient(ellipse at 50% 15%,rgba(255,220,160,.25),transparent 70%),repeating-linear-gradient(0deg,#8a5a32 0 13px,#7d5029 13px 14px,#93633a 14px 27px,#784c27 27px 28px);border-radius:14px;padding:17px 10px 15px;display:flex;flex-direction:column;gap:6px;box-shadow:inset 0 0 34px rgba(0,0,0,.5),0 16px 30px -14px #000}
+.tq-mesa::before,.tq-mesa::after{content:"";position:absolute;left:0;right:0;height:9px;background:${GU} repeat-x;background-size:18px 9px}
+.tq-mesa::before{top:0;border-radius:14px 14px 0 0}.tq-mesa::after{bottom:0;border-radius:0 0 14px 14px}
+.tq-row{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,52px);gap:6px;align-items:center}
+.tq-row.amigo .tq-who b{color:#f6d77a}
 .tq-who{position:relative;display:flex;align-items:center;gap:6px;min-width:0}
-.tq-who i{font-style:normal;font-size:22px}
-.tq-who span{min-width:0;display:flex;flex-direction:column}
-.tq-who b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tq-who small{font-size:11px;color:#cfe8d6;opacity:.8}
-.tq-who.turn b::before{content:"▶ ";color:#ffb800}
-.tq-bub{position:absolute;left:24px;top:-14px;z-index:2;background:#fff;color:#111;font:800 12px var(--disp);font-style:normal;border-radius:12px 12px 12px 3px;padding:3px 8px;white-space:nowrap;box-shadow:0 6px 14px rgba(0,0,0,.4);animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
-.tslot{width:46px;height:68px;border-radius:8px;border:1.5px dashed rgba(255,255,255,.18)}
-.tq-foot{min-height:18px}
-.tq-bz{font-size:10.5px;font-weight:800;text-align:center;color:#e7f5ec;opacity:.85;white-space:nowrap}
-.tq-bz.ok{color:#9dffb8}.tq-bz.ko{color:#ffb4a8}
-.tcard{position:relative;width:92px;height:136px;border-radius:12px;background:linear-gradient(160deg,#fffdf6,#f1e9d6);color:var(--tc);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 22px -10px #000,inset 0 0 0 2px rgba(0,0,0,.06);flex:none;user-select:none;transition:transform .15s,box-shadow .15s,opacity .2s}
-.tcard svg{width:56%;height:auto}
-.tcard .tn{position:absolute;top:5px;left:8px;font:800 22px/1 var(--disp)}
-.tcard .tn2{top:auto;left:auto;bottom:5px;right:8px;transform:rotate(180deg)}
-.tcard .tl{position:absolute;top:8px;right:7px;text-align:right;font:800 8.5px var(--disp);letter-spacing:.12em;opacity:.75}
-.tcard.sm{width:46px;height:68px;border-radius:8px;box-shadow:0 6px 12px -6px #000}
-.tcard.sm .tn{font-size:12px;top:3px;left:4px}.tcard.sm .tn2,.tcard.sm .tl{display:none}
-.tcard.sm.won{box-shadow:0 0 0 3px #ffb800,0 6px 14px -4px #000}
-.tq-hand{display:flex;justify-content:center;gap:10px;padding-top:14px;min-height:150px}
-.tq-hand .tcard.sel{transform:translateY(-16px) scale(1.04);box-shadow:0 0 0 3px var(--c),0 18px 30px -10px #000}
-.tq-hand .tcard.dis{opacity:.6}
+.tq-who i{font-style:normal;font-size:22px;line-height:1}.tq-who .juance{width:32px;height:32px;display:block}
+.tq-who span{min-width:0;display:flex;flex-direction:column;gap:2px}
+.tq-who b{font-size:14px;color:#fff3d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
+.tq-who small{font-size:11px;color:#f0d9b0;text-shadow:0 1px 2px #000}
+.tq-who.turn b::before{content:"▶ ";color:#f6c431}
+.tq-who .tq-backs{display:flex;flex-direction:row;gap:2px;margin-top:1px}.tq-backs i{width:9px;height:13px;border-radius:2px;background:#7f1d1d;border:1px solid #f6c431;box-shadow:0 1px 2px #000}
+.tq-bub{position:absolute;left:26px;top:-15px;z-index:2;background:#fff8e6;color:#2a1a10;font:800 12px var(--disp);font-style:normal;border-radius:12px 12px 12px 3px;padding:3px 8px;white-space:nowrap;box-shadow:0 6px 14px rgba(0,0,0,.45);animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+.tslot{width:52px;height:78px;border-radius:6px;border:1.5px dashed rgba(255,236,200,.28)}
+.tq-foot{min-height:16px}
+.tq-bz{font-size:10.5px;font-weight:800;text-align:center;color:#fff3d6;white-space:nowrap;text-shadow:0 1px 2px #000}
+.tq-bz.ok{color:#bff7c4}.tq-bz.ko{color:#ffc1b5}
+.tcard{position:relative;width:96px;height:144px;border-radius:9px;box-shadow:0 12px 22px -8px #000;flex:none;user-select:none;transition:transform .15s,box-shadow .15s,opacity .2s}
+.tcard .naipe{display:block;width:100%;height:100%}
+.tcard.sm{width:52px;height:78px;border-radius:5px;box-shadow:0 6px 10px -4px #000;animation:pop .3s}
+.tcard.sm.won{box-shadow:0 0 0 2.5px #f6c431,0 6px 14px -4px #000}
+.tq-hand{display:flex;justify-content:center;gap:8px;padding-top:16px;min-height:162px}
+.tq-hand .tcard.sel{transform:translateY(-18px) scale(1.05);box-shadow:0 0 0 3px #f6c431,0 20px 30px -10px #000}
+.tq-hand .tcard.dis{filter:brightness(.82)}
 .tq-hand .tcard:not(.dis):active{transform:scale(.96)}
-.tq-status{text-align:center;font-weight:700;font-size:15px;min-height:22px;color:#dbe6f7}
-.tq-info{text-align:center;font-size:13px;color:var(--muted);margin-top:-8px}
-.tq-tanto{text-align:center;font-size:13px;color:var(--muted);margin-top:-6px}.tq-tanto b{color:var(--text)}
+.tq-status{text-align:center;font-weight:700;font-size:15px;min-height:22px;color:#f3e2bf;text-shadow:0 1px 3px #000}
+.tq-info{text-align:center;font-size:13px;color:#d9c39b;margin-top:-8px}
+.tq-tanto{text-align:center;font-size:13px;color:#d9c39b;margin-top:-6px}.tq-tanto b{color:#f6d77a}
 .tq-bar{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px}
-.tq-bar .btn:disabled{opacity:.35}
+.tq-bar .btn,.tq-resp .btn{font:400 17px ${RYE};letter-spacing:.02em;border:1.5px solid #c9a24a;color:#f6d77a;background:linear-gradient(#4a2e18,#24160c);box-shadow:0 10px 18px -10px #000,inset 0 1px 0 rgba(255,255,255,.12)}
+.tq-bar .btn{font-size:15px;padding:13px 6px;white-space:nowrap}
+.tq-bar .btn[data-a=truco]{background:linear-gradient(#b3191e,#6b0f12);color:#fff3d6}
+.tq-bar .btn:disabled{opacity:.38}
+.tq-resp .btn[data-a=quiero]{background:linear-gradient(#2f8a3a,#1b5e20);color:#fff}.tq-resp .btn[data-a=noquiero]{background:linear-gradient(#b3191e,#6b0f12);color:#fff}
 .tq-envm[hidden]{display:none}
 .tq-envm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:-6px}
-.tq-envm button,.tq-sube button{border:1px solid var(--c);background:rgba(255,255,255,.06);color:var(--text);border-radius:14px;padding:11px 6px;font:800 14px var(--disp)}
-.tq-pend{border:2px solid var(--c);border-radius:22px;padding:14px;background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,.02));text-align:center;display:flex;flex-direction:column;gap:10px;animation:pop .35s}
-.tq-pend small{font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-size:11.5px}
-.tq-pend h3{font:800 30px/1 var(--disp);margin:0}
-.tq-pend p{margin:0;color:#c9d6ea;font-size:14px}
-.tq-mio b{font-size:18px;color:#fff}
+.tq-envm button,.tq-sube button{border:1.5px solid #c9a24a;background:rgba(20,10,4,.55);color:#f6d77a;border-radius:12px;padding:11px 6px;font:800 14px var(--disp)}
+.tq-pend{border:2px solid #c9a24a;border-radius:18px;padding:11px 12px;background:linear-gradient(#3b2414,#1e1209);text-align:center;display:flex;flex-direction:column;gap:7px;animation:pop .35s;box-shadow:0 16px 30px -14px #000}
+.tq-pend small{font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#d9c39b;font-size:11.5px}
+.tq-pend h3{font:400 26px/1.05 ${RYE};margin:0;color:#f6d77a}
+.tq-pend p{margin:0;color:#f3e2bf;font-size:14px}
+.tq-mio b{font-size:18px;color:#f6d77a}
 .tq-resp{display:grid;grid-template-columns:1.3fr 1fr;gap:8px}
 .tq-sube{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.tq-mazo{background:none;border:0;color:var(--muted);font-weight:700;text-decoration:underline;font-size:13.5px}
-.tq-over{text-align:center;border:1px solid var(--accent);border-radius:24px;padding:16px;background:linear-gradient(135deg,rgba(255,184,0,.18),rgba(255,140,0,.04));display:flex;flex-direction:column;gap:8px}
-.tq-over h3{font:800 28px var(--disp);margin:0}.tq-over p{margin:0}
+.tq-mazo{background:none;border:0;color:#d9c39b;font-weight:700;text-decoration:underline;font-size:13.5px}
+.tq-over{text-align:center;border:2px solid #c9a24a;border-radius:20px;padding:16px;background:linear-gradient(#3b2414,#1e1209);display:flex;flex-direction:column;gap:8px;color:#f3e2bf}
+.tq-over h3{font:400 30px ${RYE};margin:0;color:#f6d77a}.tq-over p{margin:0}
 .tq-seats{display:flex;flex-direction:column;gap:8px}
-.tq-seat{display:flex;align-items:center;gap:10px;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
-.tq-seat i{font-style:normal;font-size:24px}.tq-seat b{flex:1}.tq-seat small{color:var(--muted);font-weight:700;font-size:12px}
+.tq-seat{display:flex;align-items:center;gap:10px;background:rgba(20,10,4,.5);border:1px solid rgba(201,162,74,.45);border-radius:14px;padding:10px 12px}
+.tq-seat i{font-style:normal;font-size:24px}.tq-seat b{flex:1}.tq-seat small{color:#d9c39b;font-weight:700;font-size:12px}
 .tq-seat.libre{opacity:.45;border-style:dashed}
+.tq-mus{min-width:auto;padding:8px 12px;font-size:16px}
+.tq-dice{position:fixed;z-index:80;top:max(64px,calc(env(safe-area-inset-top) + 56px));left:50%;transform:translateX(-50%);width:min(92vw,430px);display:flex;align-items:center;gap:10px;pointer-events:none;animation:pop .35s cubic-bezier(.2,1.5,.4,1)}
+.tq-dice p{flex:1;margin:0;background:#fff8e6;color:#2a1a10;border-radius:18px 18px 4px 18px;padding:10px 14px;font:800 15px/1.25 var(--disp);box-shadow:0 14px 30px -10px #000;border:2px solid #c9a24a}
+.tq-dice .juance{width:62px;height:62px;flex:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+.tq-dice.out{transition:opacity .4s,transform .4s;opacity:0;transform:translateX(-50%) translateY(-10px)}
+.tq-juance{display:flex;flex-direction:column;align-items:center;gap:10px}.tq-juance .juance{width:130px;height:130px;filter:drop-shadow(0 14px 24px rgba(0,0,0,.55))}
+.tq-juance p{margin:0;background:#fff8e6;color:#2a1a10;border-radius:16px;padding:9px 14px;font:800 15px var(--disp);border:2px solid #c9a24a;max-width:300px;text-align:center}
+body.tq-on .row2 .btn,body.tq-on .cta .btn,body.tq-on .tq-over .btn{font:400 19px ${RYE};border:1.5px solid #c9a24a;color:#f6d77a;background:linear-gradient(#4a2e18,#24160c);box-shadow:0 12px 22px -12px #000}
+body.tq-on .row2 .btn:first-child,body.tq-on .cta .btn:not(:disabled),body.tq-on .tq-over .btn{background:linear-gradient(#b3191e,#6b0f12);color:#fff3d6}
+body.tq-on .jhead h2{font:400 32px/1.1 ${RYE};color:#f6d77a;letter-spacing:.01em}
 .an-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.an-col{border:1px solid var(--line);background:var(--glass);border-radius:22px;padding:12px 10px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center}
-.an-col.gano{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
-.an-name{background:transparent;border:0;border-bottom:1px dashed rgba(255,255,255,.25);color:inherit;font:800 18px var(--disp);text-align:center;width:100%;padding:4px 0;border-radius:0}
-.an-pts{font:800 54px/1 var(--disp);font-variant-numeric:tabular-nums}
+.an-col{background:linear-gradient(#f5ead0,#e4d2aa);color:#3a2414;border-radius:8px 8px 18px 18px;padding:12px 10px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center;box-shadow:0 14px 26px -12px #000}
+.an-col.gano{box-shadow:0 0 0 3px #f6c431,0 14px 26px -12px #000}
+.an-name{background:transparent;border:0;border-bottom:1.5px dashed rgba(58,36,20,.35);color:#3a2414;font:400 19px ${RYE};text-align:center;width:100%;padding:4px 0;border-radius:0}
+.an-pts{font:400 52px/1 ${RYE};font-variant-numeric:tabular-nums;color:#3a2414}
 .an-fos{width:100%;background:none;border:0;padding:0}.an-fos .fos{width:100%;height:auto}
-.an-st{font-size:11.5px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.an-st{font-size:11.5px;color:#7a5a3a;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
 .an-btns{display:grid;grid-template-columns:auto 1fr;gap:6px;width:100%}
-.an-btns .btn{padding:14px 10px}
+.an-btns .btn{padding:14px 10px;font-family:${RYE};font-weight:400;background:linear-gradient(#4a2e18,#24160c);color:#f6d77a;border:1.5px solid #c9a24a;box-shadow:none}
+.an-btns .an-p{background:linear-gradient(#b3191e,#6b0f12);color:#fff}
 .an-cantos{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.an-cantos button{border:1px solid var(--line);background:var(--glass);color:var(--text);border-radius:99px;padding:9px 13px;font:800 14px var(--disp)}
-.an-cantos button:active{transform:scale(.95);border-color:var(--c)}
+.an-cantos button{border:1.5px solid #c9a24a;background:rgba(20,10,4,.55);color:#f6d77a;border-radius:99px;padding:9px 13px;font:800 14px var(--disp)}
+.an-cantos button:active{transform:scale(.95)}
 `;const el=document.createElement("style");el.textContent=css;document.head.appendChild(el)})();
 
 /* ======================= Pantalla de la mesa (igual para todos los modos) ======================= */
@@ -220,17 +263,18 @@ function tqView(st,c){
       <div class="tq-resp"><button class="btn" data-a="quiero">¡Quiero!</button><button class="btn ghost" data-a="noquiero">No quiero</button></div>
       ${L.truco||L.envido.length?`<div class="tq-sube">${L.truco?`<button data-a="truco">${TQ_TXT[TQ_CANTO[L.truco]]}</button>`:""}${L.envido.map(k=>`<button data-a="envido" data-k="${k}">${p.k==="truco"&&k==="envido"?"El envido está primero":TQ_TXT[k]}</button>`).join("")}</div>`:""}
       <button class="tq-mazo" data-a="mazo">Irme al mazo</button></div>`}
-  const bar=me>=0&&!p&&!fin&&!over?`<div class="tq-bar"><button class="btn ghost sm" data-a="env" ${L.envido.length?"":"disabled"}>Envido ▾</button><button class="btn sm" data-a="truco" ${L.truco?"":"disabled"}>${L.truco?{2:"¡Truco!",3:"¡Retruco!",4:"¡Vale 4!"}[L.truco]:"Truco"}</button><button class="btn ghost sm" data-a="mazo" ${L.mazo?"":"disabled"}>🏳️ Mazo</button></div>
+  const bar=me>=0&&!p&&!fin&&!over?`<div class="tq-bar"><button class="btn ghost sm" data-a="env" ${L.envido.length?"":"disabled"}>Envido ▾</button><button class="btn sm" data-a="truco" ${L.truco?"":"disabled"}>${L.truco?{2:"¡Truco!",3:"¡Retruco!",4:"¡Vale 4!"}[L.truco]:"Truco"}</button><button class="btn ghost sm" data-a="mazo" ${L.mazo?"":"disabled"}>Mazo</button></div>
     <div class="tq-envm" hidden>${L.envido.map(k=>`<button data-a="envido" data-k="${k}">${TQ_TXT[k].replace(/[¡!]/g,"")}</button>`).join("")}</div>`:"";
   const overH=over?`<div class="tq-over"><div style="font-size:54px">🏆</div><h3>${me<0?`¡Ganó ${n===2?"":"la "}${tn(s.ganador)}!`:s.ganador===myT?(n===2?"¡Ganaste!":"¡Ganamos!"):(n===2?`¡Ganó ${nm(1-me)}!`:"¡Ganaron ellos!")}</h3><p>${s.pts[teams[0]]} a ${s.pts[teams[1]]}</p>${c.onRevancha?`<button class="btn" data-a="revancha">🔁 Revancha</button>`:`<p class="hint">Esperando la revancha de ${esc(s.seats[0].nombre)}…</p>`}</div>`:"";
-  st.innerHTML=`<div class="top">${c.code?`<div class="pill live">Mesa ${c.code}</div>`:`<div class="pill">🧉 vs Mateo</div>`}<div class="pill">Mano ${s.manoN}</div></div>
+  st.innerHTML=`<div class="top">${c.code?`<div class="pill live">Mesa ${c.code}</div>`:`<div class="pill">vs Juance</div>`}${tqMusBtn()}<div class="pill">Mano ${s.manoN}</div></div>
     <div class="tq-score">${teams.map((t,i)=>`<div class="tq-team ${me>=0&&t===myT?"me":""}"><small>${tn(t)}</small><b>${s.pts[t]}</b>${tqFos(s.pts[t],s.meta)}</div>`+(i===0?`<div class="tq-meta"><span>a<br><b>${s.meta}</b></span></div>`:"")).join("")}</div>
-    <div class="tq-mesa">${ord.map(seat=>`<div class="tq-row ${me>=0&&seat%2===myT?"amigo":""}"><div class="tq-who ${!p&&s.fase==="mano"&&s.turn===seat?"turn":""}"><i>${esc(s.seats[seat].emoji||"🙂")}</i><span><b>${nm(seat)}</b><small>${s.dealer===seat?"🃏 reparte":s.mano===seat?"✋ es mano":n===4?(seat%2===myT&&me>=0&&seat!==me?"🤝 compañero":""):""}</small></span>${s.bub&&s.bub.s===seat?`<em class="tq-bub">${TQ_TXT[s.bub.k]}</em>`:""}</div>${[0,1,2].map(b=>cell(seat,b)).join("")}</div>`).join("")}
+    <div class="tq-mesa">${ord.map(seat=>`<div class="tq-row ${me>=0&&seat%2===myT?"amigo":""}"><div class="tq-who ${!p&&s.fase==="mano"&&s.turn===seat?"turn":""}"><i>${s.seats[seat].av==="juance"?TQ_JUANCE:esc(s.seats[seat].emoji||"🙂")}</i><span><b>${nm(seat)}</b><small>${s.dealer===seat?"🃏 reparte":s.mano===seat?"✋ es mano":n===4?(seat%2===myT&&me>=0&&seat!==me?"🤝 compañero":""):""}</small>${seat!==me&&s.fase==="mano"?`<span class="tq-backs">${"<i></i>".repeat(3-s.mesa[seat].length)}</span>`:""}</span>${s.bub&&s.bub.s===seat?`<em class="tq-bub">${TQ_TXT[s.bub.k]}</em>`:""}</div>${[0,1,2].map(b=>cell(seat,b)).join("")}</div>`).join("")}
       <div class="tq-row tq-foot"><span></span>${[0,1,2].map(bz).join("")}</div></div>
     ${status?`<div class="tq-status">${status}</div>`:""}${envTxt||nivTxt?`<div class="tq-info">${[nivTxt,envTxt].filter(Boolean).join(" · ")}</div>`:""}
     ${overH}${pendH}
     ${me>=0&&!over?`<div class="tq-hand">${h.map(cd=>tqCard(cd,(cd===c.sel&&L.jugar?"sel ":"")+(L.jugar?"":"dis"))).join("")}</div>${s.baza===0&&s.env.estado==="libre"&&!fin&&o.length?`<div class="tq-tanto">Tu envido: <b>${tqTanto(o)}</b></div>`:""}`:me<0?`<p class="hint">👀 Estás mirando la mesa</p>`:""}
     ${bar}`;
+  tqMusBind(st);
   st.querySelectorAll(".tq-hand .tcard").forEach(el=>el.onclick=()=>{if(!L.jugar)return;const cd=el.dataset.c;if(c.sel===cd)c.send({t:"jugar",c:cd});else{click();c.setSel(cd)}});
   st.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const a=b.dataset.a;
     if(a==="env"){const m=st.querySelector(".tq-envm");m.hidden=!m.hidden;click();return}
@@ -238,44 +282,46 @@ function tqView(st,c){
     if(a==="mazo"&&!confirm("¿Te vas al mazo? Pierden esta mano."))return;
     click();c.send(a==="envido"?{t:"envido",k:b.dataset.k}:{t:a})});
 }
-// Sonidos, voz de Mateo y avisos de lo que pasó en la mesa. Devuelve el último evento visto.
+// Sonidos, voces y avisos de lo que pasó en la mesa. Contra el celu, Juance habla con voz y globito. Devuelve el último evento visto.
 function tqSonidos(s,seen,me,{local=false,host=false}={}){
   const evs=(s.hist||[]).filter(e=>e.id>seen),voces=[];let last=seen;
-  const nm=i=>i===me?"Vos":s.seats[i]?s.seats[i].nombre:"?";
-  evs.forEach(e=>{last=Math.max(last,e.id);const yo=local||e.s===me;
+  const nm=i=>i===me?"Vos":s.seats[i]?s.seats[i].nombre:"?",J=k=>voces.push({k,d:local}),V=k=>voces.push({k});
+  evs.forEach(e=>{last=Math.max(last,e.id);const habla=local?e.s!==me:e.s===me;
     switch(e.t){
-      case "canto":if(yo)voces.push("truco_"+e.k);else{tone(700,.12,"square",.06);tone(940,.14,"square",.05,.1)}vib([60,40,60]);break;
-      case "quiero":case "noquiero":case "mazo":if(yo)voces.push("truco_"+e.t);else tone(600,.1,"triangle",.08);break;
+      case "canto":if(habla)(local?J:V)("truco_"+e.k);else{tone(700,.12,"square",.06);tone(940,.14,"square",.05,.1)}vib([60,40,60]);break;
+      case "quiero":case "noquiero":case "mazo":if(habla)(local?J:V)("truco_"+e.t);else tone(600,.1,"triangle",.08);break;
       case "jugar":tone(420,.06,"triangle",.1);vib(8);break;
-      case "baza":if(e.w<0&&(local||host))voces.push("truco_parda");break;
+      case "baza":if(e.w<0&&(local||host))(local?J:V)("truco_parda");break;
       case "envido":bigNotice("🎯",`Envido para ${esc(nm(e.s))}`,`${e.tanto} de envido · +${e.pts}`,3200);
-        if(local){if(e.s===me)voces.push("truco_buenas");else voces.push("truco_t_"+e.tanto)}
-        else if(e.s===me)voces.push("truco_t_"+e.tanto);else if(e.ls===me)voces.push("truco_buenas");break;
-      case "fin":if(local){if(e.w!==me%2&&Math.random()<.6)voces.push("truco_mano_gana");else if(e.w===me%2&&Math.random()<.5)voces.push("truco_mano_pierde")}else ding();break;
-      case "buenas":if(local||host)voces.push("truco_buenas15");break;
-      case "partida":fanfare();confetti(160);if(local)voces.push(e.w===me%2?"truco_mateo_pierde":"truco_mateo_gana");else if(host)voces.push("truco_partida");break;
+        if(local)J(e.s===me?"truco_buenas":"truco_t_"+e.tanto);
+        else if(e.s===me)V("truco_t_"+e.tanto);else if(e.ls===me)V("truco_buenas");break;
+      case "fin":if(local){if(e.w!==me%2&&Math.random()<.65)J("truco_mano_gana");else if(e.w===me%2&&Math.random()<.55)J("truco_mano_pierde")}else ding();break;
+      case "buenas":if(local||host)(local?J:V)("truco_buenas15");break;
+      case "partida":fanfare();confetti(160);if(local)J(e.w===me%2?"truco_juance_pierde":"truco_juance_gana");else if(host)V("truco_partida");break;
       case "reparte":noise(.22,.1);break}});
-  voces.forEach((k,i)=>i?later(()=>say(k),i*1500):say(k));
+  voces.forEach((v,i)=>{const f=()=>{const txt=tqVoz(v.k);if(v.d)tqDice(txt)};i?later(f,i*1500):f()});
   return last}
 
 /* ======================= Arranque según lo que eligió en la intro ======================= */
-function trucoStart(st){const r=G.trucoRole||"local";if(r==="host")return tqHostSetup(st);if(r==="join")return tqJoin(st);return tqLocalSetup(st)}
+function trucoStart(st){tqAmbiente();const r=G.trucoRole||"local";if(r==="host")return tqHostSetup(st);if(r==="join")return tqJoin(st);return tqLocalSetup(st)}
 
-/* ---------- Contra Mateo (sin internet) ---------- */
+/* ---------- Contra Juance, el gaucho del celu (sin internet) ---------- */
 function tqLocalSetup(st){
   if(G.tqNew){G.tqNew=false;return tqLocal(st,G.tqMeta||15)}
   const sv=store.get("truco.local",null),seguir=sv&&sv.fase&&sv.fase!=="partida"&&sv.hands;
-  st.innerHTML=`<div class="top"></div><div class="jhead"><div class="k">🃏 Truco</div><h2>Vos contra Mateo</h2><p>Sin internet. ¿A cuánto jugamos?</p></div>
-    <div class="spacer"></div><div style="font-size:84px;text-align:center">🧉</div><div class="spacer"></div>
-    ${seguir?`<button class="btn light" id="tqSeg">▶ Seguir la partida (Vos ${sv.pts[0]} · Mateo ${sv.pts[1]})</button>`:""}
+  st.innerHTML=`<div class="top">${tqMusBtn()}</div><div class="jhead"><div class="k">🃏 Truco · sin internet</div><h2>Vos contra Juance</h2></div>
+    <div class="spacer"></div><div class="tq-juance">${TQ_JUANCE}<p>¡Siéntese, paisano! ¿A cuánto jugamos?</p></div><div class="spacer"></div>
+    ${seguir?`<button class="btn light" id="tqSeg">▶ Seguir la partida (Vos ${sv.pts[0]} · Juance ${sv.pts[1]})</button>`:""}
     <div class="row2"><button class="btn" id="tq15">A 15</button><button class="btn ghost" id="tq30">A 30</button></div>
     <p class="hint">A 30 se juega con malas y buenas.</p>`;
-  if(seguir)$("#tqSeg").onclick=()=>{click();tqLocal(st,sv.meta,sv)};
+  tqMusBind(st);if(seguir)$("#tqSeg").onclick=()=>{click();tqLocal(st,sv.meta,sv)};
   $("#tq15").onclick=()=>{click();tqLocal(st,15)};$("#tq30").onclick=()=>{click();tqLocal(st,30)};
 }
 function tqLocal(st,meta,resume){
   const run=RUN;G.tqMeta=meta;
-  let s=resume||tqNueva(2,meta,[{nombre:"Vos",emoji:store.get("bingo.emoji","🙂")},{nombre:"Mateo",emoji:"🧉"}]);
+  const JU={nombre:"Juance",emoji:"🤠",av:"juance"};
+  let s=resume||tqNueva(2,meta,[{nombre:"Vos",emoji:store.get("bingo.emoji","🙂")},JU]);s.seats[1]=JU;
+  if(!resume)later(()=>{if(run===RUN)tqDice(tqVoz("truco_hola"),3600)},500);
   let seen=resume?s.evId:Math.max(0,s.evId-1),sel=null,tok=0;
   const save=()=>store.set("truco.local",s);
   const render=()=>{if(run!==RUN||!st.isConnected)return;tqView(st,{pub:s,me:0,hand:{h:s.hands[0],o:s.orig[0]},sel,send:a=>act(0,a),setSel:cd=>{sel=cd;render()},
@@ -292,7 +338,7 @@ const tqLoading=t=>`<div class="spacer"></div><div class="jhead"><div style="fon
 function tqError(st,e){const msg=String(e&&(e.code||e.message)||e);
   const why=/offline|network|Failed to fetch|import/i.test(msg)?"Para jugar en vivo hace falta internet.":/PERMISSION_DENIED|permission/i.test(msg)?"La mesa no deja entrar (¿el código está bien?).":"No pude conectar con la mesa.";
   st.innerHTML=`<div class="spacer"></div><div class="jhead"><div style="font-size:70px">📡</div><h2>Ups</h2><p>${why}</p><p class="hint" style="margin-top:8px">${esc(msg).slice(0,120)}</p></div><div class="spacer"></div>
-    <button class="btn" id="eLoc">🧉 Jugar contra Mateo (sin internet)</button><button class="btn ghost" id="eBack">← Volver</button>`;
+    <button class="btn" id="eLoc">🤠 Jugar contra Juance (sin internet)</button><button class="btn ghost" id="eBack">← Volver</button>`;
   $("#eLoc").onclick=()=>{G.trucoRole="local";startGame()};$("#eBack").onclick=()=>openGame("truco")}
 function tqNombreHTML(emoji){return`<div class="box"><div class="h3" style="margin:0 0 8px">Tu nombre</div><input class="input" id="jn" maxlength="14" placeholder="Ej: Tío Carlos" value="${esc(store.get("bingo.nombre",S.names[0]||""))}">
   <div class="emo" id="je">${BEMOJIS.map(e=>`<button class="${e===emoji?"on":""}">${e}</button>`).join("")}</div></div>`}
@@ -401,19 +447,19 @@ async function tqPlayer(st,code,nombre,emoji){
 }
 
 /* ======================= Anotador de Truco (con el mazo de verdad) ======================= */
-function tqAnotador(st){
+function tqAnotador(st){tqAmbiente();
   let A=Object.assign({a:0,b:0,meta:30,na:"Nosotros",nb:"Ellos"},store.get("truco.anot",{}));
   const save=()=>store.set("truco.anot",A);
   const estado=k=>A[k]>=A.meta?"🏆 ¡Ganaron!":A.meta===30?(A[k]<15?"En las malas":"En las buenas"):`Faltan ${A.meta-A[k]}`;
   const draw=()=>{const gano=A.a>=A.meta?"a":A.b>=A.meta?"b":"";
-    st.innerHTML=`<div class="top"><div class="seg" id="anM" style="min-width:170px"><button data-v="15" class="${A.meta===15?"on":""}">A 15</button><button data-v="30" class="${A.meta===30?"on":""}">A 30</button></div></div>
+    st.innerHTML=`<div class="top">${tqMusBtn()}<div class="seg" id="anM" style="min-width:170px"><button data-v="15" class="${A.meta===15?"on":""}">A 15</button><button data-v="30" class="${A.meta===30?"on":""}">A 30</button></div></div>
       <div class="an-cols">${["a","b"].map(k=>`<div class="an-col ${gano===k?"gano":""}"><input class="an-name" data-k="${k}" value="${esc(A["n"+k])}" maxlength="12" aria-label="Nombre">
         <div class="an-pts">${A[k]}</div><button class="an-fos" data-k="${k}" aria-label="Sumar un punto">${tqFos(A[k],A.meta)}</button><div class="an-st">${estado(k)}</div>
         <div class="an-btns"><button class="btn ghost sm an-m" data-k="${k}">−1</button><button class="btn an-p" data-k="${k}" ${gano?"disabled":""}>＋1</button></div></div>`).join("")}</div>
-      <div class="label">Cantá con Mateo 🎙️</div>
+      <div class="label">Cantá con Juance 🎙️</div>
       <div class="an-cantos">${["truco","retruco","vale4","envido","real","falta","quiero","noquiero","buenas","mazo"].map(k=>`<button data-k="${k}">${TQ_TXT[k]}</button>`).join("")}</div>
       <div class="spacer"></div><button class="btn ghost sm" id="anNew">🔄 Partida nueva</button>`;
-    $$("#anM button").forEach(b=>b.onclick=()=>{A.meta=+b.dataset.v;A.a=Math.min(A.a,A.meta);A.b=Math.min(A.b,A.meta);save();click();draw()});
+    tqMusBind(st);$$("#anM button").forEach(b=>b.onclick=()=>{A.meta=+b.dataset.v;A.a=Math.min(A.a,A.meta);A.b=Math.min(A.b,A.meta);save();click();draw()});
     $$(".an-name").forEach(i=>i.onchange=()=>{A["n"+i.dataset.k]=i.value.trim()||(i.dataset.k==="a"?"Nosotros":"Ellos");save()});
     $$(".an-p,.an-fos").forEach(b=>b.onclick=()=>suma(b.dataset.k,1));
     $$(".an-m").forEach(b=>b.onclick=()=>suma(b.dataset.k,-1));
