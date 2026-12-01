@@ -10,3 +10,7 @@ node_modules/
 
 # variables de las funciones (cuenta de mail que envía)
 barberpro/backend/functions/.env*
+
+# Clave de ElevenLabs (voces de La Juntada) y muestras de voz
+juegos/voz/elevenlabs.key
+juegos/_muestras_voz/
