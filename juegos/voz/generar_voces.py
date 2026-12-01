@@ -97,6 +97,23 @@ for i, t in enumerate(NOCHE):
 frase("dijo3", "¡Dijo las tres! ¡Rapidísimo, una masa!", "¡Tremendo, che! Las tres en cinco segundos.")
 frase("nollego", "Uh... no llegó. ¡La presión, viste!", "¡Pah! Se le trabó la lengua... no llegó.")
 
+# ---------- Bingo ----------
+frase("salio_bingo", "¡Salió Bingo! ¡Cartones en mano, que acá se canta!")
+frase("bingo_arranca", "¡Atención, atención! ¡Arranca el bingo! Cartones en mano y los ojitos bien abiertos, eh.")
+frase("bingo_verifico", "¡Epa! ¿Alguien cantó? A ver, a ver... pasame el código.")
+frase("bingo_linea_ok", "¡Línea! ¡Línea válida! Aplausos para el crack.")
+frase("bingo_ok", "¡BINGO! ¡Tenemos ganador! ¡Una masa, che!")
+frase("bingo_falsa", "Nooo... falsa alarma, che. ¡Seguimos jugando!")
+frase("bingo_fin", "¡Se terminaron las bolillas! ¿Nadie cantó bingo? ¡Pah, qué mala suerte!")
+frase("canto_linea", "¡Línea! ¡Línea! ¡Que lo verifiquen!")
+frase("canto_bingo", "¡BINGO! ¡BINGO! ¡Que lo verifiquen ya!")
+ESPECIAL = {15: "la niña bonita", 22: "los patitos", 33: "la edad de Cristo", 90: "el abuelo"}
+CANTOS = ["¡El {n}!", "¡Salió el {n}!", "¡Atenti: el {n}!", "¡Tenemos el {n}!", "¡Ahí va el {n}!"]
+for n in range(1, 91):
+    t = random.choice(CANTOS).format(n=n)
+    t += f" ¡{ESPECIAL[n]}!" if n in ESPECIAL else f" ¡El {n}!"
+    frase(f"bingo_{n}", t)
+
 async def una(sem, clave, texto):
     destino = os.path.join(AQUI, clave + ".mp3")
     async with sem:
