@@ -1,0 +1,33 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "salas": {
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((!data.exists() && newData.child('host').val() === auth.uid) || (data.exists() && data.child('creada').val() < now - 43200000 && newData.child('host').val() === auth.uid) || (data.child('host').val() === auth.uid && (!newData.exists() || newData.child('host').val() === auth.uid)))",
+        ".validate": "$code.matches(/^[0-9]{4}$/) && newData.hasChildren(['host', 'creada'])",
+        "jugadores": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && data.parent().parent().exists()",
+            ".validate": "newData.hasChildren(['nombre', 'emoji', 'codigo']) && newData.child('nombre').isString() && newData.child('nombre').val().length <= 16 && newData.child('emoji').isString() && newData.child('emoji').val().length <= 8 && newData.child('codigo').isString() && newData.child('codigo').val().length <= 12"
+          }
+        },
+        "cantos": {
+          "$id": {
+            ".write": "auth != null && !data.exists() && newData.child('uid').val() === auth.uid && root.child('salas').child($code).child('jugadores').child(auth.uid).exists()",
+            ".validate": "newData.child('tipo').val() === 'linea' || newData.child('tipo').val() === 'bingo'"
+          }
+        },
+        "resultados": { ".indexOn": ["t"] },
+        "reacciones": {
+          ".indexOn": ["t"],
+          "$id": {
+            ".write": "auth != null && !data.exists() && newData.child('uid').val() === auth.uid && root.child('salas').child($code).child('jugadores').child(auth.uid).exists()",
+            ".validate": "newData.child('e').isString() && newData.child('e').val().length <= 8"
+          }
+        }
+      }
+    }
+  }
+}

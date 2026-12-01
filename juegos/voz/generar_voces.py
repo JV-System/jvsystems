@@ -114,6 +114,12 @@ for n in range(1, 91):
     t += f" ¡{ESPECIAL[n]}!" if n in ESPECIAL else f" ¡El {n}!"
     frase(f"bingo_{n}", t)
 
+# ---------- Bingo en vivo ----------
+frase("bingo_sala", "¡Sala abierta! Escaneen el código y súmense, que arrancamos enseguida.")
+frase("bingo_jugador", "¡Se sumó uno más!", "¡Bienvenido a la mesa!", "¡Llegó otro jugador, vamo' arriba!")
+frase("bingo_a_una", "¡Ojo, ojo! Hay uno que está a una...", "¡Uyyy! ¡Alguien está a una nada más!", "¡Atenti, que esto se pone caliente! Hay uno a una.")
+frase("bingo_linea_ya", "¡La línea ya se cantó, che! Ahora vamos por el bingo.")
+
 async def una(sem, clave, texto):
     destino = os.path.join(AQUI, clave + ".mp3")
     async with sem:
@@ -136,4 +142,5 @@ async def main():
         f.write("/* Generado por generar_voces.py: frase -> audio (voz " + VOZ + "). clave__N = versiones */\nself.VOZ=" + json.dumps(lista, ensure_ascii=False) + ";\n")
     print(len(lista), "voces listas")
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())
