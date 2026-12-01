@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Algo para vos 🔒</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,800;1,9..144,500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<!--
+  ============================================================
+   MODELO PERSONALIZABLE
+   - Editá CONFIG (más abajo, en el <script>) con el nombre.
+   - O sin tocar nada: abrí el archivo con ?para=Lucia&de=Juan
+     al final de la dirección.
+  ============================================================
+-->
+<style>
+:root{
+  --bg:#fff4ea; --ink:#2b1b3d; --muted:#7a6585;
+  --coral:#ff5a5f; --pink:#e0457b; --sun:#ffb703; --mint:#2ec4a6;
+  --card:#ffffffcc; --line:#2b1b3d1f;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:"DM Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+
+/* Fondo con manchas que respiran */
+.blobs{position:fixed;inset:0;z-index:-1;overflow:hidden;filter:blur(70px);opacity:.6}
+.blobs i{position:absolute;border-radius:50%;animation:drift 18s ease-in-out infinite alternate}
+.blobs i:nth-child(1){width:48vw;height:48vw;background:#ffb3a7;left:-12vw;top:-12vw}
+.blobs i:nth-child(2){width:40vw;height:40vw;background:#ffd166;right:-10vw;top:22vh;animation-duration:23s}
+.blobs i:nth-child(3){width:52vw;height:52vw;background:#f7a8d8;left:18vw;bottom:-28vw;animation-duration:27s}
+@keyframes drift{to{transform:translate(7vw,5vh) scale(1.12)}}
+
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;max-width:780px;margin:0 auto}
+.brand{font-family:Fraunces,serif;font-style:italic;font-size:20px;cursor:pointer;user-select:none}
+.locks{display:flex;gap:8px}
+.locks span{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1.5px solid var(--line);font-size:16px;transition:.5s cubic-bezier(.3,1.6,.5,1)}
+.locks span.open{background:var(--ink);transform:scale(1.12) rotate(-8deg)}
+
+main{max-width:780px;margin:0 auto;padding:8px 20px 70px}
+.screen{display:none}
+.screen.active{display:block;animation:in .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(22px)}}
+
+.kicker{text-transform:uppercase;letter-spacing:.2em;font-size:12px;font-weight:700;color:var(--pink)}
+h1,h2{font-family:Fraunces,serif;font-weight:800;line-height:1.02;margin:.25em 0 .35em;letter-spacing:-.01em}
+h1{font-size:clamp(44px,9vw,84px)}
+h2{font-size:clamp(30px,5.5vw,48px)}
+.lead{font-size:18px;color:var(--muted);max-width:54ch;line-height:1.55;margin:0 0 22px}
+.grad{background:linear-gradient(90deg,var(--coral),var(--pink),var(--sun));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+.card{background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:26px;padding:26px;box-shadow:0 24px 60px -34px #2b1b3d66}
+
+.btn{appearance:none;border:0;border-radius:999px;padding:14px 24px;font:700 16px "DM Sans",sans-serif;background:var(--ink);color:#fff;cursor:pointer;transition:transform .15s, box-shadow .2s;box-shadow:0 10px 24px -12px var(--ink)}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* Acertijo */
+.riddle{font-family:Fraunces,serif;font-style:italic;font-size:clamp(22px,3.6vw,28px);line-height:1.45;margin:0 0 20px}
+.input{flex:1;min-width:200px;border:1.5px solid var(--line);border-radius:999px;padding:14px 20px;font:500 17px "DM Sans",sans-serif;background:#fff;color:var(--ink);outline:none}
+.input:focus{border-color:var(--pink)}
+.feedback{min-height:24px;margin-top:12px;color:var(--pink);font-weight:500}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+
+/* Revelación de cada cerradura */
+.reveal{display:none;margin-top:22px;text-align:center;padding:30px 20px;border-radius:26px;background:var(--ink);color:#fff;position:relative;overflow:hidden}
+.reveal.show{display:block;animation:unlock .8s cubic-bezier(.2,1.4,.4,1)}
+@keyframes unlock{from{opacity:0;transform:scale(.85)}}
+.reveal .big{font-family:Fraunces,serif;font-weight:800;font-size:clamp(34px,7vw,58px);line-height:1.05;margin:6px 0 8px}
+.reveal .big em{font-style:italic;color:var(--sun)}
+.reveal p{color:#ffffffb3;margin:0 0 20px}
+.reveal .btn{background:var(--sun);color:var(--ink)}
+
+/* Memotest */
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 16px}
+@media (max-width:520px){.mgrid{grid-template-columns:repeat(3,1fr)}}
+.mcard{perspective:700px;aspect-ratio:1;border:0;background:none;padding:0;cursor:pointer}
+.mcard .inner{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.3,1.3,.5,1);transform-style:preserve-3d}
+.mcard.flip .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.front{background:linear-gradient(135deg,var(--pink),var(--coral) 55%,var(--sun));color:#fff;font:800 30px Fraunces,serif}
+.back{background:#fff;transform:rotateY(180deg);border:2px solid var(--line);font-size:clamp(28px,6vw,40px)}
+.back small{font:700 12px "DM Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.mcard.done .back{border-color:var(--mint);background:#effcf8}
+.chips{display:flex;flex-wrap:wrap;gap:8px;min-height:36px}
+.chip{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px;animation:in .5s}
+.meta{color:var(--muted);font-size:14px}
+
+/* Palabra desordenada */
+.slots,.tiles{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.slot,.tile{width:clamp(40px,10vw,58px);height:clamp(48px,12vw,66px);border-radius:14px;display:grid;place-items:center;font:800 clamp(22px,5vw,30px) Fraunces,serif;user-select:none}
+.slot{border:2px dashed #2b1b3d40;background:#ffffff80;cursor:pointer}
+.slot.filled{border-style:solid;border-color:var(--ink);background:#fff}
+.tile{background:var(--ink);color:#fff;cursor:pointer;border:0;transition:transform .15s,opacity .2s;box-shadow:0 8px 18px -10px var(--ink)}
+.tile:hover{transform:translateY(-3px) rotate(-3deg)}
+.tile.used{opacity:.15;pointer-events:none}
+.slots.win .slot{background:var(--mint);border-color:var(--mint);color:#fff;animation:hop .5s calc(var(--i)*60ms)}
+@keyframes hop{50%{transform:translateY(-12px)}}
+
+/* Juego de nubes */
+.sky{position:relative;height:400px;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#bfe6ff,#ffe3d6 70%,#ffd0a8);border:1px solid var(--line);touch-action:manipulation}
+.sky .sun{position:absolute;right:24px;top:20px;width:70px;height:70px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 14px #ffb70333,0 0 60px #ffb703;transition:transform 1s}
+.sky.clear .sun{transform:scale(1.6)}
+.float{position:absolute;bottom:-70px;padding:10px 16px;border-radius:999px;font-weight:700;font-size:15px;white-space:nowrap;cursor:pointer;user-select:none;animation:rise linear forwards;transition:scale .3s,opacity .3s}
+.float.cloud{background:#8d93a1;color:#fff;box-shadow:0 8px 20px -10px #444}
+.float.good{background:#fff;border:2px solid var(--sun);color:var(--ink)}
+.float.pop{scale:1.7;opacity:0;pointer-events:none}
+@keyframes rise{to{transform:translateY(-540px)}}
+.hud{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px;font-weight:700}
+.bar{flex:1;height:10px;border-radius:99px;background:#2b1b3d14;margin:0 14px;overflow:hidden}
+.bar b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--coral),var(--sun));transition:width .3s}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:#fff4eacc;backdrop-filter:blur(4px)}
+
+/* Final */
+.letter{font-family:Fraunces,serif;font-size:clamp(22px,3.8vw,30px);line-height:1.5}
+.letter span{display:block;opacity:0;transform:translateY(10px);transition:.7s}
+.letter span.on{opacity:1;transform:none}
+.letter .sign{font-style:italic;color:var(--muted);font-size:.8em;margin-top:10px}
+.cert{margin-top:26px;border:2px solid var(--ink);border-radius:22px;padding:26px;background:#fffdf8;position:relative;outline:6px double #2b1b3d22;outline-offset:-14px}
+.cert h3{font:800 22px Fraunces,serif;margin:0 0 6px;text-transform:uppercase;letter-spacing:.08em}
+.cert .body{font-size:18px;line-height:1.6;margin:12px 0 0}
+.cert .blank{display:inline-block;min-width:160px;border-bottom:2px solid var(--ink);font-weight:700;color:var(--pink)}
+.stamp{position:absolute;right:20px;bottom:18px;border:4px solid var(--coral);color:var(--coral);font:800 22px Fraunces,serif;padding:6px 14px;border-radius:10px;transform:rotate(-14deg) scale(3);opacity:0;letter-spacing:.1em;pointer-events:none}
+.stamp.in{animation:stamp .45s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes stamp{to{transform:rotate(-14deg) scale(1);opacity:.9}}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.pick{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 15px;font:700 14px "DM Sans",sans-serif;cursor:pointer;color:var(--ink)}
+.pick.sel{background:var(--ink);color:#fff}
+
+.btn:disabled{opacity:.35;cursor:default;transform:none}
+
+/* Verdadero o falso (el "Falso" se escapa) */
+.vfq{font:800 clamp(26px,4.6vw,38px)/1.15 Fraunces,serif;margin:4px 0 6px;min-height:2.3em}
+.vfreply{min-height:26px;font-weight:700;color:#1a9e85}
+.vfzone{position:relative;height:160px;margin-top:6px}
+.vfzone .btn{position:absolute;top:40px}
+#vfYes{left:0;background:#1a9e85;box-shadow:0 10px 24px -12px #1a9e85}
+#vfNo{left:170px;background:var(--coral);box-shadow:none;transition:left .25s cubic-bezier(.3,1.5,.5,1),top .25s cubic-bezier(.3,1.5,.5,1),scale .2s}
+
+/* ¿Sabías que…? */
+.deck{position:relative;height:340px;perspective:1100px;margin:6px 0 18px}
+.deck::before,.deck::after{content:"";position:absolute;border-radius:26px;background:#fff;border:1px solid var(--line)}
+.deck::before{inset:16px 12px -12px;transform:rotate(3deg)}
+.deck::after{inset:8px 6px -6px;transform:rotate(-2deg)}
+.fact{position:absolute;inset:0;z-index:1;cursor:pointer;transition:transform .45s,opacity .45s}
+.fact .inner{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.3,1.2,.5,1);transform-style:preserve-3d}
+.fact.flip .inner{transform:rotateY(180deg)}
+.fact .side{position:absolute;inset:0;border-radius:26px;padding:28px;display:flex;flex-direction:column;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.fact .q{background:linear-gradient(135deg,#2b1b3d,#6b2a5e 60%,#b8406a);color:#fff}
+.fact .q .t{font:500 italic 22px Fraunces,serif;color:var(--sun)}
+.fact .q .b{font:800 clamp(26px,4.6vw,38px)/1.15 Fraunces,serif;margin:8px 0 18px}
+.fact .q .tap{font-size:13px;opacity:.6}
+.fact .a{background:#fffdf8;border:2px solid var(--ink);transform:rotateY(180deg);font-size:clamp(17px,2.7vw,20px);line-height:1.55}
+.fact .a b{display:block;font:800 24px Fraunces,serif;color:var(--pink);margin-bottom:8px}
+.fact.fly{transform:translateX(120%) rotate(18deg);opacity:0}
+.fact.enter{animation:in .5s}
+
+/* Galletita de piropos */
+.cookie{display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.cookieBtn{font-size:84px;background:none;border:0;cursor:pointer;line-height:1;transition:transform .2s;padding:0}
+.cookieBtn:hover{transform:rotate(-8deg) scale(1.05)}
+.cookieBtn.crack{animation:crack .5s}
+@keyframes crack{20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg) scale(1.15)}}
+.paper{flex:1;min-width:220px;background:#fff;border:1px dashed #2b1b3d55;border-radius:6px;padding:16px 18px;font:500 italic clamp(19px,3vw,23px)/1.4 Fraunces,serif;box-shadow:0 10px 24px -16px #2b1b3d}
+.paper.out{animation:paper .6s cubic-bezier(.2,1.3,.4,1)}
+@keyframes paper{from{opacity:0;transform:translateX(-30px) scaleX(.4)}}
+.plus{position:absolute;font-weight:800;color:var(--pink);pointer-events:none;animation:plus 1s ease-out forwards;white-space:nowrap}
+@keyframes plus{to{transform:translateY(-50px);opacity:0}}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;transition:transform .4s cubic-bezier(.2,1.4,.4,1);z-index:20;max-width:90vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.heart{position:fixed;z-index:15;pointer-events:none;font-size:26px;animation:heart 1.6s ease-out forwards}
+@keyframes heart{to{transform:translateY(-60vh) rotate(var(--r));opacity:0}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:10}
+.hint{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:500 14px "DM Sans",sans-serif;padding:0}
+</style>
+</head>
+<body>
+<div class="blobs"><i></i><i></i><i></i></div>
+<canvas id="confetti"></canvas>
+
+<header>
+  <div class="brand" id="brand">para vos ✦</div>
+  <div class="locks" id="locks"><span>🔒</span><span>🔒</span><span>🔒</span><span>🔒</span><span>🔒</span></div>
+</header>
+
+<main>
+  <!-- 0 · Intro -->
+  <section class="screen active" data-s="0">
+    <div class="kicker">Mensaje bajo llave</div>
+    <h1 id="hola">Hola, vos.</h1>
+    <p class="lead">Alguien dejó acá algo que tenés que leer. Pero está cerrado con <b>5 candados</b>, y cada uno se abre jugando. Sin apuro: es tuyo.</p>
+    <button class="btn" data-go="1">Abrir el primer candado →</button>
+  </section>
+
+  <!-- 1 · Acertijo -->
+  <section class="screen" data-s="1">
+    <div class="kicker">Candado 1 · El acertijo</div>
+    <h2>Pensá un toque</h2>
+    <div class="card">
+      <p class="riddle">Vive en tu casa y nunca sale.<br>Copia todo lo que hacés, pero al revés.<br>Si le sonreís, te sonríe.<br>¿Qué es?</p>
+      <div class="row" id="riddleRow">
+        <input class="input" id="riddleIn" placeholder="Tu respuesta…" autocomplete="off">
+        <button class="btn" id="riddleBtn">Probar</button>
+      </div>
+      <div class="feedback" id="riddleFb"></div>
+      <button class="hint" id="riddleHint">Necesito una pista</button>
+    </div>
+    <div class="reveal" id="rev1">
+      <div class="kicker" style="color:var(--sun)">🔓 Abierto</div>
+      <div class="big">Sos <em>hermosa.</em></div>
+      <p>Y el espejo lo sabe. Ahora te toca creértelo a vos.</p>
+      <button class="btn" data-go="2">Siguiente candado →</button>
+    </div>
+  </section>
+
+  <!-- 2 · Memotest -->
+  <section class="screen" data-s="2">
+    <div class="kicker">Candado 2 · Memotest</div>
+    <h2>Juntá lo que ya tenés</h2>
+    <p class="lead">Cada par que encontrás es algo tuyo. No te lo estoy regalando: ya estaba ahí.</p>
+    <div class="mgrid" id="mgrid"></div>
+    <div class="row" style="justify-content:space-between">
+      <div class="chips" id="chips"></div>
+      <div class="meta" id="moves">0 intentos</div>
+    </div>
+    <div class="reveal" id="rev2">
+      <div class="kicker" style="color:var(--sun)">🔓 Abierto</div>
+      <div class="big">Estás re bien.<br><em>Tenés todo.</em></div>
+      <p>No es un decir: lo acabás de juntar con tus propias manos.</p>
+      <button class="btn" data-go="3">Siguiente candado →</button>
+    </div>
+  </section>
+
+  <!-- 3 · Palabra -->
+  <section class="screen" data-s="3">
+    <div class="kicker">Candado 3 · Letras sueltas</div>
+    <h2>Ordená la palabra</h2>
+    <p class="lead">Tocá las letras en orden. Si te equivocás, tocá un casillero para devolverla.</p>
+    <div class="card">
+      <div class="slots" id="slots"></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="feedback" id="wordFb" style="text-align:center"></div>
+      <div style="text-align:center"><button class="hint" id="wordHint">Necesito una pista</button></div>
+    </div>
+    <div class="reveal" id="rev3">
+      <div class="kicker" style="color:var(--sun)">🔓 Abierto</div>
+      <div class="big">Animate a<br><em>ser vos.</em></div>
+      <p>Sin pedir permiso, sin versión editada. La original es la que va.</p>
+      <button class="btn" data-go="4">Siguiente candado →</button>
+    </div>
+  </section>
+
+  <!-- 4 · Verdadero o falso -->
+  <section class="screen" data-s="4">
+    <div class="kicker">Candado 4 · Verdadero o falso</div>
+    <h2>Respondé con sinceridad</h2>
+    <p class="lead">Leé y elegí. Fácil. <span class="meta">(<span id="vfN">1</span>/6)</span></p>
+    <div class="card">
+      <div class="vfq" id="vfQ"></div>
+      <div class="vfreply" id="vfR"></div>
+      <div class="vfzone" id="vfZone">
+        <button class="btn" id="vfYes">Verdadero</button>
+        <button class="btn" id="vfNo">Falso</button>
+      </div>
+    </div>
+    <div class="reveal" id="rev4">
+      <div class="kicker" style="color:var(--sun)">🔓 Abierto</div>
+      <div class="big">Sos <em>valiente.</em></div>
+      <p>Valiente no es no tener miedo: es lo que hacés vos, con miedo y todo.</p>
+      <button class="btn" data-go="5">Seguir →</button>
+    </div>
+  </section>
+
+  <!-- 5 · ¿Sabías que…? -->
+  <section class="screen" data-s="5">
+    <div class="kicker">Pausa · Datos que nadie te dice</div>
+    <h2>¿Sabías que…?</h2>
+    <p class="lead">Tocá la carta para darla vuelta.</p>
+    <div class="deck">
+      <div class="fact" id="fact"><div class="inner">
+        <div class="side q"><div class="t">¿Sabías que…</div><div class="b" id="factQ"></div><div class="tap">tocá para ver ↻</div></div>
+        <div class="side a" id="factA"></div>
+      </div></div>
+    </div>
+    <div class="row" style="justify-content:space-between"><span class="meta" id="factN"></span><button class="btn" id="factNext" disabled>Otro dato →</button></div>
+  </section>
+
+  <!-- 6 · Nubes -->
+  <section class="screen" data-s="6">
+    <div class="kicker">Candado 5 · Despejá el cielo</div>
+    <h2>Chau, nubes</h2>
+    <p class="lead">Las nubes grises son los <i>“qué dirán”</i>. Reventalas. Y si pasa algo que te gusta, agarralo: lo vas a necesitar al final.</p>
+    <div class="hud"><span>☁️ <span id="popped">0</span>/8</span><div class="bar"><b id="barFill"></b></div><span>💛 <span id="liked">0</span></span></div>
+    <div class="sky" id="sky">
+      <div class="sun"></div>
+      <div class="overlay" id="skyStart"><div><p style="font-weight:700;font-size:18px;margin:0 0 14px">Tocá las nubes grises 👆<br><span class="meta">y juntá las cosas lindas</span></p><button class="btn" id="startSky">Arrancar</button></div></div>
+    </div>
+    <div class="chips" id="likes" style="margin-top:12px"></div>
+    <div class="reveal" id="rev5">
+      <div class="kicker" style="color:var(--sun)">🔓 Abierto</div>
+      <div class="big">Disfrutá.<br><em>Hacé lo que te gusta.</em></div>
+      <p>Sin nubes se ve clarito, ¿no?</p>
+      <button class="btn" data-go="7">Leer el mensaje completo ✦</button>
+    </div>
+  </section>
+
+  <!-- 5 · Final -->
+  <section class="screen" data-s="7">
+    <div class="kicker">Todo abierto</div>
+    <h2 id="finalTitle">Esto era para vos</h2>
+    <div class="card letter" id="letter">
+      <span>Sos hermosa, por fuera y por dentro (y por dentro ni te cuento).</span>
+      <span>Sos valiente, aunque tengas miedo. Sobre todo cuando tenés miedo.</span>
+      <span>Estás re bien, y tenés todo: brillante, divertida, fuerte, única.</span>
+      <span>Algún día nos vamos a ir todos, así que no gastes la vida preocupándote: gastala viviéndola.</span>
+      <span>Animate a ser vos, en serio, entera.</span>
+      <span>Disfrutá. Hacé lo que te gusta.</span>
+      <span>El mundo está mejor cuando vos sos vos.</span>
+      <span class="sign" id="sign"></span>
+    </div>
+
+    <div class="card" style="margin-top:22px">
+      <div class="kicker">Máquina de piropos</div>
+      <h3 style="font:800 26px Fraunces,serif;margin:6px 0 0">Rompé la galletita</h3>
+      <div class="cookie">
+        <button class="cookieBtn" id="cookie" aria-label="Romper galletita">🥠</button>
+        <div class="paper" id="paper">Tocá la galletita. Hay para rato.</div>
+      </div>
+      <div class="meta" id="cookieN" style="margin-top:10px"></div>
+    </div>
+
+    <div class="cert" id="cert">
+      <h3>Permiso oficial</h3>
+      <div class="meta">Elegí qué vas a hacer, sin culpa:</div>
+      <div class="picks" id="picks"></div>
+      <p class="body">Por la presente, <b id="certName">vos</b> queda autorizada a <span class="blank" id="certAct">&nbsp;</span> sin pedir perdón, sin dar explicaciones y todas las veces que quiera.</p>
+      <p class="meta" id="certDate"></p>
+      <div class="stamp" id="stamp">APROBADO</div>
+    </div>
+
+    <div class="row" style="margin-top:22px">
+      <button class="btn ghost" id="again">Jugar de nuevo ↺</button>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== EDITÁ ACÁ ===================== */
+const CONFIG = {
+  nombre: "",   // ej: "Lucía"  (vacío = "vos")
+  de: ""        // ej: "Juan"   (vacío = sin firma)
+};
+/* ==================================================== */
+
+const qs = new URLSearchParams(location.search);
+const NOMBRE = (qs.get("para") || CONFIG.nombre || "").trim();
+const DE = (qs.get("de") || CONFIG.de || "").trim();
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+if (NOMBRE) {
+  $("#hola").textContent = `Hola, ${NOMBRE}.`;
+  $("#finalTitle").textContent = `${NOMBRE}, esto era para vos`;
+  $("#certName").textContent = NOMBRE;
+  document.title = `Para ${NOMBRE} 🔒`;
+}
+$("#sign").textContent = DE ? `— con cariño, ${DE}` : "— con cariño ✦";
+$("#certDate").textContent = "Firmado el " + new Date().toLocaleDateString("es-AR",{day:"numeric",month:"long",year:"numeric"});
+
+/* ---------- utilidades ---------- */
+let toastT;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2600)}
+function hearts(n=14,x=innerWidth/2,y=innerHeight*.7){
+  const em=["💛","💖","✨","🌸","💫"];
+  for(let i=0;i<n;i++){const h=document.createElement("div");h.className="heart";h.textContent=em[i%em.length];
+    h.style.left=(x+(Math.random()-.5)*240)+"px";h.style.top=(y+(Math.random()-.5)*60)+"px";
+    h.style.setProperty("--r",(Math.random()*80-40)+"deg");h.style.animationDelay=(Math.random()*.3)+"s";
+    document.body.appendChild(h);setTimeout(()=>h.remove(),2100)}
+}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function norm(s){return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z ]/g,"").trim()}
+
+function go(n){
+  $$(".screen").forEach(s=>s.classList.toggle("active",+s.dataset.s===n));
+  scrollTo({top:0,behavior:"smooth"});
+  if(n===2) initMemory();
+  if(n===3) initWord();
+  if(n===4) initVF();
+  if(n===5) initDeck();
+  if(n===7) initFinal();
+}
+$$("[data-go]").forEach(b=>b.addEventListener("click",()=>go(+b.dataset.go)));
+
+function unlock(i){
+  const l=$$("#locks span")[i-1]; l.textContent="🔓"; l.classList.add("open");
+  const r=$("#rev"+i); r.classList.add("show");
+  setTimeout(()=>r.scrollIntoView({behavior:"smooth",block:"center"}),150);
+  hearts(); confetti(90);
+}
+
+/* ---------- 1 · Acertijo ---------- */
+const nopes=["Casi… pensalo de nuevo 🤔","Mmm, no. Mirá a tu alrededor.","Nop. Tiene vidrio, eh.","Frío, frío…"];
+let nopeI=0, hintI=0;
+const riddleHints=["Pista 1: está en el baño (y en algún placard).","Pista 2: lo mirás más de lo que admitís 😉","Pista 3: empieza con E y rima con «festejo»."];
+function checkRiddle(){
+  const v=norm($("#riddleIn").value);
+  if(!v) return;
+  if(v.includes("espejo")||v.includes("reflejo")){
+    $("#riddleFb").textContent="";$("#riddleIn").disabled=true;$("#riddleBtn").disabled=true;unlock(1);
+  } else {
+    $("#riddleFb").textContent=nopes[nopeI++%nopes.length];
+    $("#riddleRow").classList.remove("shake");void $("#riddleRow").offsetWidth;$("#riddleRow").classList.add("shake");
+  }
+}
+$("#riddleBtn").onclick=checkRiddle;
+$("#riddleIn").addEventListener("keydown",e=>{if(e.key==="Enter")checkRiddle()});
+$("#riddleHint").onclick=()=>{$("#riddleFb").textContent=riddleHints[Math.min(hintI++,riddleHints.length-1)]};
+
+/* ---------- 2 · Memotest ---------- */
+const PAIRS=[
+  ["🌸","hermosa","Hermosa. Sin filtro y sin esfuerzo."],
+  ["🔥","valiente","Valiente: con miedo y todo, igual vas."],
+  ["✨","brillante","Brillante: el sol te pide consejos."],
+  ["😂","divertida","Divertida: tu risa es contagiosa."],
+  ["💪","fuerte","Fuerte, mucho más de lo que creés."],
+  ["🦋","única","Única: no hay repuesto, cuidate."]
+];
+let memDone=false;
+function initMemory(){
+  if(memDone || $("#mgrid").children.length) return;
+  const deck=shuffle(PAIRS.flatMap((p,i)=>[{i,e:p[0],q:p[1],p:p[2]},{i,e:p[0],q:p[1],p:p[2]}]));
+  let open=[], lock=false, moves=0, found=0;
+  deck.forEach(c=>{
+    const b=document.createElement("button");b.className="mcard";b.setAttribute("aria-label","carta");
+    b.innerHTML=`<div class="inner"><div class="face front">?</div><div class="face back">${c.e}<small>${c.q}</small></div></div>`;
+    b.onclick=()=>{
+      if(lock||b.classList.contains("flip"))return;
+      b.classList.add("flip");open.push([b,c]);
+      if(open.length<2)return;
+      moves++;$("#moves").textContent=moves+(moves===1?" intento":" intentos");
+      const [[b1,c1],[b2,c2]]=open;open=[];
+      if(c1.i===c2.i){
+        found++;b1.classList.add("done");b2.classList.add("done");
+        const ch=document.createElement("span");ch.className="chip";ch.textContent=c1.e+" "+c1.q;$("#chips").appendChild(ch);toast(c1.p);
+        if(found===PAIRS.length){memDone=true;setTimeout(()=>unlock(2),500)}
+      } else {lock=true;setTimeout(()=>{b1.classList.remove("flip");b2.classList.remove("flip");lock=false},850)}
+    };
+    $("#mgrid").appendChild(b);
+  });
+}
+
+/* ---------- 3 · Palabra ---------- */
+const WORD="ANIMATE";
+let wordDone=false;
+function initWord(){
+  if(wordDone || $("#slots").children.length) return;
+  let letters; do{letters=shuffle([...WORD].map((ch,id)=>({ch,id})))}while(letters.map(l=>l.ch).join("")===WORD);
+  const filled=Array(WORD.length).fill(null);
+  const slots=[...WORD].map((_,k)=>{const s=document.createElement("div");s.className="slot";s.style.setProperty("--i",k);
+    s.onclick=()=>{if(wordDone||!filled[k])return;filled[k].tile.classList.remove("used");filled[k]=null;render()};
+    $("#slots").appendChild(s);return s});
+  letters.forEach(l=>{const t=document.createElement("button");t.className="tile";t.textContent=l.ch;l.tile=t;
+    t.onclick=()=>{const k=filled.indexOf(null);if(k<0)return;filled[k]=l;t.classList.add("used");render();check()};
+    $("#tiles").appendChild(t)});
+  function render(){slots.forEach((s,k)=>{s.textContent=filled[k]?filled[k].ch:"";s.classList.toggle("filled",!!filled[k])})}
+  function check(){
+    if(filled.includes(null))return;
+    if(filled.map(l=>l.ch).join("")===WORD){wordDone=true;$("#wordFb").textContent="";$("#slots").classList.add("win");setTimeout(()=>unlock(3),600)}
+    else{$("#wordFb").textContent="Esa no es… probá otra vez";$("#slots").classList.add("shake");
+      setTimeout(()=>{$("#slots").classList.remove("shake");filled.forEach((l,k)=>{l.tile.classList.remove("used");filled[k]=null});render()},600)}
+  }
+  let h=0;const hints=["Es un verbo, y es lo que te estoy pidiendo.","Empieza con A y termina con E.","A-N-I-…"];
+  $("#wordHint").onclick=()=>{$("#wordFb").textContent=hints[Math.min(h++,hints.length-1)]};
+}
+
+/* ---------- 4 · Nubes ---------- */
+const CLOUDS=["☁️ qué dirán","☁️ no puedo","☁️ después","☁️ ¿y si sale mal?","☁️ no es para mí","☁️ miedo","☁️ ya es tarde","☁️ me da vergüenza"];
+const GOODS=["💃 bailar","🎨 pintar","✈️ viajar","🎶 cantar a los gritos","📚 leer","🧉 mates al sol","🌊 ir al mar","🍰 cocinar algo rico","🏃‍♀️ salir a correr","📸 sacar fotos","🌿 tener plantas","🎬 maratón de pelis"];
+const GOAL=8;
+const PLUS=["+ liviana","+ libre","+ valiente","+ vos","+ tranqui","+ feliz","+ linda (si se puede)"];
+let skyOn=false, skyDone=false, popped=0, spawnT=null;
+const liked=new Set();
+function initSky(){ if(skyDone) return; }
+$("#startSky").onclick=()=>{
+  $("#skyStart").remove();skyOn=true;spawn();spawnT=setInterval(spawn,750);
+};
+function spawn(){
+  if(!skyOn)return;
+  const sky=$("#sky"), isCloud=Math.random()<.6;
+  const el=document.createElement("div");
+  el.className="float "+(isCloud?"cloud":"good");
+  el.textContent=isCloud?CLOUDS[Math.random()*CLOUDS.length|0]:GOODS[Math.random()*GOODS.length|0];
+  el.style.left=(4+Math.random()*62)+"%";
+  el.style.animationDuration=(5.5+Math.random()*3.5)+"s";
+  el.addEventListener("pointerdown",e=>{
+    e.preventDefault(); if(el.classList.contains("pop"))return;
+    el.style.animationPlayState="paused"; el.classList.add("pop");
+    if(isCloud){
+      const sr=$("#sky").getBoundingClientRect(), er=el.getBoundingClientRect(), p=document.createElement("div");
+      p.className="plus";p.textContent=PLUS[Math.random()*PLUS.length|0];
+      p.style.left=(er.left-sr.left)+"px";p.style.top=(er.top-sr.top)+"px";$("#sky").appendChild(p);setTimeout(()=>p.remove(),1000);
+      popped=Math.min(GOAL,popped+1);$("#popped").textContent=popped;$("#barFill").style.width=(popped/GOAL*100)+"%";
+      if(popped>=GOAL)finishSky();}
+    else if(!liked.has(el.textContent)){liked.add(el.textContent);$("#liked").textContent=liked.size;
+      const ch=document.createElement("span");ch.className="chip";ch.textContent=el.textContent;$("#likes").appendChild(ch);
+      hearts(5,e.clientX,e.clientY);}
+    setTimeout(()=>el.remove(),320);
+  });
+  el.addEventListener("animationend",()=>el.remove());
+  sky.appendChild(el);
+}
+function finishSky(){
+  skyOn=false;skyDone=true;clearInterval(spawnT);
+  $("#sky").classList.add("clear");
+  $$("#sky .float.cloud").forEach(c=>{c.style.animationPlayState="paused";c.classList.add("pop")});
+  setTimeout(()=>unlock(5),500);
+}
+
+/* ---------- 4 · Verdadero o falso ---------- */
+const VF=[
+  ["Sos hermosa.","Correcto. Y no hace falta que nadie te lo confirme."],
+  ["Sos más valiente de lo que creés.","Obvio. Seguiste adelante cada vez que no sabías cómo."],
+  ["Te merecés cosas lindas, sin tener que ganártelas.","Así es. No es un premio: es tuyo."],
+  ["Está bien equivocarse.","Tal cual. Equivocarte es la prueba de que te animaste."],
+  ["Eso que hoy te preocupa, en unos años ni te vas a acordar.","Exacto. Ni el nombre le vas a recordar."],
+  ["Tu risa le arregla el día a alguien.","Comprobadísimo. Reite más, por favor."]
+];
+const NO_TXT=["Falso","¿Segura?","No da","Ni lo intentes","jaja no","Esa opción no existe","Rendite 😌"];
+let vfI=0, vfBusy=false, vfReady=false, noTries=0;
+function initVF(){ if(vfReady) return; vfReady=true; showVF(); }
+function showVF(){ $("#vfQ").textContent=VF[vfI][0]; $("#vfN").textContent=vfI+1; $("#vfR").textContent=""; }
+function runAway(e){
+  if(e) e.preventDefault();
+  const z=$("#vfZone"), b=$("#vfNo"), y=$("#vfYes");
+  noTries++; b.textContent=NO_TXT[Math.min(noTries,NO_TXT.length-1)]; b.style.scale=Math.max(.65,1-noTries*.04);
+  const maxX=Math.max(0,z.clientWidth-b.offsetWidth), maxY=Math.max(0,z.clientHeight-b.offsetHeight);
+  let x,yy,k=0;
+  do{ x=Math.random()*maxX; yy=Math.random()*maxY; k++ }
+  while(k<30 && Math.abs(x-y.offsetLeft)<b.offsetWidth+16 && Math.abs(yy-y.offsetTop)<b.offsetHeight+16);
+  b.style.left=x+"px"; b.style.top=yy+"px";
+}
+$("#vfNo").addEventListener("pointerenter",runAway);
+$("#vfNo").addEventListener("pointerdown",runAway);
+$("#vfNo").addEventListener("click",runAway);
+$("#vfYes").onclick=()=>{
+  if(vfBusy||vfI>=VF.length) return;
+  vfBusy=true; $("#vfR").textContent="✓ "+VF[vfI][1];
+  const r=$("#vfYes").getBoundingClientRect(); hearts(6,r.left+r.width/2,r.top);
+  vfI++;
+  if(vfI>=VF.length){ $("#vfYes").disabled=true; $("#vfNo").style.display="none"; setTimeout(()=>unlock(4),900); }
+  else setTimeout(()=>{ showVF(); vfBusy=false; },1900);
+};
+
+/* ---------- 5 · ¿Sabías que…? ---------- */
+const FACTS=[
+  ["…algún día nos vamos a morir?","<b>Sí, todos.</b>Y vos gastando energía en preocuparte por tantas cosas… La vida es demasiado corta para pasarla con miedo. Usala para lo que te hace feliz."],
+  ["…la mayoría de las cosas que nos preocupan nunca pasan?","<b>Más del 90%.</b>Un estudio siguió las preocupaciones de un grupo de personas y casi ninguna se cumplió. Tu cabeza exagera: no tenés por qué creerle todo."],
+  ["…estás hecha de polvo de estrellas?","<b>Literal.</b>El calcio de tus huesos y el hierro de tu sangre se formaron dentro de estrellas. O sea: brillás de fábrica."],
+  ["…dentro de 100 años nadie se va a acordar de esa vergüenza?","<b>Nadie.</b>Ni del mensaje que no mandaste, ni de la ropa que no te pusiste por miedo a qué dirían. Así que mandalo. Y ponételo."],
+  ["…tu cerebro le presta más atención a lo malo que a lo bueno?","<b>Se llama sesgo de negatividad.</b>Una crítica pesa más que diez elogios. Por eso existe esta página: para emparejar la balanza."],
+  ["…las chances de que existieras eran casi cero?","<b>Sos un milagro estadístico.</b>Tuvieron que coincidir miles de generaciones, encuentros y casualidades para que estés acá. No te achiques."],
+  ["…la gente que te quiere no está mirando tus defectos?","<b>Ni los ve.</b>Mira cómo te reís, cómo cuidás a los tuyos, cómo sos. Eso es lo que ven. Eso es lo que sos."],
+  ["…no tenés que tener todo resuelto?","<b>Nadie lo tiene.</b>Los que parecen que sí también están improvisando. Vos vas bien. En serio."]
+];
+let fI=0, deckReady=false;
+function initDeck(){ if(deckReady) return; deckReady=true; showFact(); }
+function showFact(){
+  $("#factQ").textContent=FACTS[fI][0]; $("#factA").innerHTML=FACTS[fI][1];
+  $("#factN").textContent=`${fI+1} de ${FACTS.length}`;
+  $("#factNext").textContent = fI===FACTS.length-1 ? "Último candado →" : "Otro dato →";
+  $("#factNext").disabled=true;
+}
+$("#fact").onclick=()=>{ $("#fact").classList.toggle("flip"); $("#factNext").disabled=false; };
+$("#factNext").onclick=()=>{
+  if(fI===FACTS.length-1){ go(6); return; }
+  const f=$("#fact"), inner=f.querySelector(".inner");
+  f.classList.add("fly");
+  setTimeout(()=>{
+    f.style.transition="none"; inner.style.transition="none";
+    f.classList.remove("fly","flip","enter"); void f.offsetWidth;
+    f.style.transition=""; inner.style.transition="";
+    fI++; showFact(); f.classList.add("enter");
+  },450);
+};
+
+/* ---------- Galletita de piropos ---------- */
+const PIROPOS=[
+  "Si la belleza fuera tiempo, serías la eternidad.",
+  "Tenés una sonrisa que debería venir con advertencia.",
+  "Sos de esas personas que hacen que un día común parezca feriado.",
+  "Cuando entrás a un lugar, hasta la luz se acomoda.",
+  "Sos hermosa por fuera. Y por dentro, ni te cuento.",
+  "Si fueras canción, estarías en repeat.",
+  "Sos el tipo de persona que el mundo necesita más.",
+  "Tenés más fuerza de la que creés y más luz de la que ves.",
+  "Sos la prueba de que las cosas lindas existen.",
+  "Con esa mirada se arreglan días enteros.",
+  "Sos linda hasta despeinada, y lo sabés.",
+  "Nadie hace de vos mejor que vos.",
+  "Sos poesía caminando.",
+  "Si te vieras con los ojos de los que te quieren, no dudarías nunca más.",
+  "Valiente es poco: vos seguís aunque te tiemble todo.",
+  "Tu forma de ser es mi parte favorita de los días buenos.",
+  "Si brillar fuera delito, ya estarías presa.",
+  "Sos una obra de arte y encima con buena onda."
+];
+let pq=[], pn=0;
+$("#cookie").onclick=()=>{
+  if(!pq.length) pq=shuffle(PIROPOS);
+  const c=$("#cookie"); c.classList.remove("crack"); void c.offsetWidth; c.classList.add("crack");
+  setTimeout(()=>{
+    const p=$("#paper"); p.textContent=pq.pop(); p.classList.remove("out"); void p.offsetWidth; p.classList.add("out");
+    pn++; $("#cookieN").textContent=`Piropo #${pn} · quedan infinitos`;
+    const r=c.getBoundingClientRect(); hearts(5,r.left+r.width/2,r.top+20);
+  },260);
+};
+
+/* ---------- 7 · Final ---------- */
+function initFinal(){
+  confetti(220);
+  $$("#letter span").forEach((s,i)=>{s.classList.remove("on");setTimeout(()=>s.classList.add("on"),400+i*650)});
+  const opts=liked.size?[...liked]:["💃 bailar","✈️ viajar","🎶 cantar a los gritos","🧉 mates al sol"];
+  const box=$("#picks");box.innerHTML="";
+  opts.forEach(o=>{const b=document.createElement("button");b.className="pick";b.textContent=o;
+    b.onclick=()=>{$$(".pick").forEach(p=>p.classList.remove("sel"));b.classList.add("sel");
+      $("#certAct").textContent=o.replace(/^\S+\s/,"");
+      const st=$("#stamp");st.classList.remove("in");void st.offsetWidth;st.classList.add("in");
+      setTimeout(()=>{hearts(12);toast("Permiso aprobado. Ahora andá y hacelo 💛")},400)};
+    box.appendChild(b)});
+}
+$("#again").onclick=()=>location.reload();
+
+/* ---------- confetti ---------- */
+const cv=$("#confetti"),cx=cv.getContext("2d");let parts=[],raf=null;
+function size(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+size();addEventListener("resize",size);
+function confetti(n){
+  const cols=["#ff5a5f","#e0457b","#ffb703","#2ec4a6","#2b1b3d","#f7a8d8"];
+  for(let i=0;i<n;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*innerWidth*.4,y:innerHeight*.35,vx:(Math.random()-.5)*12,vy:-Math.random()*13-4,
+    s:5+Math.random()*7,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[i%cols.length],life:0});
+  if(!raf)tick();
+}
+function tick(){
+  cx.clearRect(0,0,innerWidth,innerHeight);
+  parts=parts.filter(p=>p.y<innerHeight+30&&p.life<260);
+  parts.forEach(p=>{p.vy+=.32;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.life++;
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()});
+  raf=parts.length?requestAnimationFrame(tick):null;
+  if(!raf)cx.clearRect(0,0,innerWidth,innerHeight);
+}
+
+/* ---------- secretos ---------- */
+let typed="";
+addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT")return;
+  typed=(typed+e.key.toLowerCase()).slice(-3);
+  if(typed==="vos"){hearts(24);toast("Sí, vos. Siempre vos. 💛")}
+});
+let taps=0,tapT;
+$("#brand").onclick=()=>{taps++;clearTimeout(tapT);tapT=setTimeout(()=>taps=0,1200);
+  if(taps>=5){taps=0;hearts(20);toast("🤫 Secreto desbloqueado: también sos re graciosa.")}};
+</script>
+</body>
+</html>
