@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>La Juntada · juegos para jugar en familia | JV Systems</title>
-<meta name="description" content="14 juegos de siempre y de ahora en un solo celu: Tutti Frutti con jurado por voz, Mímica, El Impostor, ¿Quién soy?, Sabelotodo y más. Hecho por JV Systems.">
+<meta name="description" content="13 juegos de siempre y de ahora en un solo celu: Tutti Frutti con jurado por voz, Mímica, El Impostor, ¿Quién soy?, Sabelotodo y más. Hecho por JV Systems.">
 <meta property="og:title" content="La Juntada · by Juan Villanueva">
 <meta property="og:description" content="Juegos de siempre y de ahora, con jurado por voz. Un celu, toda la familia.">
 <meta property="og:image" content="https://jvsystems.com.ar/jvs-logo.png">
@@ -468,7 +468,7 @@ body.gated .app{visibility:hidden}
     <div class="hero">
       <h1>¿A qué jugamos <em>hoy?</em></h1>
       <p>Juegos de siempre y de ahora en un solo celu. Girá la ruleta o elegí abajo.</p>
-      <div class="stats"><span class="stat">🎲 14 juegos</span><span class="stat">🎱 Bingo en vivo</span><span class="stat">👥 1 a 20</span><span class="stat">🎤 Jurado por voz</span><span class="stat">📴 Sin internet</span></div>
+      <div class="stats"><span class="stat">🎲 13 juegos</span><span class="stat">🎱 Bingo en vivo</span><span class="stat">👥 1 a 20</span><span class="stat">🎤 Jurado por voz</span><span class="stat">📴 Sin internet</span></div>
       <div class="wheelWrap">
         <svg class="pointer" id="pointer" viewBox="0 0 28 34"><path d="M14 34 L2 8 Q0 2 6 2 L22 2 Q28 2 26 8 Z" fill="url(#pg)"/><defs><linearGradient id="pg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffb800"/><stop offset="1" stop-color="#ff8c00"/></linearGradient></defs></svg>
         <svg id="wheel" viewBox="0 0 300 300"></svg>
@@ -526,7 +526,7 @@ body.gated .app{visibility:hidden}
     <img class="glogo" src="icons/icon-512.png" alt="La Juntada">
     <div class="gk">by Juan Villanueva</div>
     <h2>La Juntada</h2>
-    <p>Descargala gratis y usala como app: <b>Bingo en vivo</b> con todos conectados, Dueños de la Ciudad y 12 juegos más para la familia.</p>
+    <p>Descargala gratis y usala como app: <b>Bingo en vivo</b> con todos conectados y 12 juegos más para la familia.</p>
     <div class="gfeat"><span>📴 Sin internet</span><span>⚡ Abre al toque</span><span>🎤 Jurado por voz</span></div>
     <button class="btn brand" id="gInstall">📲 Descargar la app</button>
     <div id="gSteps"></div>
@@ -584,10 +584,12 @@ const GAMES={
   bingo:{e:"🎱",n:"Bingo en vivo",star:1,tag:"Una sala, cada uno con su celu y Mateo cantando",era:"siempre",color:"#eab308",min:2,max:99,dur:"20 min",
     rules:["Uno <b>crea la sala</b> y muestra el QR (mejor si está conectado a la tele 📺).","Cada uno abre La Juntada en su celu → Bingo → <b>Unirme a una sala</b>, con 3 cartones propios.","Las bolillas llegan a todos al instante y Mateo las canta 🎙️ <b>Cada uno marca tocando</b>: si te dormís, ¡perdiste el número!","¿Fila completa? <b>¡LÍNEA!</b> ¿Cartón lleno? <b>¡BINGO!</b> El celu del que canta lo verifica solo y avisa a todos."],
     opts:"bingo",start:s=>bingo(s)},
-  ciudad:{e:"🏙️",n:"Dueños de la Ciudad",nuevo:1,tag:"Comprá barrios y estadios de tu ciudad",era:"siempre",color:"#22c55e",min:2,max:6,dur:"45 min",
+  /* OCULTO por ahora: para volver a mostrarlo, sacá «oculto:1» y descomentá <script src="ciudad.js"> al final */
+  ciudad:{oculto:1,e:"🏙️",n:"Dueños de la Ciudad",nuevo:1,tag:"Comprá barrios y estadios de tu ciudad",era:"siempre",color:"#22c55e",min:2,max:6,dur:"45 min",
     rules:["Elegí tu ciudad: Rosario, Santa Fe, Buenos Aires, Córdoba, Montevideo… o Villa Juntada, la inventada.","Tirá los dados y recorré la ciudad: comprá <b>barrios</b>, <b>estadios</b> y el <b>lugar emblemático</b>.","Si caés en lo de otro pagás alquiler… o hacés una <b>prenda</b> y pagás la mitad 🎭","Con el barrio completo, mejoralo: 🏪 Kiosco → 🍖 Parrilla → 🪩 Boliche. Gana el que termina más rico."],
     start:s=>ciudadStart(s)}
 };
+Object.keys(GAMES).forEach(k=>{if(GAMES[k].oculto)delete GAMES[k]}); // los juegos ocultos no aparecen en ningún lado
 
 /* ======================= UTILIDADES ======================= */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -1233,6 +1235,6 @@ function tickC(){cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>
   raf=parts.length?requestAnimationFrame(tickC):null;if(!raf)cx.clearRect(0,0,innerWidth,innerHeight)}
 </script>
 <script src="bingo-vivo.js"></script>
-<script src="ciudad.js"></script>
+<!-- <script src="ciudad.js"></script>  (Dueños de la Ciudad, oculto por ahora) -->
 </body>
 </html>
