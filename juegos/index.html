@@ -11,6 +11,8 @@
 <meta property="og:title" content="La Juntada · by JV Systems">
 <meta property="og:description" content="Juegos de siempre y de ahora, con jurado por voz. Un celu, toda la familia.">
 <meta property="og:image" content="https://jvsystems.com.ar/jvs-logo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="La Juntada">
 <link rel="icon" href="../jvs-icon.png">
 <link rel="apple-touch-icon" href="../jvs-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -94,6 +96,16 @@ button{font-family:inherit;touch-action:manipulation;cursor:pointer;color:inheri
 footer{text-align:center;font-size:12.5px;color:var(--muted);margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:6px}
 footer a{color:var(--text);text-decoration:none;font-weight:700;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--glass);padding:8px 14px;border-radius:99px}
 footer img{width:22px;height:22px}
+footer .share{border:1px solid var(--line);background:var(--glass);border-radius:99px;padding:8px 14px;font-weight:700;font-size:13px;color:var(--text)}
+.install{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(255,140,0,.18),rgba(255,184,0,.05));border:1px solid rgba(255,140,0,.4);border-radius:22px;padding:12px 14px;animation:in .5s}
+.install[hidden]{display:none}
+.install .ie{font-size:30px}
+.install b{display:block;font:700 15px var(--disp)}
+.install small{color:var(--muted);font-size:12.5px;line-height:1.35;display:block;margin-top:2px}
+.install .btn{width:auto;margin-left:auto;flex:none;padding:11px 16px}
+.howto{display:flex;flex-direction:column;gap:8px;text-align:left}
+.howto div{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:15.5px}
+.howto b{font:800 15px var(--disp);width:28px;height:28px;flex:none;border-radius:9px;background:var(--accent);color:#1d1000;display:grid;place-items:center}
 
 /* ---------- Hoja de la ruleta ---------- */
 .sheet{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;background:rgba(3,8,16,.6);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
@@ -283,7 +295,7 @@ footer img{width:22px;height:22px}
     <div class="hero">
       <h1>¿A qué jugamos <em>hoy?</em></h1>
       <p>Juegos de siempre y de ahora en un solo celu. Girá la ruleta o elegí abajo.</p>
-      <div class="stats"><span class="stat">🎲 12 juegos</span><span class="stat">👥 1 a 20</span><span class="stat">🎤 Jurado por voz</span></div>
+      <div class="stats"><span class="stat">🎲 12 juegos</span><span class="stat">👥 1 a 20</span><span class="stat">🎤 Jurado por voz</span><span class="stat">📴 Sin internet</span></div>
       <div class="wheelWrap">
         <svg class="pointer" id="pointer" viewBox="0 0 28 34"><path d="M14 34 L2 8 Q0 2 6 2 L22 2 Q28 2 26 8 Z" fill="url(#pg)"/><defs><linearGradient id="pg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffb800"/><stop offset="1" stop-color="#ff8c00"/></linearGradient></defs></svg>
         <svg id="wheel" viewBox="0 0 300 300"></svg>
@@ -292,13 +304,17 @@ footer img{width:22px;height:22px}
       <div class="whint">Tocá el centro o deslizá la ruleta con el dedo 👆</div>
     </div>
 
+    <div class="install" id="install" hidden>
+      <div class="ie">📲</div><div><b>Instalala como app</b><small>Queda en tu pantalla de inicio y se juega sin internet.</small></div>
+      <button class="btn brand sm" id="instBtn">Instalar</button>
+    </div>
     <div class="sech"><b>Armá tu juntada</b><span id="countTxt"></span></div>
     <div class="seg" id="fPlayers"><button data-v="all" class="on">Todos</button><button data-v="2">Somos 2</button><button data-v="4">3 o 4</button><button data-v="5">5 o más</button></div>
     <div class="chips" id="fType">
       <button class="chip on" data-v="all">Todos</button><button class="chip" data-v="top">🔥 Top 3</button><button class="chip" data-v="jury">🎤 Con jurado</button><button class="chip" data-v="siempre">👵 De siempre</button><button class="chip" data-v="ahora">📱 De ahora</button>
     </div>
     <div class="grid" id="grid"></div>
-    <footer><a href="../"><img src="../jvs-icon.png" alt="">Hecho por JV Systems</a><span>Sistemas a medida · jvsystems.com.ar</span></footer>
+    <footer><button class="share" id="share">🔗 Compartir La Juntada</button><a href="../"><img src="../jvs-icon.png" alt="">Hecho por JV Systems</a><span>Sistemas a medida · jvsystems.com.ar</span></footer>
   </section>
 
   <!-- =================== INTRO =================== -->
@@ -413,13 +429,15 @@ function say(t){if(!S.sound||!("speechSynthesis"in window))return;try{speechSynt
 /* oído del jurado (reconocimiento de voz) */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const EARS=new Set();
-const juryOn=()=>!!SR&&S.jury;
+let noNet=false;
+const juryOn=()=>!!SR&&S.jury&&!noNet&&navigator.onLine!==false;
 function ear({continuous=false,onText,onEnd,onStart,maxMs}){
   if(!SR)return null;
   const e={active:true,r:null,stop(){this.active=false;try{this.r&&this.r.abort()}catch(_){}EARS.delete(this)}};
   const startOne=()=>{const r=new SR();e.r=r;r.lang="es-AR";r.continuous=continuous;r.interimResults=true;r.maxAlternatives=4;
     r.onresult=ev=>{if(e.active&&onText)onText(ev)};
-    r.onerror=ev=>{if(ev.error==="not-allowed"||ev.error==="service-not-allowed"){e.active=false;S.jury=false;toast("🎤 Sin permiso de micrófono: el jurado se corrige a mano")}};
+    r.onerror=ev=>{if(ev.error==="not-allowed"||ev.error==="service-not-allowed"){e.active=false;S.jury=false;toast("🎤 Sin permiso de micrófono: el jurado se corrige a mano")}
+      else if(ev.error==="network"){e.active=false;noNet=true;toast("📴 Sin internet: el jurado por voz descansa, se corrige a mano")}};
     r.onend=()=>{if(e.active&&continuous){try{startOne()}catch(_){}}else{EARS.delete(e);onEnd&&onEnd()}};
     onStart&&onStart();try{r.start()}catch(_){}};
   startOne();EARS.add(e);
@@ -847,6 +865,28 @@ function rapidito(st){
   };
   ready();
 }
+
+/* ======================= APP INSTALABLE Y SIN INTERNET ======================= */
+const STANDALONE=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+let installEvt=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;if(!STANDALONE)$("#install").hidden=false});
+addEventListener("appinstalled",()=>{$("#install").hidden=true;toast("🎉 ¡Listo! La Juntada ya está en tu pantalla de inicio")});
+if(!STANDALONE&&IOS)$("#install").hidden=false;
+$("#instBtn").onclick=async()=>{click();
+  if(installEvt){installEvt.prompt();const r=await installEvt.userChoice;installEvt=null;if(r.outcome==="accepted")$("#install").hidden=true;return}
+  if(IOS){setColor("#ff8c00");$("#sheetPanel").innerHTML=`<div class="grab"></div><div style="font-size:48px">📲</div><div style="font:800 24px var(--disp)">Instalar en iPhone</div>
+    <div class="howto"><div><b>1</b>Abrí esta página en <strong>Safari</strong></div><div><b>2</b>Tocá el botón Compartir <strong>⎋</strong> (el cuadrado con la flecha)</div><div><b>3</b>Elegí <strong>«Agregar a inicio»</strong> y tocá Agregar</div></div>
+    <button class="btn ghost sm" id="shOk">Entendido</button>`;$("#sheet").classList.add("show");$("#shOk").onclick=closeSheet;return}
+  toast("Abrí el menú ⋮ del navegador y tocá «Instalar app» o «Agregar a pantalla de inicio»")};
+$("#share").onclick=async()=>{click();const url="https://jvsystems.com.ar/juegos/";
+  try{if(navigator.share){await navigator.share({title:"La Juntada 🎉",text:"Juegos para jugar en familia con un solo celu, con jurado por voz. ¡Instalala y jugá sin internet!",url});return}}catch(e){return}
+  try{await navigator.clipboard.writeText(url);toast("🔗 Link copiado: pegalo en WhatsApp")}catch(e){toast(url)}};
+if("serviceWorker"in navigator&&location.protocol!=="file:"){
+  navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(()=>{
+    if(!store.get("offline",false)){store.set("offline",true);toast("✅ Lista: ya se puede jugar sin internet")}}).catch(()=>{});
+}
+addEventListener("offline",()=>toast("📴 Sin internet: todo sigue andando (el jurado por voz se corrige a mano)"));
 
 /* ======================= CONFETTI ======================= */
 const cv=$("#confetti"),cx=cv.getContext("2d");let parts=[],raf=null;
