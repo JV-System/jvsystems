@@ -27,7 +27,7 @@ function liveError(st,e){
   $("#eOff").onclick=()=>{G.bingoRole="player";startGame()};$("#eBack").onclick=()=>openGame("bingo");
 }
 const loading=t=>`<div class="spacer"></div><div class="jhead"><div style="font-size:60px" class="spinme">🎱</div><h2>${t}</h2></div><div class="spacer"></div>`;
-function cardCode(uid,sala,partida){let h=hashStr(uid+"|"+sala+"|"+partida),s="";for(let i=0;i<6;i++){s+=BABC[h%BABC.length];h=Math.floor(h/BABC.length)^hashStr(s+uid)}return s}
+function cardCode(uid,sala,partida){let h=hashStr(uid+"|"+sala+"|"+partida),s="";for(let i=0;i<6;i++){s+=BABC[h%BABC.length];h=(Math.floor(h/BABC.length)^hashStr(s+uid))>>>0}return s}
 function faltan(cards,set){let b=99,l=99;cards.forEach(g=>{const nums=g.flat().filter(Boolean);b=Math.min(b,nums.filter(n=>!set.has(n)).length);g.forEach(r=>{l=Math.min(l,r.filter(n=>n&&!set.has(n)).length)})});return{b,l}}
 function flyEmoji(e){const d=document.createElement("div");d.className="fly";d.textContent=e;d.style.left=(10+Math.random()*80)+"vw";d.style.setProperty("--dx",(Math.random()*60-30)+"px");document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 function bigNotice(emoji,title,sub,ms=3800){$$(".notice").forEach(x=>x.remove());const a=document.createElement("div");a.className="notice";a.innerHTML=`<div class="ne">${emoji}</div><b>${title}</b>${sub?`<span>${sub}</span>`:""}`;document.body.appendChild(a);setTimeout(()=>a.remove(),ms)}
@@ -75,7 +75,7 @@ async function liveHost(st){
   const newGame=()=>{partida++;called=[];bag=shuffle(Array.from({length:90},(_,i)=>i+1));lineaDada=false;aUna=new Set();estado="lobby";auto=false;stopTimers();
     update(room,{partida,estado,bolillas:null,ultima:null,cantos:null,resultados:null,linea:null,ganador:null});drawLobby()};
   const verify=(id,c)=>{if(done.has(id))return;done.add(id);const p=players[c.uid];if(!p||estado!=="jugando")return;
-    const set=new Set(called),ss=bCards(p.codigo).map(g=>bStatus(g,set));
+    const salio=new Set(called),ok=new Set((Array.isArray(c.marcas)?c.marcas:Object.values(c.marcas||{})).map(Number).filter(n=>salio.has(n))),ss=bCards(p.codigo).map(g=>bStatus(g,ok));
     const res=c.tipo==="bingo"?(ss.some(x=>x.full)?"bingo":"falsa"):(lineaDada?"ya":ss.some(x=>x.lines)?"linea":"falsa");
     const upd={[`resultados/${id}`]:{uid:c.uid,nombre:p.nombre,emoji:p.emoji,tipo:c.tipo,res,t:Date.now()}};
     if(res==="linea"){lineaDada=true;upd.linea={uid:c.uid,nombre:p.nombre};say("bingo_linea_ok");ding();confetti(90);bigNotice("✔",`¡Línea para ${esc(p.nombre)}!`,p.emoji)}
@@ -116,43 +116,46 @@ async function livePlay(st,code,nombre,emoji){
   let snap;try{snap=await get(ref(db,"salas/"+code))}catch(e){return liveError(st,e)}
   if(!snap.exists()){toast("No existe la sala "+code);return liveJoin(st)}
   const joined=Date.now(),me=R("jugadores/"+F.uid);
-  let partida=snap.val().partida||1,estado=snap.val().estado||"lobby",called=[],cards=[],all=new Set(),lastSent="",lastReact=0,players={};
-  const setup=()=>{const codigo=cardCode(F.uid,code,partida);cards=bCards(codigo);all=new Set(cards.flat(2).filter(Boolean));called=[];
-    set(me,{nombre,emoji,codigo,online:true,faltan:15,linea:5,t:Date.now()});onDisconnect(ref(db,`salas/${code}/jugadores/${F.uid}/online`)).set(false)};
+  let partida=snap.val().partida||1,estado=snap.val().estado||"lobby",called=[],cards=[],all=new Set(),marks=new Set(),lastSent="",lastReact=0,players={};
+  const mkey=()=>`bingo.vivo.${code}.${partida}`;
+  const setup=()=>{const codigo=cardCode(F.uid,code,partida);cards=bCards(codigo);all=new Set(cards.flat(2).filter(Boolean));called=[];marks=new Set(store.get(mkey(),[]));
+    set(me,{nombre,emoji,codigo,online:true,faltan:15,linea:5,t:Date.now()}).catch(()=>toast("⚠️ No pude anotarte en la sala. Salí y volvé a entrar."));onDisconnect(ref(db,`salas/${code}/jugadores/${F.uid}/online`)).set(false)};
   setup();
   called=Object.values(snap.val().bolillas||{}).filter(n=>typeof n==="number");
-  const sendFalta=()=>{const f=faltan(cards,new Set(called)),k=f.b+"|"+f.l;if(k!==lastSent){lastSent=k;update(me,{faltan:f.b,linea:f.l,online:true})}return f};
+  // Lo que cuenta es lo que CADA UNO marcó: si no lo marcaste, no vale.
+  const sendFalta=()=>{const f=faltan(cards,marks),k=f.b+"|"+f.l;if(k!==lastSent){lastSent=k;update(me,{faltan:f.b,linea:f.l,online:true})}return f};
   const lobby=()=>{const others=Object.values(players);
     st.innerHTML=`<div class="top"><div class="pill live">Sala ${code}</div></div><div class="spacer"></div>
-      <div class="who"><span style="font-size:70px">${esc(emoji)}</span><br>¡Estás adentro, ${esc(nombre)}!<small>Esperando que el que canta arranque… 🎱</small></div>
+      <div class="who"><span style="font-size:70px">${esc(emoji)}</span><br>¡Estás adentro, ${esc(nombre)}!<small>Esperando que el que canta arranque… 🎱<br>Ojo: <b>los números los marcás vos</b>. ¡No te duermas!</small></div>
       <div class="pchips" style="justify-content:center">${others.map(p=>`<span class="pchip"><i>${esc(p.emoji)}</i><b>${esc(p.nombre)}</b></span>`).join("")}</div><div class="spacer"></div>`};
-  const game=()=>{const set=new Set(called),last=called[called.length-1],f=faltan(cards,set);
+  const game=()=>{const last=called[called.length-1];
     st.innerHTML=`<div class="top"><div class="pill live">Sala ${code}</div><div class="pill" id="ncount">🎱 ${called.length}</div></div>
-      <div class="mini"><div class="ball sm"><span id="lb">${last||"?"}</span></div><div><div class="k2">Última bolilla</div><b id="falta">${f.b===0?"¡Cartón lleno! ¡Cantá BINGO!":`Te faltan <em>${f.b}</em> para BINGO`}</b><small id="faltaL">${f.l===0?"¡Tenés línea!":`y ${f.l} para línea`}</small></div></div>
-      ${cards.map((g,i)=>bCardHTML(g,i,{marks:set})).join("")}
+      <div class="mini"><div class="ball sm"><span id="lb">${last||"?"}</span></div><div><div class="k2">Última bolilla</div><b id="falta"></b><small id="faltaL"></small></div></div>
+      <div class="label">Tocá los números que van saliendo 👆</div>
+      ${cards.map((g,i)=>bCardHTML(g,i,{marks})).join("")}
       <div class="reacts">${REACC.map(e=>`<button>${e}</button>`).join("")}</div>
       <div class="claim"><button class="btn ghost" id="cL">✋ ¡LÍNEA!</button><button class="btn" id="cB">🎉 ¡BINGO!</button></div>`;
-    upd();
+    $$("#stage .bc[data-n]").forEach(b=>b.onclick=()=>{const n=+b.dataset.n,on=!marks.has(n);if(on)marks.add(n);else marks.delete(n);store.set(mkey(),[...marks]);
+      $$(`#stage .bc[data-n="${n}"]`).forEach(x=>x.classList.toggle("m",on));tone(on?900:500,.05,"triangle",.1);vib(12);upd()});
     $("#cL").onclick=()=>claim("linea");$("#cB").onclick=()=>claim("bingo");
-    $$(".reacts button").forEach(b=>b.onclick=()=>{if(Date.now()-lastReact<900)return;lastReact=Date.now();push(R("reacciones"),{uid:F.uid,e:b.textContent,t:Date.now()});flyEmoji(b.textContent);vib(10)})};
-  const upd=()=>{const set=new Set(called),f=sendFalta(),ss=cards.map(g=>bStatus(g,set));if(!$("#cL"))return;
+    $$(".reacts button").forEach(b=>b.onclick=()=>{if(Date.now()-lastReact<900)return;lastReact=Date.now();push(R("reacciones"),{uid:F.uid,e:b.textContent,t:Date.now()});flyEmoji(b.textContent);vib(10)});
+    upd()};
+  const upd=()=>{const f=sendFalta(),ss=cards.map(g=>bStatus(g,marks));if(!$("#cL"))return;
     $("#cL").disabled=!ss.some(x=>x.lines)||estado!=="jugando";$("#cB").disabled=!ss.some(x=>x.full)||estado!=="jugando";
-    $("#falta").innerHTML=f.b===0?"¡Cartón lleno! ¡Cantá BINGO!":`Te faltan <em>${f.b}</em> para BINGO`;$("#faltaL").textContent=f.l===0?"¡Tenés línea!":`y ${f.l} para línea`;
+    $("#falta").innerHTML=f.b===0?"¡Marcaste todo un cartón! ¡Cantá BINGO!":`Te faltan marcar <em>${f.b}</em> para BINGO`;$("#faltaL").textContent=f.l===0?"¡Tenés una línea marcada!":`y ${f.l} para línea`;
     $$("#stage .bcard").forEach((c,i)=>{const h=c.querySelector(".bhead span:last-child"),x=ss[i];h.className=x.lines?"ok":"";h.textContent=x.full?"🎉 ¡Lleno!":x.lines?`✔ ${x.lines} línea${x.lines>1?"s":""}`:""})};
-  const claim=tipo=>{push(R("cantos"),{uid:F.uid,tipo,t:Date.now()});say(tipo==="bingo"?"canto_bingo":"canto_linea");vib([100,50,100,50,200]);$("#cL").disabled=$("#cB").disabled=true;
+  const claim=tipo=>{push(R("cantos"),{uid:F.uid,tipo,marcas:[...marks].filter(n=>all.has(n)),t:Date.now()}).catch(()=>toast("⚠️ No se pudo mandar el canto. ¿Tenés internet?"));say(tipo==="bingo"?"canto_bingo":"canto_linea");vib([100,50,100,50,200]);$("#cL").disabled=$("#cB").disabled=true;
     bigNotice(tipo==="bingo"?"🎉":"✋",`¡Cantaste ${tipo==="bingo"?"BINGO":"LÍNEA"}!`,"El que canta lo está verificando…",3000)};
   LIVE.push(onValue(R("jugadores"),s=>{players=s.val()||{};if(estado==="lobby"&&st.isConnected)lobby()}));
   LIVE.push(onValue(R("estado"),s=>{const e=s.val()||"lobby",prev=estado;estado=e;if(e==="jugando"&&prev!=="jugando"){tone(660,.2,"triangle",.14);game()}else if(e==="lobby")lobby();else upd()}));
   LIVE.push(onValue(R("partida"),s=>{const p=s.val()||1;if(p!==partida){partida=p;setup();lastSent="";bigNotice("🔄","¡Partida nueva!","Te tocaron cartones nuevos");lobby()}}));
   LIVE.push(onChildAdded(R("bolillas"),s=>{const n=s.val();if(typeof n!=="number"||called.includes(n))return;called.push(n);
     if(!$("#lb")){if(estado==="jugando")game();return}
-    $("#lb").textContent=n;if($("#ncount"))$("#ncount").textContent="🎱 "+called.length;const b=$(".mini .ball");b.classList.remove("roll");void b.offsetWidth;b.classList.add("roll");
-    if(all.has(n)){$$(`#stage .bc[data-n="${n}"]`).forEach(x=>{x.classList.add("m","pulse")});vib([40,30,40]);tone(1046,.12,"triangle",.14);toast(`🎯 ¡Tenés el ${n}!`)}else tone(500,.06,"sine",.06);
-    upd()}));
+    $("#lb").textContent=n;if($("#ncount"))$("#ncount").textContent="🎱 "+called.length;const b=$(".mini .ball");b.classList.remove("roll");void b.offsetWidth;b.classList.add("roll");tone(500,.08,"sine",.08);vib(20)}));
   LIVE.push(onChildAdded(query(R("resultados"),orderByChild("t"),startAt(joined)),s=>{const r=s.val();if(!r)return;const mio=r.uid===F.uid;
     if(r.res==="bingo"){bigNotice("🏆",mio?"¡GANASTE EL BINGO!":`¡BINGO de ${esc(r.nombre)}!`,r.emoji,6500);confetti(mio?300:140);if(mio)fanfare()}
     else if(r.res==="linea"){bigNotice("✔",mio?"¡Tu línea es válida!":`¡Línea para ${esc(r.nombre)}!`,r.emoji);confetti(60)}
-    else if(r.res==="falsa"){bigNotice("😅",mio?"Falsa alarma… ¡revisá bien!":`Falsa alarma de ${esc(r.nombre)}`,"¡Seguimos!");if(mio)upd()}
+    else if(r.res==="falsa"){bigNotice("😅",mio?"Falsa alarma… ¡marcaste uno que no salió!":`Falsa alarma de ${esc(r.nombre)}`,"¡Seguimos!");if(mio)upd()}
     else if(r.res==="ya"&&mio){bigNotice("✋","La línea ya se cantó","Ahora vamos por el BINGO");upd()}}));
   LIVE.push(()=>{try{update(me,{online:false})}catch(e){}});
   if(estado==="jugando")game();else lobby();
