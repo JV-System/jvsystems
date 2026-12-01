@@ -457,7 +457,9 @@ $("#snd").onclick=()=>{S.sound=!S.sound;store.set("sound",S.sound);$("#snd").tex
 
 /* voz del jurado */
 let VOICE_A=null;
-function say(key){if(!S.sound||!self.VOZ)return;const k=Array.isArray(key)?pick(key):key,f=self.VOZ[k];if(!f)return;
+let lastVoice="";
+function say(key){if(!S.sound||!self.VOZ)return;let opts=self.VOZ[key]?[key]:Object.keys(self.VOZ).filter(k=>k.startsWith(key+"__"));if(!opts.length)return;
+  if(opts.length>1)opts=opts.filter(k=>k!==lastVoice);const k=pick(opts),f=self.VOZ[k];lastVoice=k;
   try{if(VOICE_A){VOICE_A.pause()}VOICE_A=new Audio("voz/"+f);VOICE_A.play().catch(()=>{})}catch(e){}}
 function hush(){try{VOICE_A&&VOICE_A.pause()}catch(e){}}
 
@@ -689,7 +691,7 @@ function judgeScreen(){
   const evaluate=alts=>{const v=judgeWord(cat,alts,T.letter),txt=v.key?shown(alts,v.key):"—";
     if(v.st==="empty"){$("#hd")&&($("#hd").textContent="No te entendí. Probá de nuevo 🎤");return}
     let html="";
-    if(v.st==="ok"||v.st==="open"){save({txt,key:v.key,valid:true,st:v.st});ding();vib(40);say(["vale_1","vale_2","vale_3"]);
+    if(v.st==="ok"||v.st==="open"){save({txt,key:v.key,valid:true,st:v.st});ding();vib(40);say("vale");
       html=`<div class="verdict ok"><span>${v.st==="ok"?`Está en mi diccionario de ${cat.toLowerCase()}`:`Empieza con ${T.letter}`}</span><b>✔ «${esc(txt)}» vale</b>${v.st==="open"?`<span>Categoría libre: si alguien protesta, después lo corrigen.</span>`:""}</div>
         <div class="row2"><button class="btn ghost sm" id="rp">🔁 Repetir</button><button class="btn sm" id="nx">Siguiente →</button></div>`}
     else if(v.st==="bad"){save({txt,key:v.key,valid:false,st:"bad"});nope();vib([60,40,60]);say("novale");
@@ -844,7 +846,7 @@ function sabelo(st){
       ${juryOn()?`<button class="btn" id="smic">🎤 Responder con la voz</button><div class="heard" id="hd"></div>`:""}`;
     const decide=b=>{if(locked)return;locked=true;stopTimers();EARS.forEach(e=>e.stop());const right=b.textContent===good;
       $$(".vs .opt").forEach(x=>{if(x.textContent===good)x.style.background="var(--ok)";else if(x===b)x.style.background="var(--bad)"});
-      if(right){ok++;ding();vib(40);say(["correcto_1","correcto_2","correcto_3"])}else{nope();vib([60,40,60]);say("era_"+slug(good))}
+      if(right){ok++;ding();vib(40);say("correcto")}else{nope();vib([60,40,60]);say("era_"+slug(good))}
       setTimeout(()=>{if(!$("#stage").contains(b))return;i++;if(i<qs.length)draw();else{const e=ok>=9?"🏆":ok>=7?"🧠":ok>=4?"👏":"📚";
         result({e,t:ok>=9?"¡Sabelotodos!":ok>=7?"¡Muy bien!":ok>=4?"Nada mal":"A repasar un poquito",big:`${ok}/10`,sub:"respuestas correctas",party:ok>=7})}},1700)};
     $$(".vs .opt").forEach(b=>b.onclick=()=>decide(b));
