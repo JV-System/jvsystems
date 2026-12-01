@@ -10,13 +10,13 @@
         "jugadores": {
           "$uid": {
             ".write": "auth != null && auth.uid === $uid && data.parent().parent().exists()",
-            ".validate": "newData.hasChildren(['nombre', 'emoji', 'codigo']) && newData.child('nombre').isString() && newData.child('nombre').val().length <= 16 && newData.child('emoji').isString() && newData.child('emoji').val().length <= 8 && newData.child('codigo').isString() && newData.child('codigo').val().length <= 12"
+            ".validate": "newData.hasChildren(['nombre', 'emoji']) && newData.child('nombre').isString() && newData.child('nombre').val().length <= 16 && newData.child('emoji').isString() && newData.child('emoji').val().length <= 8 && (!newData.child('codigo').exists() || (newData.child('codigo').isString() && newData.child('codigo').val().length <= 12)) && (!newData.child('cartones').exists() || (newData.child('cartones').isString() && newData.child('cartones').val().length <= 40))"
           }
         },
         "cantos": {
           "$id": {
             ".write": "auth != null && !data.exists() && newData.child('uid').val() === auth.uid && root.child('salas').child($code).child('jugadores').child(auth.uid).exists()",
-            ".validate": "newData.child('tipo').val() === 'linea' || newData.child('tipo').val() === 'bingo'"
+            ".validate": "newData.child('tipo').val() === 'terna' || newData.child('tipo').val() === 'linea' || newData.child('tipo').val() === 'bingo'"
           }
         },
         "resultados": {
@@ -31,6 +31,12 @@
           "$id": {
             ".write": "auth != null && !data.exists() && newData.child('uid').val() === auth.uid && root.child('salas').child($code).child('jugadores').child(auth.uid).exists()",
             ".validate": "newData.child('e').isString() && newData.child('e').val().length <= 8"
+          }
+        },
+        "reservas": {
+          "$cid": {
+            ".write": "auth != null && root.child('salas').child($code).child('jugadores').child(auth.uid).exists() && root.child('salas').child($code).child('estado').val() !== 'jugando' && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && !newData.exists()))",
+            ".validate": "$cid.matches(/^[A-F][0-9]{1,2}$/) && newData.val() === auth.uid"
           }
         }
       }

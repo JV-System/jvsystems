@@ -107,6 +107,9 @@ frase("bingo_falsa", "Nooo... falsa alarma, che. ¡Seguimos jugando!")
 frase("bingo_fin", "¡Se terminaron las bolillas! ¿Nadie cantó bingo? ¡Pah, qué mala suerte!")
 frase("canto_linea", "¡Línea! ¡Línea! ¡Que lo verifiquen!")
 frase("canto_bingo", "¡BINGO! ¡BINGO! ¡Que lo verifiquen ya!")
+frase("canto_terna", "¡Terna! ¡Terna! ¡Que la verifiquen!")
+frase("bingo_terna_ok", "¡Terna! ¡Terna válida! Ahora vamos por la línea.", "¡Ta! ¡Terna para el crack! Seguimos con la línea.")
+frase("bingo_terna_ya", "¡La terna ya se cantó, che! Ahora vamos por la línea.")
 ESPECIAL = {15: "la niña bonita", 22: "los patitos", 33: "la edad de Cristo", 90: "el abuelo"}
 CANTOS = ["¡El {n}!", "¡Salió el {n}!", "¡Atenti: el {n}!", "¡Tenemos el {n}!", "¡Ahí va el {n}!"]
 for n in range(1, 91):
