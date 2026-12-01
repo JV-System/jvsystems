@@ -10,7 +10,7 @@ import asyncio, glob, json, os, random, re, subprocess, unicodedata
 import edge_tts
 
 VOZ = "es-UY-MateoNeural"   # alternativa femenina: "es-UY-ValentinaNeural"
-RATE, PITCH = "+10%", "+6Hz"   # un poco más rápido y más arriba: suena con más energía
+RATE, PITCH = "+14%", "+10Hz"   # Mateo pícaro: más rápido y más arriba
 AQUI = os.path.dirname(os.path.abspath(__file__))
 JUEGOS = os.path.dirname(AQUI)
 random.seed(7)
@@ -33,50 +33,50 @@ def frase(clave, *versiones):
             F[f"{clave}__{i}"] = v
 
 # ---------- Ruleta ----------
-frase("salio_quien", "¡Uuuh! ¡Salió Quién soy! Celu a la frente y cara de inteligente.")
-frase("salio_impostor", "¡Salió El Impostor! Ojo, que acá hay uno que se hace el vivo...")
-frase("salio_sabelo", "¡Salió Sabelotodo! A ver cuánto saben, cracks.")
-frase("salio_tutti", "¡Salió Tutti Frutti! Papel y lápiz, que esto se pone bravo.")
-frase("salio_mimica", "¡Salió Mímica! Calladitos... y a mover el cuerpo.")
-frase("salio_papa", "¡Salió Papa caliente! Quema, quema... ¡pasala!")
-frase("salio_nisino", "¡Salió Ni sí ni no! Cuidado con lo que decís, eh.")
-frase("salio_verdad", "¡Salió Verdad o reto! Hoy se sabe todo.")
-frase("salio_prohibidas", "¡Salió Palabras prohibidas! Ojito con la lengua.")
-frase("salio_rapidito", "¡Salió Tres en cinco! Rapidito, que no hay tiempo.")
-frase("salio_preferis", "¡Salió Qué preferís! Preparen los argumentos.")
-frase("salio_lobo", "¡Salió El Lobo! Auuuuu... que nadie se duerma.")
+frase("salio_quien", "¡Uuuh, salió Quién soy! Celu a la frente y cara de inteligente, ¿eh?")
+frase("salio_impostor", "¡Salió El Impostor! Ojo, ojo... que acá hay uno que se hace el vivo.")
+frase("salio_sabelo", "¡Salió Sabelotodo! A ver, cerebritos, ¿cuánto saben?")
+frase("salio_tutti", "¡Uuuh, salió Tutti Frutti! ¡Vamo' arriba! Papel y lápiz, que se viene lo bueno.")
+frase("salio_mimica", "¡Salió Mímica! Shhh... boquita cerrada y a mover el cuerpo.")
+frase("salio_papa", "¡Salió Papa caliente! ¡Quema, quema, quema! ¡Pasala, che!")
+frase("salio_nisino", "¡Salió Ni sí ni no! Uyyy... cuidadito con lo que decís.")
+frase("salio_verdad", "¡Salió Verdad o reto! Uh... hoy se sabe todo, eh.")
+frase("salio_prohibidas", "¡Salió Palabras prohibidas! Ojito con la lengua, ¿eh?")
+frase("salio_rapidito", "¡Salió Tres en cinco! ¡Rapidito, rapidito, que no hay tiempo!")
+frase("salio_preferis", "¡Salió Qué preferís! A preparar los argumentos, señores.")
+frase("salio_lobo", "¡Salió El Lobo! Auuuuuu... que nadie se duerma, eh.")
 
 # ---------- Tutti Frutti ----------
 LETRAS = {"A": "a", "B": "be", "C": "ce", "D": "de", "E": "e", "F": "efe", "G": "ge", "H": "hache", "I": "i", "J": "jota",
           "L": "ele", "M": "eme", "N": "ene", "O": "o", "P": "pe", "R": "erre", "S": "ese", "T": "te", "U": "u", "V": "ve corta"}
-ARRANQUES = ["¡Ta! Arrancamos con la letra {l}. ¡Dale que va!", "¡Atención, familia! Les toca la {l}. ¡A escribir!",
-             "¡Salió la {l}! Lápiz en mano... ¡ya!", "¡Con la {l}! El que se duerme, pierde."]
+ARRANQUES = ["¡Ta! Arrancamos con la {l}. ¡Dale, dale, dale!", "¡Atención, familia! Les tocó la {l}. ¡A escribir como locos!",
+             "¡Salió la {l}! Lápiz en mano y... ¡ya!", "¡Con la {l}, che! El que se duerme, pierde.", "¡Uh, la {l}! Esta viene complicadita... ¡dale!"]
 for k, nombre in LETRAS.items():
     frase("letra_" + k, random.choice(ARRANQUES).format(l=nombre))
-frase("basta", "¡Basta para mí, basta para todos! Lápices arriba, que llegó el jurado.")
-frase("tiempo_tutti", "¡Pah, se acabó el tiempo! Lápices abajo, nadie escribe más.")
-frase("vale", "¡Vale! Bien ahí.", "¡Esa vale! Una masa.", "¡Impecable, vale!", "¡Tremenda! Esa entra.", "¡Ta, vale! Siguiente.")
-frase("novale", "Uh, no, no... esa no empieza con la letra.", "¡Epa! Esa no vale, mirá bien la letra.", "Nooo... no empieza con esa letra, campeón.")
-frase("pregunta", "Mmm... esa no la conozco. ¿La mesa la acepta, o es invento?", "¡Pah! Esa me agarró. ¿Qué dice la mesa?")
-frase("vacio", "¿Nada? Cero puntos... pero se te quiere igual.", "En blanco. Cero. ¡Para la próxima!")
-frase("repetidas", "¡Se copiaron! Repetidas: cinco puntos cada una.")
-frase("solo20", "¡Uno solo la completó! Veinte puntos para el crack.")
-frase("distintas", "Todas distintas: diez para cada uno. ¡Qué originales!")
-frase("tabla", "¡Así va la tabla! Hay uno que viene agrandado...", "¡Tablita actualizada! Miren quién va arriba.")
+frase("basta", "¡Basta para mí, basta para todos! ¡Lápices arriba, que llegó el jurado!")
+frase("tiempo_tutti", "¡Pah, se acabó el tiempo! Lápices abajo, que nadie escriba más, ¿eh?")
+frase("vale", "A ver, a ver... ¡vale, vale! ¡Una masa, che!", "¡Esa vale! ¡Bien ahí!", "¡Uh, qué bien! Esa entra.", "¡Tremenda! Vale, vale.", "¡Ta, vale! El que sigue.")
+frase("novale", "¡Uyyy, no! Esa no empieza con la letra, campeón.", "¡Epa, epa! Mirá bien la letra... no vale.", "Nooo, nooo... ¿con qué letra estamos jugando?")
+frase("pregunta", "¡Pah! ¿Y eso qué es? No lo conozco ni de vista... ¿La mesa qué dice?", "Mmm... esa me suena a invento, eh. ¿Vale o no vale, mesa?")
+frase("vacio", "¿Nada? ¿Ni una? Cero puntos... pero se te quiere igual.", "En blanco, eh... ¡Para la próxima, campeón!")
+frase("repetidas", "¡Uh, se copiaron! Repetidas: cinco puntos cada una.")
+frase("solo20", "¡Uno solo la completó! ¡Veinte puntos para el crack!")
+frase("distintas", "¡Todas distintas! Diez para cada uno. ¡Qué originales, che!")
+frase("tabla", "¡Así va la tabla! Hay uno que viene muy agrandado...", "¡Tablita actualizada! Miren, miren quién va arriba.")
 
 # ---------- Ni sí ni no ----------
-frase("escuche_si", "¡Epa, epa! Escuché un sí... ¿quién fue?")
-frase("escuche_no", "¡Uy! Se escuchó un no... ¿quién lo dijo?")
+frase("escuche_si", "¡Uyyy, dijiste sí! ¡Te agarré, te agarré!")
+frase("escuche_no", "¡Uyyy, dijiste no! ¡Te agarré, te agarré!")
 
 # ---------- Verdad o reto ----------
-frase("verdad", "¡Verdad! A cantar la posta.", "¡Verdad! Y nada de mentiritas, eh.")
-frase("reto", "¡Reto! Que no te tiemble el pulso.", "¡Reto! Esto va a estar bueno...")
+frase("verdad", "¡Verdad! A cantar la posta, eh... nada de mentiritas.", "¡Verdad! Uh, esto se pone picante.")
+frase("reto", "¡Reto! Que no te tiemble el pulso, eh.", "¡Reto! Uh, esto va a estar bueno...")
 
 # ---------- Sabelotodo ----------
-frase("correcto", "¡Correcto! Qué cerebro.", "¡Eso! Sabelotodos.", "¡Bien ahí! Esa la sabían.", "¡Una masa! Correcto.")
+frase("correcto", "¡Correcto! ¡Qué cerebro, che!", "¡Eso! ¡Sabelotodos!", "¡Bien ahí! Esa la sabían, eh.", "¡Una masa! Correcto, correcto.")
 DICHO = {"100 °C": "cien grados", "1969": "mil novecientos sesenta y nueve", "8": "ocho", "7": "siete", "11": "once",
          "366": "trescientos sesenta y seis", "206": "doscientos seis", "3": "tres", "6": "seis", "100": "cien", "60": "sesenta"}
-ERRORES = ["¡Nooo! Era {x}. Casi, casi.", "Uh, no... era {x}. ¡Para la próxima!", "¡Pah, no! Era {x}.", "¡Fallaste! Era {x}... ¿quién lo sabía?"]
+ERRORES = ["¡Nooo! Era {x}. Casi, casi, eh.", "¡Uyyy, no! Era {x}... ¡para la próxima!", "¡Pah, no! Era {x}. ¿Quién lo sabía?", "¡Fallaste, che! Era {x}."]
 for q in datos["TRIVIA"]:
     frase("era_" + slug(q[1]), random.choice(ERRORES).format(x=DICHO.get(q[1], q[1])))
 
@@ -94,8 +94,8 @@ for i, t in enumerate(NOCHE):
     frase(f"noche_{i}", t)
 
 # ---------- 3 en 5 ----------
-frase("dijo3", "¡Dijo las tres! Rapidísimo, una masa.", "¡Tremendo! Las tres en cinco segundos.")
-frase("nollego", "Uh... no llegó. La presión, ¿viste?", "¡Pah! Se le trabó la lengua. No llegó.")
+frase("dijo3", "¡Dijo las tres! ¡Rapidísimo, una masa!", "¡Tremendo, che! Las tres en cinco segundos.")
+frase("nollego", "Uh... no llegó. ¡La presión, viste!", "¡Pah! Se le trabó la lengua... no llegó.")
 
 async def una(sem, clave, texto):
     destino = os.path.join(AQUI, clave + ".mp3")
