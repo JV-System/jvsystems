@@ -109,6 +109,9 @@ footer .share{border:1px solid var(--line);background:var(--glass);border-radius
 .gate{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;
   background:radial-gradient(70% 45% at 50% 0%,rgba(47,128,255,.35),transparent 70%),radial-gradient(60% 40% at 50% 100%,rgba(255,140,0,.22),transparent 70%),#07101d;animation:in .4s}
 .gate[hidden]{display:none}
+body.gated{overflow:hidden}
+body.gated .app{visibility:hidden}
+.gnote{font-size:13.5px!important;color:var(--muted)!important;margin-top:6px!important}
 .gbox{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
 .glogo{width:150px;height:150px;filter:drop-shadow(0 18px 40px rgba(47,128,255,.55));animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
 .gk{font-size:11.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:-6px}
@@ -372,7 +375,7 @@ footer .share{border:1px solid var(--line);background:var(--glass);border-radius
     <div class="gfeat"><span>📴 Sin internet</span><span>⚡ Abre al toque</span><span>🎤 Jurado por voz</span></div>
     <button class="btn brand" id="gInstall">📲 Descargar la app</button>
     <div id="gSteps"></div>
-    <button class="link" id="gSkip">Probar sin instalar</button>
+    <p class="gnote">¿Ya la instalaste? Abrila desde el ícono de <b>La Juntada</b> en tu pantalla de inicio. Los juegos solo se juegan desde la app.</p>
   </div>
 </div>
 <div class="sheet" id="sheet"><div class="panel" id="sheetPanel"></div></div>
@@ -908,9 +911,9 @@ function gateSteps(){
   return["Tocá el ícono de instalar <strong>⊕</strong> en la barra de direcciones","Confirmá con <strong>«Instalar»</strong>"];
 }
 function renderSteps(){$("#gSteps").innerHTML=`<div class="howto">${gateSteps().map((s,i)=>`<div><b>${i+1}</b><span>${s}</span></div>`).join("")}</div>`}
-function showGate(){if(STANDALONE||sessionStorage.getItem("jskip"))return;$("#gate").hidden=false;if(IOS||INAPP)renderSteps()}
-function gateDone(){$("#gBox").innerHTML=`<img class="glogo" src="../jvs-logo.png" alt=""><h2>¡Listo! 🎉</h2><p>La Juntada ya está en tu pantalla de inicio. Abrila desde el ícono de JVS: funciona sin internet.</p><button class="btn ghost" id="gClose">Seguir acá</button>`;
-  $("#gClose").onclick=()=>{$("#gate").hidden=true};$("#install").hidden=true;fanfare();confetti(120)}
+function showGate(){if(STANDALONE)return;document.body.classList.add("gated");$("#gate").hidden=false;if(IOS||INAPP)renderSteps()}
+function gateDone(){$("#gBox").innerHTML=`<img class="glogo" src="../jvs-logo.png" alt=""><h2>¡Listo! 🎉</h2><p>La Juntada ya está en tu pantalla de inicio.<br><b>Cerrá el navegador y abrila desde el ícono de JVS</b>: funciona sin internet.</p>`;
+  fanfare();confetti(120)}
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;if(!STANDALONE)$("#install").hidden=false});
 addEventListener("appinstalled",gateDone);
 if(!STANDALONE)$("#install").hidden=false;
@@ -919,9 +922,8 @@ async function doInstall(){ac();click();
   if(installEvt){installEvt.prompt();const r=await installEvt.userChoice;installEvt=null;if(r.outcome==="accepted")gateDone();return}
   renderSteps();const s=$("#gSteps");s.classList.remove("bump");void s.offsetWidth;s.classList.add("bump")}
 $("#gInstall").onclick=doInstall;
-$("#gSkip").onclick=()=>{click();sessionStorage.setItem("jskip","1");$("#gate").hidden=true};
-$("#instBtn").onclick=()=>{sessionStorage.removeItem("jskip");$("#gate").hidden=false;doInstall()};
-setTimeout(showGate,250);
+$("#instBtn").onclick=()=>{$("#gate").hidden=false;doInstall()};
+showGate();
 $("#share").onclick=async()=>{click();const url="https://jvsystems.com.ar/juegos/";
   try{if(navigator.share){await navigator.share({title:"La Juntada 🎉",text:"Juegos para jugar en familia con un solo celu, con jurado por voz. ¡Instalala y jugá sin internet!",url});return}}catch(e){return}
   try{await navigator.clipboard.writeText(url);toast("🔗 Link copiado: pegalo en WhatsApp")}catch(e){toast(url)}};
