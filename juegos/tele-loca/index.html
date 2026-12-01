@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#1d1433">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>La Tele Loca 📺 · juego para jugar en familia</title>
+<meta name="description" content="Uno es la tele, otro tiene el control remoto. Cambiá de canal, de volumen, poné cámara lenta… y que el aplausómetro decida. Para todas las edades, con un solo celu.">
+<meta property="og:title" content="La Tele Loca 📺">
+<meta property="og:description" content="El juego de la tele que se vuelve loca. Para jugar en familia con un solo celu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#1d1433; --ink:#fff7ec; --muted:#b9a9d6;
+  --red:#ff4d3d; --yellow:#ffd23f; --teal:#2ee6c9; --pink:#ff5fa2; --orange:#ff8a3d;
+  --panel:#ffffff12; --line:#ffffff22;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:Rubik,system-ui,sans-serif;color:var(--ink);background:radial-gradient(120% 70% at 50% 0%,#3d2566 0%,var(--bg) 62%) fixed,var(--bg);min-height:100dvh;overscroll-behavior:none}
+button{font-family:inherit;touch-action:manipulation}
+.app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom))}
+.screen{display:none;flex:1;flex-direction:column;gap:16px}
+.screen.active{display:flex;animation:in .45s cubic-bezier(.2,.9,.3,1)}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+
+.display{font-family:Bungee,Impact,sans-serif;font-weight:400;letter-spacing:.01em;line-height:1}
+h2{font:400 28px/1.05 Bungee,Impact,sans-serif;margin:4px 0 0}
+.kicker{text-transform:uppercase;letter-spacing:.16em;font-size:12px;font-weight:800;color:var(--yellow)}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.spacer{flex:1}
+
+.btn{appearance:none;border:0;border-radius:20px;padding:17px 22px;font:800 18px Rubik,sans-serif;background:var(--yellow);color:#22153d;cursor:pointer;box-shadow:0 6px 0 #b88f00;transition:transform .08s,box-shadow .08s;width:100%}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 #b88f00}
+.btn.red{background:var(--red);color:#fff;box-shadow:0 6px 0 #a3261b}
+.btn.red:active{box-shadow:0 1px 0 #a3261b}
+.btn.ghost{background:var(--panel);color:var(--ink);box-shadow:none;border:1.5px solid var(--line)}
+.btn:disabled{opacity:.35;pointer-events:none}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:15px;cursor:pointer;padding:6px}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:18px}
+
+/* ---------- La tele ---------- */
+.tv{position:relative;margin:26px 6px 6px;background:linear-gradient(#5a3b8c,#3b2560);border-radius:30px;padding:14px 14px 22px;box-shadow:0 30px 60px -30px #000,inset 0 2px 0 #ffffff30}
+.tv::before,.tv::after{content:"";position:absolute;top:-30px;width:4px;height:42px;background:#c9b8ee;border-radius:4px;left:50%;transform-origin:bottom}
+.tv::before{transform:translateX(-14px) rotate(-30deg)}
+.tv::after{transform:translateX(10px) rotate(28deg)}
+.tv .knobs{position:absolute;bottom:6px;right:22px;display:flex;gap:8px}
+.tv .knobs i{width:10px;height:10px;border-radius:50%;background:#c9b8ee}
+.glass{position:relative;border-radius:22px/26px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#43317a,#120b24 75%);aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px}
+.glass::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 2px,#00000030 2px 4px),radial-gradient(circle at 50% 50%,#0000 60%,#0000008a)}
+.static{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .12s;image-rendering:pixelated;pointer-events:none}
+.glass.zap .static{opacity:1}
+.home .static{opacity:.28}
+.logo{font-size:clamp(40px,13vw,58px);color:#fff;text-shadow:3px 0 var(--pink),-3px 0 var(--teal);animation:flicker 4s infinite;position:relative;z-index:1}
+.logo small{display:block;font-size:.42em;color:var(--yellow);text-shadow:none;margin-top:6px;letter-spacing:.1em}
+@keyframes flicker{0%,93%,100%{opacity:1;transform:none}94%{opacity:.4;transform:skewX(8deg)}96%{opacity:1;transform:skewX(-6deg)}}
+
+/* tele en vivo */
+.ch{position:relative;z-index:1;transition:transform .2s}
+.chE{font-size:clamp(48px,15vw,70px);line-height:1}
+.chN{font:400 clamp(24px,7.4vw,34px)/1.05 Bungee,Impact,sans-serif;margin:6px 0 4px;transition:font-size .2s}
+.chH{font-size:14px;color:#ffffffb0}
+.mods{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.mod{background:#ffffff1f;border:1px solid #ffffff33;border-radius:99px;padding:5px 10px;font-weight:700;font-size:13px}
+.mod.hot{background:var(--yellow);color:#22153d;border-color:var(--yellow)}
+.glass.fast .ch{animation:jitter .12s infinite}
+.glass.slow .ch{animation:drift 2.4s ease-in-out infinite}
+@keyframes jitter{50%{transform:translate(2px,-1px) rotate(1deg)}}
+@keyframes drift{50%{transform:translateY(6px) scale(.97)}}
+.pauseO,.flash{position:absolute;inset:0;z-index:3;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px}
+.glass.paused .pauseO{display:flex;background:#120b24b8}
+.pauseO b{font:400 34px Bungee,Impact,sans-serif}
+.flash.show{display:flex;background:linear-gradient(135deg,var(--pink),var(--orange));animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+.flash .fe{font-size:58px;line-height:1}
+.flash .ft{font:400 26px/1.05 Bungee,Impact,sans-serif;margin:8px 0 6px}
+.flash .fs{font-weight:700}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.live{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dot{display:inline-flex;align-items:center;gap:8px;font:800 13px Rubik,system-ui,sans-serif;letter-spacing:.14em;background:#ff4d3d22;color:#ff8b80;border:1px solid #ff4d3d66;padding:6px 12px;border-radius:99px}
+.dot::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--red);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.clock{font:400 30px Bungee,Impact,sans-serif;min-width:90px;text-align:right}
+.clock.hurry{color:var(--red);animation:blink .5s infinite}
+.tbar{height:6px;border-radius:9px;background:#ffffff1a;overflow:hidden}
+.tbar b{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--yellow),var(--red));width:100%}
+.topic{font-weight:800;font-size:17px;text-align:center}
+.topic span{color:var(--yellow)}
+.who{display:flex;justify-content:center;gap:14px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.icon{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:14px;width:44px;height:40px;font-size:18px;cursor:pointer}
+.icon.off{opacity:.4}
+
+/* ---------- Control remoto ---------- */
+.remote{background:linear-gradient(#34343f,#1c1c24);border-radius:34px;padding:16px 14px 18px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;box-shadow:inset 0 2px 0 #ffffff1c,0 24px 40px -22px #000}
+.rk{border:0;border-radius:18px;padding:11px 4px 9px;background:#454556;color:#fff;font:800 11px Rubik,system-ui,sans-serif;letter-spacing:.06em;display:flex;flex-direction:column;align-items:center;gap:5px;box-shadow:0 5px 0 #17171e;transition:transform .06s,box-shadow .06s,background .2s;user-select:none;-webkit-user-select:none;cursor:pointer}
+.rk .e{font-size:27px;line-height:1}
+.rk:active,.rk.hit{transform:translateY(4px);box-shadow:0 1px 0 #17171e}
+.rk.big{grid-column:span 3;flex-direction:row;justify-content:center;gap:12px;font-size:17px;padding:16px;background:var(--red);box-shadow:0 5px 0 #a3261b}
+.rk.big:active,.rk.big.hit{box-shadow:0 1px 0 #a3261b}
+.rk.span2{grid-column:span 2;flex-direction:row;justify-content:center;gap:10px;font-size:13px;background:linear-gradient(135deg,var(--pink),var(--orange))}
+.rk.on{background:var(--teal);color:#0f2a25}
+.ir{grid-column:span 3;display:flex;justify-content:center}
+.ir i{width:26px;height:8px;border-radius:9px;background:#5a1c1c;transition:background .1s,box-shadow .1s}
+.ir i.fire{background:#ff6b5e;box-shadow:0 0 16px #ff6b5e}
+
+/* ---------- Setup ---------- */
+.addrow{display:flex;gap:8px}
+.input{flex:1;min-width:0;border:1.5px solid var(--line);background:#ffffff10;color:var(--ink);border-radius:16px;padding:15px 16px;font:500 17px Rubik,system-ui,sans-serif;outline:none}
+.input:focus{border-color:var(--yellow)}
+.input::placeholder{color:#b9a9d699}
+.addbtn{width:auto;padding:0 20px;font-size:24px;border-radius:16px}
+.plist{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.pl{display:flex;align-items:center;gap:10px;background:#ffffff0d;border-radius:16px;padding:6px 8px;animation:in .3s}
+.pl span{flex:1;font-weight:700;font-size:17px}
+.ava{font-size:28px;background:#ffffff14;border:0;border-radius:12px;width:46px;height:46px;cursor:pointer}
+.x{background:none;border:0;color:var(--muted);font-size:18px;width:40px;height:40px;cursor:pointer}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0}
+.opt + .opt{border-top:1px solid var(--line)}
+.seg{display:flex;background:#ffffff10;border-radius:14px;padding:4px;gap:4px}
+.seg button{border:0;background:none;color:var(--ink);font:700 15px Rubik,system-ui,sans-serif;padding:9px 13px;border-radius:10px;cursor:pointer}
+.seg button.on{background:var(--yellow);color:#22153d}
+
+/* ---------- Turno ---------- */
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.role{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px 10px;text-align:center}
+.role .re{font-size:44px}
+.role .rn{font-weight:800;font-size:19px;margin-top:4px;word-break:break-word}
+.role .rl{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.role.tele{border-color:var(--pink);background:#ff5fa214}
+.role.ctrl{border-color:var(--teal);background:#2ee6c914}
+.topicCard{background:#fff7ec;color:#22153d;border-radius:22px;padding:20px;text-align:center;transform:rotate(-1.2deg);box-shadow:0 18px 30px -18px #000}
+.topicCard .kicker{color:var(--pink)}
+.topicCard .tt{font:400 clamp(22px,6.4vw,28px)/1.15 Bungee,Impact,sans-serif;margin:8px 0 4px}
+.pass{text-align:center;font-weight:700}
+.pass b{color:var(--teal)}
+
+.count{position:fixed;inset:0;z-index:30;background:#120b24f2;display:none;align-items:center;justify-content:center;font:400 30vw Bungee,Impact,sans-serif;color:var(--yellow);text-align:center}
+.count.show{display:flex}
+.count.word{font-size:15vw;color:var(--red)}
+.count span{animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
+
+/* ---------- Aplausómetro ---------- */
+.gauge{position:relative;width:100%;max-width:340px;margin:0 auto}
+.gauge svg{width:100%;display:block}
+.needle{transform-origin:100px 100px;transition:transform .12s}
+.score{font:400 64px Bungee,Impact,sans-serif;text-align:center;margin-top:-6px}
+.verdict{text-align:center;font-weight:800;font-size:20px;min-height:28px}
+.stars{display:flex;justify-content:center;gap:6px}
+.stars button{font-size:38px;background:none;border:0;cursor:pointer;filter:grayscale(1) brightness(.8);transition:transform .1s}
+.stars button:active{transform:scale(1.2)}
+
+/* ---------- Tabla y final ---------- */
+.rows{display:flex;flex-direction:column;gap:10px}
+.prow{display:grid;grid-template-columns:28px 40px 1fr auto;align-items:center;gap:8px;background:var(--panel);border-radius:18px;padding:10px 12px}
+.prow .pos{font:400 18px Bungee,Impact,sans-serif;color:var(--muted)}
+.prow .pe{font-size:30px}
+.prow .pn{font-weight:800}
+.prow .pb{height:8px;border-radius:9px;background:#ffffff14;margin-top:6px;overflow:hidden}
+.prow .pb b{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--yellow));width:0;transition:width .8s cubic-bezier(.2,.9,.3,1)}
+.prow .pts{font:400 22px Bungee,Impact,sans-serif}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px;margin-top:10px}
+.pod{text-align:center}
+.pod .pe{font-size:44px}
+.pod .pn{font-weight:800;margin:4px 0 6px;word-break:break-word}
+.pod .blk{border-radius:16px 16px 6px 6px;display:grid;place-items:center;font:400 30px Bungee,Impact,sans-serif;color:#22153d}
+.pod.p1 .blk{height:130px;background:var(--yellow)}
+.pod.p2 .blk{height:95px;background:#d9d2ea}
+.pod.p3 .blk{height:70px;background:#f0a86a}
+.pod.p1 .pe{font-size:56px;animation:hop 1s infinite}
+@keyframes hop{50%{transform:translateY(-8px)}}
+.awards{display:flex;flex-direction:column;gap:8px}
+.aw{display:flex;gap:12px;align-items:center;background:var(--panel);border-radius:18px;padding:12px 14px}
+.aw .ae{font-size:30px}
+.aw b{display:block}
+.steps{display:flex;flex-direction:column;gap:10px}
+.step{display:flex;gap:14px;align-items:flex-start;background:var(--panel);border-radius:20px;padding:14px}
+.step .se{font-size:34px;line-height:1}
+.step b{display:block;font-size:17px;margin-bottom:2px}
+.step p{margin:0;color:var(--muted);line-height:1.45}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140px);background:#fff7ec;color:#22153d;padding:12px 18px;border-radius:99px;font-weight:800;transition:transform .35s cubic-bezier(.2,1.4,.4,1);z-index:40;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:35}
+footer{text-align:center;font-size:12px;color:#b9a9d680;margin-top:8px}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="app">
+
+  <!-- ============ INICIO ============ -->
+  <section class="screen active" id="sHome">
+    <div class="tv home"><div class="glass"><canvas class="static" width="96" height="72"></canvas>
+      <div class="logo display">LA TELE<br>LOCA<small>EN VIVO · EN TU CASA</small></div></div>
+      <div class="knobs"><i></i><i></i></div></div>
+    <p style="text-align:center;font-size:18px;line-height:1.45;margin:4px 6px 0">Uno es <b>la tele</b> 📺, otro tiene <b>el control</b> 🎮.<br>Cambiá de canal, subí el volumen, poné cámara lenta…<br><span class="muted">y que el aplausómetro decida.</span></p>
+    <p class="muted small" style="text-align:center;margin:0">Para todas las edades · 2 a 12 jugadores · un solo celu</p>
+    <div class="spacer"></div>
+    <button class="btn" id="goSetup">¡Jugar! 📺</button>
+    <button class="btn ghost" id="goHow">¿Cómo se juega?</button>
+    <footer>jvsystems ✦ hecho para reírse en familia</footer>
+  </section>
+
+  <!-- ============ CÓMO SE JUEGA ============ -->
+  <section class="screen" id="sHow">
+    <div class="kicker">Reglas en 30 segundos</div>
+    <h2>¿Cómo se juega?</h2>
+    <div class="steps">
+      <div class="step"><div class="se">📺</div><div><b>Uno es la tele</b><p>Se para frente a todos y presenta el programa que le toca (por ejemplo: <i>“Cómo bañar a un gato”</i>).</p></div></div>
+      <div class="step"><div class="se">🎮</div><div><b>Otro tiene el control</b><p>Con este celu aprieta botones cuando quiere: canal, volumen, cámara lenta, rápido, pausa, cómo hablar… y sorpresas. La tele tiene que cambiar <b>al toque</b>.</p></div></div>
+      <div class="step"><div class="se">🗣️</div><div><b>El celu avisa en voz alta</b><p>Cada botón se anuncia con voz, así la tele no necesita mirar. Subí el volumen del celu.</p></div></div>
+      <div class="step"><div class="se">👏</div><div><b>Aplausómetro</b><p>Cuando termina el programa, todos aplauden y se ríen: el celu escucha y pone el puntaje. Gana la mejor tele.</p></div></div>
+      <div class="step"><div class="se">💡</div><div><b>Tip de familia</b><p>Los chicos son los mejores con el control. Los abuelos, las mejores teles. No hay forma de hacerlo mal.</p></div></div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn" data-to="sSetup">Entendido, ¡a jugar!</button>
+    <button class="link" data-to="sHome">← Volver</button>
+  </section>
+
+  <!-- ============ JUGADORES ============ -->
+  <section class="screen" id="sSetup">
+    <div class="kicker">Paso 1</div>
+    <h2>¿Quiénes juegan?</h2>
+    <div class="card">
+      <div class="addrow">
+        <input class="input" id="pname" maxlength="16" placeholder="Nombre (ej: Abuela)" autocomplete="off" enterkeyhint="done">
+        <button class="btn addbtn" id="addP" aria-label="Agregar">＋</button>
+      </div>
+      <div class="plist" id="plist"></div>
+      <p class="muted small" id="pcount" style="margin:10px 0 0">Tocá el dibujito para cambiarlo.</p>
+    </div>
+    <div class="card">
+      <div class="opt"><span><b>Vueltas</b><br><span class="muted small">cada uno es la tele una vez por vuelta</span></span>
+        <div class="seg" data-key="rounds"><button data-v="1" class="on">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
+      <div class="opt"><span><b>Duración</b><br><span class="muted small">de cada programa</span></span>
+        <div class="seg" data-key="secs"><button data-v="45">45s</button><button data-v="60" class="on">60s</button><button data-v="90">90s</button></div></div>
+      <div class="opt"><span><b>Voz del control</b><br><span class="muted small">el celu anuncia cada botón</span></span>
+        <div class="seg" data-key="voice"><button data-v="1" class="on">Sí</button><button data-v="0">No</button></div></div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn" id="startGame" disabled>Empezar 📺</button>
+    <button class="link" data-to="sHome">← Volver</button>
+  </section>
+
+  <!-- ============ PRÓXIMO PROGRAMA ============ -->
+  <section class="screen" id="sPre">
+    <div class="kicker" id="ptRound"></div>
+    <h2>Próximo programa</h2>
+    <div class="roles">
+      <div class="role tele"><div class="rl">📺 Es la tele</div><div class="re" id="ptTeleE"></div><div class="rn" id="ptTeleN"></div></div>
+      <div class="role ctrl"><div class="rl">🎮 Tiene el control</div><div class="re" id="ptCtrlE"></div><div class="rn" id="ptCtrlN"></div></div>
+    </div>
+    <div class="topicCard">
+      <div class="kicker">Hoy en pantalla</div>
+      <div class="tt" id="ptTopic"></div>
+      <button class="link" id="reroll" style="color:#7a6a95">🔁 Otro programa</button>
+    </div>
+    <p class="pass">Pasale el celu a <b id="ptPass"></b> 🎮<br><span class="muted small">La tele se para frente a todos.</span></p>
+    <div class="spacer"></div>
+    <button class="btn red" id="goAir">🔴 ¡AL AIRE!</button>
+  </section>
+
+  <!-- ============ EN VIVO ============ -->
+  <section class="screen" id="sAir">
+    <div class="live">
+      <span class="dot">EN VIVO</span>
+      <button class="icon" id="voiceT" title="Voz del control">🗣️</button>
+      <div class="clock" id="clock">1:00</div>
+    </div>
+    <div class="tbar"><b id="tbar"></b></div>
+    <div class="topic">📺 <span id="airTopic"></span></div>
+    <div class="tv" style="margin-top:22px"><div class="glass" id="glass"><canvas class="static" width="96" height="72"></canvas>
+      <div class="ch"><div class="chE" id="chE"></div><div class="chN display" id="chN"></div><div class="chH" id="chH"></div></div>
+      <div class="mods" id="mods"></div>
+      <div class="pauseO"><b>⏸ PAUSA</b><span>¡Congelado! Ni pestañees</span></div>
+      <div class="flash" id="flash"><div class="fe" id="fe"></div><div class="ft" id="ft"></div><div class="fs" id="fs"></div></div>
+    </div><div class="knobs"><i></i><i></i></div></div>
+    <div class="who" id="who"></div>
+    <div class="remote" id="remote">
+      <div class="ir"><i id="ir"></i></div>
+      <button class="rk big" data-k="canal"><span class="e">📺</span>CAMBIAR CANAL</button>
+      <button class="rk" data-k="volm"><span class="e">🔉</span>VOL −</button>
+      <button class="rk" data-k="modo"><span class="e">🗣️</span>HABLAR</button>
+      <button class="rk" data-k="volp"><span class="e">🔊</span>VOL +</button>
+      <button class="rk" data-k="slow" id="kSlow"><span class="e">🐢</span>LENTO</button>
+      <button class="rk" data-k="pause" id="kPause"><span class="e">⏸</span>PAUSA</button>
+      <button class="rk" data-k="fast" id="kFast"><span class="e">⏩</span>RÁPIDO</button>
+      <button class="rk" data-k="rew"><span class="e">⏪</span>REBOBINAR</button>
+      <button class="rk span2" data-k="sorpresa"><span class="e">🎲</span>SORPRESA</button>
+    </div>
+    <div class="row" style="display:flex;justify-content:space-between">
+      <button class="link" data-k-normal id="kNormal">🔄 Todo normal</button>
+      <button class="link" id="endNow">⏹ Terminar programa</button>
+    </div>
+  </section>
+
+  <!-- ============ APLAUSÓMETRO ============ -->
+  <section class="screen" id="sAp">
+    <div class="kicker">¡Corte! Fin del programa</div>
+    <h2>Aplausómetro 👏</h2>
+    <p style="margin:0;font-size:17px">¡Todos a aplaudir, gritar y reírse para <b id="apName"></b>!</p>
+    <div class="gauge">
+      <svg viewBox="0 0 200 118" aria-hidden="true">
+        <defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#2ee6c9"/><stop offset=".5" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff4d3d"/></linearGradient></defs>
+        <path d="M20 100 A80 80 0 0 1 180 100" stroke="#ffffff18" stroke-width="20" fill="none" stroke-linecap="round"/>
+        <path d="M20 100 A80 80 0 0 1 180 100" stroke="url(#gg)" stroke-width="14" fill="none" stroke-linecap="round"/>
+        <text x="14" y="117" fill="#b9a9d6" font-size="11" font-family="Rubik">🦗</text>
+        <text x="174" y="117" fill="#b9a9d6" font-size="11" font-family="Rubik">🔥</text>
+        <line class="needle" id="needle" x1="100" y1="100" x2="100" y2="30" stroke="#fff7ec" stroke-width="5" stroke-linecap="round" style="transform:rotate(-90deg)"/>
+        <circle cx="100" cy="100" r="10" fill="#fff7ec"/>
+      </svg>
+    </div>
+    <div class="score" id="apScore">—</div>
+    <div class="verdict" id="apVerdict"></div>
+    <div class="stars" id="stars" hidden></div>
+    <div class="spacer"></div>
+    <button class="btn red" id="apGo">🎤 ¡Aplaudan YA! (mide 5 s)</button>
+    <button class="btn" id="apNext" hidden>Sumar puntos →</button>
+    <button class="link" id="apManual">Sin micrófono: votar a mano ⭐</button>
+  </section>
+
+  <!-- ============ TABLA ============ -->
+  <section class="screen" id="sBoard">
+    <div class="kicker" id="bdKick">Así va la cosa</div>
+    <h2>Ranking de la tele</h2>
+    <div class="rows" id="rows"></div>
+    <div class="spacer"></div>
+    <button class="btn" id="bdNext">Siguiente programa →</button>
+    <button class="link" id="bdEnd">Terminar la partida acá</button>
+  </section>
+
+  <!-- ============ FINAL ============ -->
+  <section class="screen" id="sEnd">
+    <div class="kicker">Fin de la transmisión</div>
+    <h2>¡Y los premios son para…!</h2>
+    <div class="podium" id="podium"></div>
+    <div class="awards" id="awards"></div>
+    <div class="spacer"></div>
+    <button class="btn" id="again">🔁 Revancha (mismos jugadores)</button>
+    <button class="btn ghost" data-to="sSetup">Cambiar jugadores</button>
+  </section>
+</div>
+
+<div class="count" id="count"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ======================= CONTENIDO ======================= */
+const CHANNELS=[
+  {e:"📰",n:"Noticiero",h:"serio, mirando a cámara"},
+  {e:"💔",n:"Telenovela",h:"drama, lágrimas y miradas intensas"},
+  {e:"🦁",n:"Documental de animales",h:"voz bajita de naturaleza"},
+  {e:"⚽",n:"Partido de fútbol",h:"relatalo como un gol"},
+  {e:"🍳",n:"Programa de cocina",h:"todo es una receta"},
+  {e:"🧸",n:"Dibujito animado",h:"voz finita y exagerada"},
+  {e:"📢",n:"Publicidad",h:"¡llame ya! ¡y lleve dos!"},
+  {e:"🌦️",n:"Pronóstico del tiempo",h:"señalando un mapa invisible"},
+  {e:"👻",n:"Película de terror",h:"suspenso… y susto"},
+  {e:"🎤",n:"Concurso de canto",h:"todo cantado, con jurado"},
+  {e:"💪",n:"Clase de gimnasia",h:"con movimientos, ¡arriba!"},
+  {e:"🚀",n:"Película de acción",h:"épico, en cámara heroica"},
+  {e:"🕵️",n:"Policial",h:"investigando un misterio"},
+  {e:"🧘",n:"Clase de meditación",h:"respirando muuuy profundo"},
+  {e:"📻",n:"Radio de madrugada",h:"voz grave y romántica"},
+  {e:"🏛️",n:"Visita al museo",h:"guía muy culto y aburrido"},
+  {e:"🎙️",n:"Entrevista exclusiva",h:"preguntás y respondés vos"},
+  {e:"🛒",n:"Venta por TV",h:"¡este producto cambia vidas!"}
+];
+const VOL=[
+  {t:"🤫 Susurro",say:"Susurrando…"},
+  {t:"🔈 Bajito",say:"Más bajito"},
+  {t:"🔉 Volumen normal",say:"Volumen normal"},
+  {t:"🔊 Fuerte",say:"¡Más fuerte!"},
+  {t:"📢 ¡A LOS GRITOS!",say:"¡A los gritos!"}
+];
+const MODOS=[
+  {t:"🗣️ Normal",say:"Hablando normal"},
+  {t:"🤌 Italiano trucho",say:"¡En italiano!"},
+  {t:"👽 Idioma inventado",say:"En idioma inventado"},
+  {t:"🤖 Como robot",say:"Como un robot"},
+  {t:"👶 Como bebé",say:"Como un bebé"},
+  {t:"👴 Abuelo de 100 años",say:"Como un abuelo de cien años"},
+  {t:"🎶 Todo cantado",say:"¡Todo cantado!"},
+  {t:"🦜 Como loro",say:"Como un loro"},
+  {t:"🥶 Muerto de frío",say:"Muerto de frío"},
+  {t:"😭 Llorando",say:"¡Llorando!"},
+  {t:"🤭 Tentado de risa",say:"¡Tentado de risa!"},
+  {t:"🐸 Con voz de sapo",say:"Con voz de sapo"},
+  {t:"🤐 Sin abrir la boca",say:"Sin abrir la boca"}
+];
+const EVENTS=[
+  ["🤧","¡Estornudo gigante!","Que se escuche en toda la cuadra"],
+  ["🦟","¡Entró un mosquito!","Cazalo sin dejar de hablar"],
+  ["🔦","¡Se cortó la luz!","Seguí el programa a ciegas"],
+  ["😵‍💫","¡Te agarró hipo!","Hasta el próximo botón"],
+  ["🐧","¡Sos un pingüino!","Caminá y hablá como pingüino"],
+  ["🧱","¡Pisaste un ladrillito!","Ay, ay, ay… y seguí"],
+  ["🎉","¡Ganaste la lotería!","Festejalo… y volvé al programa"],
+  ["🌪️","¡Viento huracanado!","Que no se te vuele nada"],
+  ["📞","¡Te llama tu mamá!","Atendé rápido y cortá"],
+  ["✍️","¡Un fan quiere tu autógrafo!","Firmale algo a alguien"],
+  ["🍋","¡Mordiste un limón!","Cara de limón y seguí"],
+  ["🐝","¡Una abeja!","Quedate quieto… muuuy quieto"],
+  ["💃","¡Pausa de baile!","5 segundos bailando"],
+  ["🦸","¡Sos un superhéroe!","Pose heroica y seguí"],
+  ["🎂","¡Es tu cumpleaños!","Todos te cantan, vos agradecé"],
+  ["🙃","¡Todo al revés!","Decí lo contrario de lo que pensás"],
+  ["🐶","¡Entró el perro!","Ladrale de vuelta"],
+  ["🎻","¡Momento emotivo!","Música triste: emocionate"],
+  ["🤝","¡Invitado especial!","Sumá a alguien de la mesa al programa"],
+  ["🧊","¡Piso resbaloso!","Mantené el equilibrio"]
+];
+const TOPICS=[
+  "Cómo bañar a un gato","La vida secreta de las medias","Cómo despertar a papá un domingo","Receta: el sánguche más grande del mundo",
+  "Entrevista a una hormiga","El día que el perro aprendió a hablar","Cómo sobrevivir a un lunes","Tutorial: cómo armar una carpa",
+  "Las vacaciones de la abuela en la Luna","Por qué los gatos tiran cosas de la mesa","Cómo se hace un huevo frito","El mate: historia de un amor",
+  "La pelea entre el control remoto y el sillón","Cómo atrapar al Ratón Pérez","El último pedazo de pizza","Qué hacen los juguetes de noche",
+  "Un dinosaurio en el supermercado","Cómo ordenar tu pieza en 1 minuto","La gran carrera de caracoles","El robot que quería ser bailarín",
+  "Cómo sacar a pasear a una tortuga","Instrucciones para lavarse los dientes","El misterio de la media perdida","Cómo pedirle plata a la abuela",
+  "Un día en la vida de una heladera","Cómo se toma el colectivo","La final del mundial: gatos contra perros","Cómo enseñarle a nadar a un pez",
+  "La primera vez que el abuelo usó el celular","Cómo hacer la tarea sin hacerla","El fantasma que le tenía miedo a la oscuridad","Las aventuras de una papa frita",
+  "Cómo armar el arbolito de Navidad","El vecino que canta en la ducha","Cómo sobrevivir a un asado familiar","La vaca que quería volar",
+  "Cómo se hace un avión de papel","¿Quién se comió las galletitas?","Tutorial: burbujas gigantes","El pájaro que se olvidó de volar",
+  "Un viaje en globo aerostático","Cómo pedir perdón después de romper un vidrio","El cumpleaños de un pulpo","Cómo cuidar una planta que habla",
+  "El día que llovieron caramelos","Cómo ser superhéroe en tu propia casa","El ascensor que le tenía miedo a las alturas","Cómo hacer una torta sin horno",
+  "La siesta más larga del mundo","Cómo aprender a andar en bici","El extraterrestre que vino a comer empanadas","El mosquito que no te deja dormir",
+  "Cómo convencer a mamá de tener un perro","La historia de la zapatilla izquierda","Cómo pintar una pared (y al perro)","El pingüino que se mudó al desierto",
+  "Cómo ganar una guerra de almohadas","Clase: cómo hablar con las plantas","El primer día de clases de un dinosaurio","Cómo se prepara una mochila para el campamento",
+  "La abuela campeona de skate","Cómo esconder las verduras del plato","El auto que no quería arrancar","Cómo se festeja un gol en el living"
+];
+const AVAS=["🦊","🐸","🐼","🦄","🐯","🐵","🐙","🐧","🦖","🐨","🐷","🦉","🐶","🐱","🐻","🐔"];
+
+/* ======================= UTILIDADES ======================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const pick=a=>a[Math.random()*a.length|0];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function show(id){$$(".screen").forEach(s=>s.classList.toggle("active",s.id===id));scrollTo(0,0);if(id==="sHome")homeStatic()}
+let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2600)}
+$$("[data-to]").forEach(b=>b.addEventListener("click",()=>{click();show(b.dataset.to);if(b.dataset.to==="sSetup")renderPlayers()}));
+
+/* sonido */
+let AC;
+function ac(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}
+function tone(f,d,type="square",vol=.12,when=0,f2){try{const a=ac(),t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
+function noise(d=.22,vol=.1){try{const a=ac(),b=a.createBuffer(1,a.sampleRate*d|0,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=vol;s.connect(g);g.connect(a.destination);s.start()}catch(e){}}
+const click=()=>tone(1500,.03,"square",.05);
+const fanfare=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,"triangle",.14,i*.12));
+
+/* voz */
+let VOICES=[];
+function loadVoices(){if("speechSynthesis"in window)VOICES=speechSynthesis.getVoices()}
+loadVoices();if("speechSynthesis"in window)speechSynthesis.onvoiceschanged=loadVoices;
+function say(t){
+  if(!S.voice||!("speechSynthesis"in window))return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);
+    const v=VOICES.find(v=>/^es[-_](AR|419|UY)/i.test(v.lang))||VOICES.find(v=>/^es[-_](MX|US)/i.test(v.lang))||VOICES.find(v=>/^es/i.test(v.lang));
+    u.lang=v?v.lang:"es-AR";if(v)u.voice=v;u.rate=1.08;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}
+}
+
+/* pantalla siempre prendida */
+let wake=null, playing=false;
+async function keepAwake(on){try{if(on&&"wakeLock"in navigator&&!wake){wake=await navigator.wakeLock.request("screen");wake.addEventListener("release",()=>wake=null)}else if(!on&&wake){await wake.release();wake=null}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&playing)keepAwake(true)});
+
+/* estática de la tele */
+function staticLoop(cv,until){const x=cv.getContext("2d"),img=x.createImageData(cv.width,cv.height);
+  (function f(){for(let i=0;i<img.data.length;i+=4){const v=Math.random()*255|0;img.data[i]=img.data[i+1]=img.data[i+2]=v;img.data[i+3]=255}
+    x.putImageData(img,0,0);if(until()) requestAnimationFrame(f)})()}
+function homeStatic(){staticLoop($("#sHome .static"),()=>$("#sHome").classList.contains("active"))}
+homeStatic();
+function zap(ms=280){const g=$("#glass");g.classList.add("zap");const end=performance.now()+ms;staticLoop(g.querySelector(".static"),()=>performance.now()<end);setTimeout(()=>g.classList.remove("zap"),ms)}
+
+/* ======================= JUGADORES ======================= */
+const S={players:[],rounds:1,secs:60,voice:true};
+try{S.players=JSON.parse(localStorage.getItem("teleloca.players"))||[]}catch(e){}
+const save=()=>{try{localStorage.setItem("teleloca.players",JSON.stringify(S.players))}catch(e){}};
+function renderPlayers(){
+  const box=$("#plist");box.innerHTML="";
+  S.players.forEach((p,i)=>{
+    const d=document.createElement("div");d.className="pl";
+    d.innerHTML=`<button class="ava" aria-label="Cambiar dibujito">${p.emoji}</button><span>${esc(p.name)}</span><button class="x" aria-label="Sacar a ${esc(p.name)}">✕</button>`;
+    d.querySelector(".ava").onclick=()=>{p.emoji=AVAS[(AVAS.indexOf(p.emoji)+1)%AVAS.length];click();save();renderPlayers()};
+    d.querySelector(".x").onclick=()=>{S.players.splice(i,1);save();renderPlayers()};
+    box.appendChild(d);
+  });
+  const n=S.players.length;
+  $("#startGame").disabled=n<2;
+  $("#pcount").textContent=n<2?`Faltan ${2-n} para arrancar. Tocá el dibujito para cambiarlo.`:`${n} jugadores · tocá el dibujito para cambiarlo.`;
+}
+function addPlayer(){
+  const n=$("#pname").value.trim();if(!n)return;
+  if(S.players.length>=12){toast("Máximo 12 jugadores");return}
+  if(S.players.some(p=>p.name.toLowerCase()===n.toLowerCase())){toast(`${n} ya está anotado 😉`);return}
+  const used=S.players.map(p=>p.emoji);
+  S.players.push({name:n.slice(0,16),emoji:AVAS.find(a=>!used.includes(a))||pick(AVAS)});
+  $("#pname").value="";$("#pname").focus();tone(880,.08,"triangle",.12);save();renderPlayers();
+}
+$("#addP").onclick=addPlayer;
+$("#pname").addEventListener("keydown",e=>{if(e.key==="Enter")addPlayer()});
+$$(".seg").forEach(seg=>seg.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  seg.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));click();
+  const k=seg.dataset.key;S[k]=k==="voice"?b.dataset.v==="1":+b.dataset.v;
+  if(k==="voice"&&S.voice)say("¡Hola! Yo soy el control remoto.");
+}));
+$("#goSetup").onclick=()=>{ac();click();if("speechSynthesis"in window){try{speechSynthesis.speak(new SpeechSynthesisUtterance(""))}catch(e){}}renderPlayers();show("sSetup")};
+$("#goHow").onclick=()=>{ac();click();show("sHow")};
+
+/* ======================= PARTIDA ======================= */
+let G=null;
+function newGame(){
+  G={turn:0,total:S.players.length*S.rounds,deck:shuffle(TOPICS),players:S.players.map(p=>({...p,score:0,best:0,presses:0}))};
+  playing=true;keepAwake(true);preTurn();
+}
+$("#startGame").onclick=()=>{ac();click();newGame()};
+$("#again").onclick=()=>{click();newGame()};
+function roles(){const n=G.players.length;return{tele:G.players[G.turn%n],ctrl:G.players[(G.turn+1)%n]}}
+function nextTopic(){if(!G.deck.length)G.deck=shuffle(TOPICS);return G.deck.pop()}
+function preTurn(){
+  const {tele,ctrl}=roles();G.topic=nextTopic();G.rerolls=2;
+  $("#ptRound").textContent=`Vuelta ${Math.floor(G.turn/G.players.length)+1} de ${S.rounds} · Programa ${G.turn+1} de ${G.total}`;
+  $("#ptTeleE").textContent=tele.emoji;$("#ptTeleN").textContent=tele.name;
+  $("#ptCtrlE").textContent=ctrl.emoji;$("#ptCtrlN").textContent=ctrl.name;
+  $("#ptPass").textContent=ctrl.emoji+" "+ctrl.name;
+  $("#ptTopic").textContent=G.topic;$("#reroll").disabled=false;$("#reroll").textContent="🔁 Otro programa (2)";
+  show("sPre");
+}
+$("#reroll").onclick=()=>{if(G.rerolls<=0)return;G.rerolls--;G.topic=nextTopic();noise(.15,.06);
+  $("#ptTopic").textContent=G.topic;$("#reroll").textContent=G.rerolls?`🔁 Otro programa (${G.rerolls})`:"Este va sí o sí 😄";$("#reroll").disabled=!G.rerolls};
+$("#goAir").onclick=async()=>{
+  ac();const o=$("#count");o.className="count show";
+  for(const n of ["3","2","1"]){o.innerHTML=`<span>${n}</span>`;tone(660,.15,"sine",.2);await wait(750)}
+  o.classList.add("word");o.innerHTML="<span>¡AL AIRE!</span>";tone(1046,.4,"sine",.2);say("¡Al aire!");
+  await wait(750);o.className="count";startShow();
+};
+
+/* ======================= EN VIVO ======================= */
+const T={ch:null,vol:2,speed:0,modo:0,paused:false};
+let flashT=null;
+function startShow(){
+  Object.assign(T,{ch:pick(CHANNELS),vol:2,speed:0,modo:0,paused:false});
+  const {tele,ctrl}=roles();
+  $("#airTopic").textContent=G.topic;
+  $("#who").innerHTML=`<span>📺 ${esc(tele.emoji+" "+tele.name)} es la tele</span><span>🎮 ${esc(ctrl.emoji+" "+ctrl.name)} tiene el control</span>`;
+  $("#flash").classList.remove("show");renderTV();show("sAir");zap(450);noise(.3,.08);
+  setTimeout(()=>say(T.ch.n),300);
+  G.end=Date.now()+S.secs*1000;G.lastBeep=null;clearInterval(G.timer);G.timer=setInterval(tick,200);tick();
+}
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+function tick(){
+  const left=Math.max(0,G.end-Date.now()),s=Math.ceil(left/1000);
+  $("#clock").textContent=fmt(s);$("#tbar").style.width=(left/(S.secs*1000)*100)+"%";
+  $("#clock").classList.toggle("hurry",s<=10);
+  if(s<=5&&s>0&&G.lastBeep!==s){G.lastBeep=s;tone(880,.09,"sine",.14)}
+  if(left<=0)endShow();
+}
+function endShow(){
+  if(!G.timer)return;clearInterval(G.timer);G.timer=null;
+  tone(150,.8,"sawtooth",.18);tone(110,.8,"sawtooth",.12,.05);say("¡Corte! ¡Aplausos!");
+  setTimeout(prepApplause,700);
+}
+$("#endNow").onclick=endShow;
+function renderTV(){
+  $("#chE").textContent=T.ch.e;$("#chN").textContent=T.ch.n;$("#chH").textContent=T.ch.h;
+  $("#chN").style.fontSize=T.vol===2?"":`calc(clamp(24px,7.4vw,34px) * ${[.65,.82,1,1.12,1.28][T.vol]})`;
+  const mods=[`<span class="mod ${T.vol!==2?"hot":""}">${VOL[T.vol].t}</span>`];
+  if(T.speed)mods.push(`<span class="mod hot">${T.speed<0?"🐢 Cámara lenta":"⏩ Rapidísimo"}</span>`);
+  if(T.modo)mods.push(`<span class="mod hot">${MODOS[T.modo].t}</span>`);
+  $("#mods").innerHTML=mods.join("");
+  const g=$("#glass");g.classList.toggle("paused",T.paused);g.classList.toggle("slow",T.speed<0);g.classList.toggle("fast",T.speed>0);
+  $("#kSlow").classList.toggle("on",T.speed<0);$("#kFast").classList.toggle("on",T.speed>0);$("#kPause").classList.toggle("on",T.paused);
+}
+function flash(e,t,s,ms=3600){$("#fe").textContent=e;$("#ft").textContent=t;$("#fs").textContent=s;
+  const f=$("#flash");f.classList.remove("show");void f.offsetWidth;f.classList.add("show");clearTimeout(flashT);flashT=setTimeout(()=>f.classList.remove("show"),ms)}
+function press(k,btn){
+  if(!G||!G.timer)return;
+  roles().ctrl.presses++;
+  if(navigator.vibrate)navigator.vibrate(14);
+  click();if(btn){btn.classList.add("hit");setTimeout(()=>btn.classList.remove("hit"),120)}
+  const ir=$("#ir");ir.classList.add("fire");setTimeout(()=>ir.classList.remove("fire"),140);
+  switch(k){
+    case "canal":{let c;do{c=pick(CHANNELS)}while(c===T.ch);T.ch=c;T.paused=false;zap();noise();say(c.n);break}
+    case "volp": if(T.vol<4){T.vol++;tone(500+T.vol*150,.1,"triangle",.12);say(VOL[T.vol].say)}else{say("¡Ya está al máximo!")} break;
+    case "volm": if(T.vol>0){T.vol--;tone(500+T.vol*150,.1,"triangle",.12);say(VOL[T.vol].say)}else{say("Más bajo no se puede")} break;
+    case "slow": T.speed=T.speed<0?0:-1;tone(T.speed?300:600,.35,"sine",.12,0,T.speed?150:600);say(T.speed?"¡Cámara lenta!":"Velocidad normal");break;
+    case "fast": T.speed=T.speed>0?0:1;tone(T.speed?600:600,.25,"sine",.12,0,T.speed?1400:600);say(T.speed?"¡Rapidísimo!":"Velocidad normal");break;
+    case "pause": T.paused=!T.paused;tone(T.paused?400:800,.12,"square",.08);say(T.paused?"¡Pausa! Congelado":"¡Play!");break;
+    case "modo":{let m;do{m=1+(Math.random()*(MODOS.length-1)|0)}while(m===T.modo);T.modo=m;say(MODOS[m].say);break}
+    case "rew": T.paused=false;tone(1200,.5,"sawtooth",.07,0,200);flash("⏪","¡Rebobinando!","Repetí lo último que hiciste… marcha atrás",3000);say("¡Rebobinando!");break;
+    case "sorpresa":{const e=pick(EVENTS);fanfare();flash(e[0],e[1],e[2]);say(e[1]);break}
+    case "normal": Object.assign(T,{vol:2,speed:0,modo:0,paused:false});tone(700,.15,"triangle",.12);say("Todo normal");break;
+  }
+  renderTV();
+}
+$$("#remote .rk").forEach(b=>b.addEventListener("click",()=>press(b.dataset.k,b)));
+$("#kNormal").onclick=()=>press("normal");
+$("#voiceT").onclick=()=>{S.voice=!S.voice;$("#voiceT").classList.toggle("off",!S.voice);
+  $$('.seg[data-key="voice"] button').forEach(x=>x.classList.toggle("on",(x.dataset.v==="1")===S.voice));toast(S.voice?"🗣️ Voz prendida":"🔇 Voz apagada")};
+
+/* ======================= APLAUSÓMETRO ======================= */
+let micStream=null;
+function needle(lv){$("#needle").style.transform=`rotate(${-90+180*clamp(lv)}deg)`}
+function prepApplause(){
+  const {tele}=roles();G.last=null;
+  $("#apName").textContent=tele.emoji+" "+tele.name;$("#apScore").textContent="—";$("#apVerdict").textContent="";needle(0);
+  $("#apGo").hidden=false;$("#apGo").disabled=false;$("#apNext").hidden=true;$("#apManual").hidden=false;$("#stars").hidden=true;
+  show("sAp");
+}
+async function getMic(){
+  if(micStream&&micStream.active)return micStream;
+  micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  return micStream;
+}
+$("#apGo").onclick=async()=>{
+  $("#apGo").disabled=true;if("speechSynthesis"in window)speechSynthesis.cancel();
+  let stream;
+  try{if(!navigator.mediaDevices)throw 0;stream=await getMic()}catch(e){toast("No pude usar el micrófono: voten a mano 👇");showStars();return}
+  const a=ac(),src=a.createMediaStreamSource(stream),an=a.createAnalyser();an.fftSize=1024;src.connect(an);
+  const buf=new Float32Array(an.fftSize),vals=[],t0=performance.now(),DUR=5000;
+  $("#apVerdict").textContent="👏👏 ¡MÁS FUERTE! 👏👏";
+  (function loop(){
+    an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];
+    const db=20*Math.log10(Math.sqrt(s/buf.length)+1e-8),lv=clamp((db+60)/50);vals.push(lv);needle(lv);
+    const left=DUR-(performance.now()-t0);$("#apScore").textContent=Math.max(1,Math.ceil(left/1000));
+    if(left>0)requestAnimationFrame(loop);
+    else{try{src.disconnect()}catch(e){}
+      const top=[...vals].sort((x,y)=>y-x).slice(0,Math.max(1,vals.length*.4|0));
+      const avg=top.reduce((x,y)=>x+y,0)/top.length;finishScore(Math.max(5,Math.min(100,Math.round(avg*110))))}
+  })();
+};
+function showStars(){
+  $("#apGo").hidden=true;$("#apManual").hidden=true;const st=$("#stars");st.hidden=false;st.innerHTML="";
+  $("#apVerdict").textContent="¿Cuántas estrellas se ganó?";
+  for(let i=1;i<=5;i++){const b=document.createElement("button");b.textContent="⭐";b.setAttribute("aria-label",i+" estrellas");
+    b.onclick=()=>{[...st.children].forEach((x,j)=>x.style.filter=j<i?"none":"");setTimeout(()=>{st.hidden=true;finishScore(i*20)},350)};st.appendChild(b)}
+}
+$("#apManual").onclick=showStars;
+function finishScore(score){
+  G.last=score;needle(score/100);$("#apGo").hidden=true;$("#apManual").hidden=true;
+  const el=$("#apScore");let n=0;const step=()=>{n=Math.min(score,n+3);el.textContent=n;if(n<score)requestAnimationFrame(step)};step();
+  const v=score>=85?"🔥 ¡OVACIÓN DE PIE!":score>=65?"👏 ¡Programazo!":score>=40?"🙂 Bien ahí, buen rating":score>=20?"😅 Aplausos de compromiso":"🦗 Grillos… ¡pero valiente!";
+  $("#apVerdict").textContent=v;fanfare();if(score>=65)confetti(120);
+  setTimeout(()=>say(`${score} puntos`),500);
+  $("#apNext").hidden=false;
+}
+$("#apNext").onclick=()=>{
+  if(G.last==null)return;const {tele}=roles();tele.score+=G.last;tele.best=Math.max(tele.best,G.last);G.last=null;G.turn++;click();showBoard();
+};
+
+/* ======================= TABLA Y FINAL ======================= */
+function sorted(){return[...G.players].sort((a,b)=>b.score-a.score)}
+function showBoard(){
+  const done=G.turn>=G.total,s=sorted(),max=Math.max(1,s[0].score);
+  $("#bdKick").textContent=done?"¡Último programa terminado!":`Faltan ${G.total-G.turn} programa${G.total-G.turn===1?"":"s"}`;
+  $("#rows").innerHTML=s.map((p,i)=>`<div class="prow"><div class="pos">${i+1}</div><div class="pe">${p.emoji}</div><div><div class="pn">${esc(p.name)}</div><div class="pb"><b data-w="${p.score/max*100}"></b></div></div><div class="pts">${p.score}</div></div>`).join("");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>$$("#rows .pb b").forEach(b=>b.style.width=b.dataset.w+"%")));
+  $("#bdNext").textContent=done?"🏆 Ver los premios":"Siguiente programa →";$("#bdEnd").hidden=done;
+  show("sBoard");
+}
+$("#bdNext").onclick=()=>{click();G.turn>=G.total?showEnd():preTurn()};
+$("#bdEnd").onclick=()=>{if(confirm("¿Terminar la partida y ver los premios?"))showEnd()};
+function showEnd(){
+  playing=false;keepAwake(false);
+  const s=sorted(),slot=(p,c,n)=>p?`<div class="pod ${c}"><div class="pe">${p.emoji}</div><div class="pn">${esc(p.name)}</div><div class="blk">${n}</div></div>`:"<div></div>";
+  $("#podium").innerHTML=slot(s[1],"p2",2)+slot(s[0],"p1",1)+slot(s[2],"p3",3);
+  const aw=[["🏆","Tele de Oro",s[0],`${s[0].score} puntos en total`]];
+  const best=[...G.players].sort((a,b)=>b.best-a.best)[0];if(best.best>0)aw.push(["👏","Ovación de la noche",best,`${best.best} puntos en un solo programa`]);
+  const fast=[...G.players].sort((a,b)=>b.presses-a.presses)[0];if(fast.presses>0)aw.push(["🎮","Dedo más rápido del control",fast,`${fast.presses} botonazos`]);
+  if(s.length>=3){const last=s[s.length-1];aw.push(["💛","Premio a la valentía",last,"por animarse igual (que es lo que importa)"])}
+  $("#awards").innerHTML=aw.map(a=>`<div class="aw"><div class="ae">${a[0]}</div><div><b>${a[1]}</b>${esc(a[2].emoji+" "+a[2].name)} · <span class="muted small">${a[3]}</span></div></div>`).join("");
+  show("sEnd");fanfare();confetti(220);setTimeout(()=>say(`¡${s[0].name} se lleva la Tele de Oro!`),600);
+}
+
+/* confetti */
+const cv=$("#confetti"),cx=cv.getContext("2d");let parts=[],raf=null;
+function size(){const d=devicePixelRatio||1;cv.width=innerWidth*d;cv.height=innerHeight*d;cx.setTransform(d,0,0,d,0,0)}
+size();addEventListener("resize",size);
+function confetti(n){const cols=["#ff4d3d","#ffd23f","#2ee6c9","#ff5fa2","#ff8a3d","#fff7ec"];
+  for(let i=0;i<n;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*innerWidth*.5,y:innerHeight*.3,vx:(Math.random()-.5)*11,vy:-Math.random()*12-4,s:5+Math.random()*7,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[i%cols.length],l:0});
+  if(!raf)tickC()}
+function tickC(){cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.y<innerHeight+30&&p.l<240);
+  parts.forEach(p=>{p.vy+=.3;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.l++;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()});
+  raf=parts.length?requestAnimationFrame(tickC):null;if(!raf)cx.clearRect(0,0,innerWidth,innerHeight)}
+
+renderPlayers();
+</script>
+</body>
+</html>
