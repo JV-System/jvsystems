@@ -1,7 +1,7 @@
 /* La Juntada · service worker: guarda la app en el celu para jugar sin internet.
    Cuando cambies index.html, contenido.js o diccionario.js, subí el número de VERSION
    para que los celus que ya la tienen descarguen la versión nueva. */
-const VERSION = "juntada-v4";
+const VERSION = "juntada-v6";
 importScripts("voz/lista.js"); // define self.VOZ con los audios de la voz uruguaya
 const CORE = ["./", "./index.html", "./contenido.js", "./diccionario.js", "./voz/lista.js", "./manifest.webmanifest", "../jvs-icon.png", "../jvs-logo.png"]
   .concat(Object.values(self.VOZ || {}).map(f => "./voz/" + f));
@@ -37,7 +37,17 @@ self.addEventListener("fetch", e => {
     return;
   }
 
-  // El resto (scripts, íconos, letras): lo guardado al toque y se actualiza por detrás.
+  // Scripts y manifiesto de la app: primero internet (para que coincidan con la página), si no hay, lo guardado.
+  if (url.origin === location.origin && /\.(js|webmanifest)$/.test(url.pathname)) {
+    e.respondWith(
+      fetch(req)
+        .then(res => { if (res && res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); } return res; })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  // El resto (audios, íconos, letras): lo guardado al toque y se actualiza por detrás.
   e.respondWith(
     caches.match(req).then(hit => {
       const net = fetch(req)

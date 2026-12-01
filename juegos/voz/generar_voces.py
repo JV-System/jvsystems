@@ -1,86 +1,122 @@
-"""Genera las voces de La Juntada (voz uruguaya, humana) con edge-tts.
+"""Genera las voces de La Juntada (voz uruguaya, con onda) con edge-tts.
 
 Uso (desde la carpeta juegos):   python voz/generar_voces.py
 Requiere: pip install edge-tts   y   node (para leer contenido.js).
 Cada frase queda como un mp3 en juegos/voz/ y la lista en voz/lista.js.
+Una frase puede tener varias versiones (clave__1, clave__2...): la app elige una al azar.
 Después de regenerar, subí el número de VERSION en sw.js.
 """
-import asyncio, json, os, re, subprocess, unicodedata
+import asyncio, glob, json, os, random, re, subprocess, unicodedata
 import edge_tts
 
 VOZ = "es-UY-MateoNeural"   # alternativa femenina: "es-UY-ValentinaNeural"
-RATE = "+6%"
+RATE, PITCH = "+10%", "+6Hz"   # un poco más rápido y más arriba: suena con más energía
 AQUI = os.path.dirname(os.path.abspath(__file__))
 JUEGOS = os.path.dirname(AQUI)
+random.seed(7)
 
 def slug(s):
     s = unicodedata.normalize("NFD", s.lower())
     s = "".join(c for c in s if unicodedata.category(c) != "Mn")
     return re.sub(r"[^a-z0-9]+", "_", s).strip("_")[:40]
 
-# --- contenido que vive en contenido.js (trivia y narración del lobo) ---
 js = open(os.path.join(JUEGOS, "contenido.js"), encoding="utf-8").read()
 datos = json.loads(subprocess.check_output(
-    ["node", "-e", js + ";process.stdout.write(JSON.stringify({TRIVIA,NOCHE}))"], text=True, encoding="utf-8"))
+    ["node", "-e", js + ";process.stdout.write(JSON.stringify({TRIVIA}))"], text=True, encoding="utf-8"))
 
-FRASES = {
-    # ruleta
-    "salio_quien": "¡Salió Quién soy!", "salio_impostor": "¡Salió El Impostor!", "salio_sabelo": "¡Salió Sabelotodo!",
-    "salio_tutti": "¡Salió Tutti Frutti!", "salio_mimica": "¡Salió Mímica!", "salio_papa": "¡Salió Papa caliente!",
-    "salio_nisino": "¡Salió Ni sí ni no!", "salio_verdad": "¡Salió Verdad o reto!", "salio_prohibidas": "¡Salió Palabras prohibidas!",
-    "salio_rapidito": "¡Salió Tres en cinco!", "salio_preferis": "¡Salió Qué preferís!", "salio_lobo": "¡Salió El Lobo!",
-    # tutti frutti
-    "basta": "¡Basta para mí, basta para todos!",
-    "tiempo_tutti": "¡Se acabó el tiempo! Lápices abajo.",
-    "vale_1": "¡Vale!", "vale_2": "¡Esa vale, bien ahí!", "vale_3": "¡Perfecto, vale!",
-    "novale": "No, no vale. No empieza con esa letra.",
-    "pregunta": "Mmm... esa no la tengo. ¿La mesa la acepta?",
-    "vacio": "Nada. Cero puntos.",
-    "repetidas": "Hay respuestas repetidas: cinco puntos cada una.",
-    "solo20": "¡Uno solo la completó! Veinte puntos.",
-    "distintas": "Todas distintas: diez puntos para cada uno.",
-    "tabla": "¡Así va la tabla! Miren quién va ganando.",
-    # ni sí ni no
-    "escuche_si": "¡Epa! Escuché un sí.", "escuche_no": "¡Epa! Escuché un no.",
-    # verdad o reto
-    "verdad": "¡Verdad!", "reto": "¡Reto!",
-    # sabelotodo
-    "correcto_1": "¡Correcto!", "correcto_2": "¡Eso! Correcto.", "correcto_3": "¡Muy bien, es esa!",
-    # 3 en 5
-    "dijo3": "¡Dijo las tres, bien ahí!", "nollego": "Uh... no llegó.",
-}
+F = {}
+def frase(clave, *versiones):
+    if len(versiones) == 1:
+        F[clave] = versiones[0]
+    else:
+        for i, v in enumerate(versiones, 1):
+            F[f"{clave}__{i}"] = v
+
+# ---------- Ruleta ----------
+frase("salio_quien", "¡Uuuh! ¡Salió Quién soy! Celu a la frente y cara de inteligente.")
+frase("salio_impostor", "¡Salió El Impostor! Ojo, que acá hay uno que se hace el vivo...")
+frase("salio_sabelo", "¡Salió Sabelotodo! A ver cuánto saben, cracks.")
+frase("salio_tutti", "¡Salió Tutti Frutti! Papel y lápiz, que esto se pone bravo.")
+frase("salio_mimica", "¡Salió Mímica! Calladitos... y a mover el cuerpo.")
+frase("salio_papa", "¡Salió Papa caliente! Quema, quema... ¡pasala!")
+frase("salio_nisino", "¡Salió Ni sí ni no! Cuidado con lo que decís, eh.")
+frase("salio_verdad", "¡Salió Verdad o reto! Hoy se sabe todo.")
+frase("salio_prohibidas", "¡Salió Palabras prohibidas! Ojito con la lengua.")
+frase("salio_rapidito", "¡Salió Tres en cinco! Rapidito, que no hay tiempo.")
+frase("salio_preferis", "¡Salió Qué preferís! Preparen los argumentos.")
+frase("salio_lobo", "¡Salió El Lobo! Auuuuu... que nadie se duerma.")
+
+# ---------- Tutti Frutti ----------
 LETRAS = {"A": "a", "B": "be", "C": "ce", "D": "de", "E": "e", "F": "efe", "G": "ge", "H": "hache", "I": "i", "J": "jota",
           "L": "ele", "M": "eme", "N": "ene", "O": "o", "P": "pe", "R": "erre", "S": "ese", "T": "te", "U": "u", "V": "ve corta"}
-for l, nombre in LETRAS.items():
-    FRASES["letra_" + l] = f"¡Arrancamos! Con la letra {nombre}."
+ARRANQUES = ["¡Ta! Arrancamos con la letra {l}. ¡Dale que va!", "¡Atención, familia! Les toca la {l}. ¡A escribir!",
+             "¡Salió la {l}! Lápiz en mano... ¡ya!", "¡Con la {l}! El que se duerme, pierde."]
+for k, nombre in LETRAS.items():
+    frase("letra_" + k, random.choice(ARRANQUES).format(l=nombre))
+frase("basta", "¡Basta para mí, basta para todos! Lápices arriba, que llegó el jurado.")
+frase("tiempo_tutti", "¡Pah, se acabó el tiempo! Lápices abajo, nadie escribe más.")
+frase("vale", "¡Vale! Bien ahí.", "¡Esa vale! Una masa.", "¡Impecable, vale!", "¡Tremenda! Esa entra.", "¡Ta, vale! Siguiente.")
+frase("novale", "Uh, no, no... esa no empieza con la letra.", "¡Epa! Esa no vale, mirá bien la letra.", "Nooo... no empieza con esa letra, campeón.")
+frase("pregunta", "Mmm... esa no la conozco. ¿La mesa la acepta, o es invento?", "¡Pah! Esa me agarró. ¿Qué dice la mesa?")
+frase("vacio", "¿Nada? Cero puntos... pero se te quiere igual.", "En blanco. Cero. ¡Para la próxima!")
+frase("repetidas", "¡Se copiaron! Repetidas: cinco puntos cada una.")
+frase("solo20", "¡Uno solo la completó! Veinte puntos para el crack.")
+frase("distintas", "Todas distintas: diez para cada uno. ¡Qué originales!")
+frase("tabla", "¡Así va la tabla! Hay uno que viene agrandado...", "¡Tablita actualizada! Miren quién va arriba.")
+
+# ---------- Ni sí ni no ----------
+frase("escuche_si", "¡Epa, epa! Escuché un sí... ¿quién fue?")
+frase("escuche_no", "¡Uy! Se escuchó un no... ¿quién lo dijo?")
+
+# ---------- Verdad o reto ----------
+frase("verdad", "¡Verdad! A cantar la posta.", "¡Verdad! Y nada de mentiritas, eh.")
+frase("reto", "¡Reto! Que no te tiemble el pulso.", "¡Reto! Esto va a estar bueno...")
+
+# ---------- Sabelotodo ----------
+frase("correcto", "¡Correcto! Qué cerebro.", "¡Eso! Sabelotodos.", "¡Bien ahí! Esa la sabían.", "¡Una masa! Correcto.")
 DICHO = {"100 °C": "cien grados", "1969": "mil novecientos sesenta y nueve", "8": "ocho", "7": "siete", "11": "once",
          "366": "trescientos sesenta y seis", "206": "doscientos seis", "3": "tres", "6": "seis", "100": "cien", "60": "sesenta"}
+ERRORES = ["¡Nooo! Era {x}. Casi, casi.", "Uh, no... era {x}. ¡Para la próxima!", "¡Pah, no! Era {x}.", "¡Fallaste! Era {x}... ¿quién lo sabía?"]
 for q in datos["TRIVIA"]:
-    bien = q[1]
-    FRASES["era_" + slug(bien)] = f"No... era {DICHO.get(bien, bien)}."
-for i, (e, t, x) in enumerate(datos["NOCHE"]):
-    FRASES[f"noche_{i}"] = f"{t}. {x}".replace("…", "...")
+    frase("era_" + slug(q[1]), random.choice(ERRORES).format(x=DICHO.get(q[1], q[1])))
+
+# ---------- El Lobo (narración) ----------
+NOCHE = [
+    "Cae la noche en el pueblo... Todos cierren los ojos. Y nada de espiar, eh.",
+    "Lobos... abran los ojos. Despacito, en silencio, señalen a quién se van a comer esta noche... Listo. Lobos, cierren los ojos.",
+    "Vidente... abrí los ojos y señalá a alguien. El narrador te hace pulgar arriba si es lobo, y pulgar abajo si no... Vidente, cerrá los ojos.",
+    "Médico... abrí los ojos y elegí a quién salvás esta noche. Podés ser vos, eh, no te hagas el humilde... Médico, cerrá los ojos.",
+    "¡Buen día, pueblo! Todos abran los ojos. Narrador: contá qué pasó anoche... si el médico salvó a alguien, o si tenemos una baja.",
+    "¡Hora del debate! Discutan, acusen, defiéndanse... A la cuenta de tres, todos señalan. Uno... dos... ¡tres! El más votado queda afuera y muestra su rol.",
+    "¿Y? ¿Alguien ganó? Si no quedan lobos, ganan los aldeanos. Si los lobos son tantos como los aldeanos, ganan los lobos. Si no... ¡otra noche!",
+]
+for i, t in enumerate(NOCHE):
+    frase(f"noche_{i}", t)
+
+# ---------- 3 en 5 ----------
+frase("dijo3", "¡Dijo las tres! Rapidísimo, una masa.", "¡Tremendo! Las tres en cinco segundos.")
+frase("nollego", "Uh... no llegó. La presión, ¿viste?", "¡Pah! Se le trabó la lengua. No llegó.")
 
 async def una(sem, clave, texto):
     destino = os.path.join(AQUI, clave + ".mp3")
-    if os.path.exists(destino) and os.path.getsize(destino) > 0:
-        return
     async with sem:
         for intento in range(3):
             try:
-                await edge_tts.Communicate(texto, VOZ, rate=RATE).save(destino)
+                await edge_tts.Communicate(texto, VOZ, rate=RATE, pitch=PITCH).save(destino)
                 return
-            except Exception as ex:  # reintenta si el servicio corta
+            except Exception as ex:
                 if intento == 2:
                     raise ex
                 await asyncio.sleep(2)
 
 async def main():
+    for viejo in glob.glob(os.path.join(AQUI, "*.mp3")):
+        os.remove(viejo)
     sem = asyncio.Semaphore(6)
-    await asyncio.gather(*(una(sem, k, v) for k, v in FRASES.items()))
-    lista = {k: k + ".mp3" for k in FRASES}
+    await asyncio.gather(*(una(sem, k, v) for k, v in F.items()))
+    lista = {k: k + ".mp3" for k in F}
     with open(os.path.join(AQUI, "lista.js"), "w", encoding="utf-8") as f:
-        f.write("/* Generado por generar_voces.py: frase -> audio (voz " + VOZ + ") */\nself.VOZ=" + json.dumps(lista, ensure_ascii=False) + ";\n")
+        f.write("/* Generado por generar_voces.py: frase -> audio (voz " + VOZ + "). clave__N = versiones */\nself.VOZ=" + json.dumps(lista, ensure_ascii=False) + ";\n")
     print(len(lista), "voces listas")
 
 asyncio.run(main())
