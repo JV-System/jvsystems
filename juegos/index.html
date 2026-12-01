@@ -398,12 +398,58 @@ body.gated .app{visibility:hidden}
 .lbl{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px}
 .lbl .money span{font-size:20px}
 .lbl .input{font-size:18px;padding:11px}
+#splash{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;
+  background:radial-gradient(60% 45% at 50% 40%,rgba(47,128,255,.35),transparent 70%),radial-gradient(50% 35% at 50% 100%,rgba(255,140,0,.25),transparent 70%),#07101d;transition:opacity .45s ease,transform .45s ease}
+#splash.sp-out{opacity:0;transform:scale(1.06);pointer-events:none}
+.sp-stage{display:flex;flex-direction:column;align-items:center;gap:6px}
+.sp-icon{width:min(62vw,250px);height:auto;overflow:visible;animation:spPop .7s cubic-bezier(.2,1.5,.4,1) both;filter:drop-shadow(0 24px 40px rgba(0,0,0,.6))}
+@keyframes spPop{from{transform:scale(.2) rotate(-25deg);opacity:0}}
+.sp-wheel{transform-box:view-box;transform-origin:230px 236px;animation:spSpin 1.7s cubic-bezier(.12,.75,.15,1) .15s both}
+@keyframes spSpin{from{transform:rotate(-900deg)}to{transform:rotate(0)}}
+.sp-pointer{animation:spDrop .55s cubic-bezier(.3,1.6,.5,1) .55s both,spTick .16s ease-in-out 1.1s 4}
+@keyframes spDrop{from{transform:translateY(-140px);opacity:0}}
+@keyframes spTick{50%{transform:translateY(-6px)}}
+.sp-bubble{transform-box:fill-box;transform-origin:20% 100%;animation:spBubble .5s cubic-bezier(.2,1.7,.4,1) 1.35s both}
+@keyframes spBubble{from{transform:scale(0) rotate(-20deg);opacity:0}}
+.sp-wink{transform-box:fill-box;transform-origin:center;animation:spWink .35s ease-in-out 1.95s 1}
+@keyframes spWink{50%{transform:scaleY(.12)}}
+.sp-title{font:800 clamp(38px,11vw,52px)/1 var(--disp);letter-spacing:-.03em;margin:18px 0 0;color:#fff;text-shadow:0 0 30px rgba(255,140,0,.45)}
+.sp-title span{display:inline-block;animation:spLetter .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes spLetter{from{transform:translateY(26px) rotate(8deg);opacity:0}}
+.sp-by{font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);animation:spFade .6s ease 1.7s both}
+@keyframes spFade{from{opacity:0;transform:translateY(8px)}}
+.sp-spark{position:absolute;left:50%;top:44%;width:12px;height:12px;border-radius:3px;background:var(--c);opacity:0;animation:spSpark .9s cubic-bezier(.2,.8,.3,1) 1.4s both}
+@keyframes spSpark{0%{opacity:0;transform:translate(0,0) scale(.3) rotate(0)}30%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1) rotate(200deg)}}
+@media (prefers-reduced-motion:reduce){.sp-icon,.sp-wheel,.sp-pointer,.sp-bubble,.sp-wink,.sp-title span,.sp-by,.sp-spark{animation:none!important}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,160px);background:#fff;color:var(--ink);padding:12px 18px;border-radius:16px;font-weight:700;transition:transform .35s cubic-bezier(.2,1.4,.4,1);z-index:90;max-width:92vw;text-align:center;box-shadow:0 20px 40px -20px #000}
 .toast.show{transform:translate(-50%,0)}
 </style>
 </head>
 <body>
 <canvas id="confetti"></canvas>
+<div id="splash" aria-hidden="true">
+  <div class="sp-stage">
+    <svg class="sp-icon" viewBox="0 0 512 512">
+      <circle cx="230" cy="236" r="178" fill="#0a1630"/>
+      <g class="sp-wheel" id="spWheel"></g>
+      <circle cx="230" cy="236" r="58" fill="#fff"/><circle cx="230" cy="236" r="50" fill="#0b1730"/>
+      <clipPath id="spHub"><circle cx="230" cy="236" r="50"/></clipPath>
+      <image href="../jvs-icon.png" x="177.5" y="183.5" width="105" height="105" clip-path="url(#spHub)"/>
+      <g class="sp-pointer"><path transform="translate(230 72) scale(1.1)" d="M0 44 L-26 -12 Q-30 -22 -18 -22 L18 -22 Q30 -22 26 -12 Z" fill="#ffb800" stroke="#07101d" stroke-width="6" stroke-linejoin="round"/></g>
+      <g class="sp-bubble">
+        <path d="M330 300 h120 a34 34 0 0 1 34 34 v84 a34 34 0 0 1 -34 34 h-18 v40 l-48 -40 h-54 a34 34 0 0 1 -34 -34 v-84 a34 34 0 0 1 34 -34z" fill="#07101d" stroke="#ffb800" stroke-width="8"/>
+        <circle cx="368" cy="366" r="9" fill="#ffd23f"/><ellipse class="sp-wink" cx="412" cy="366" rx="9" ry="9" fill="#ffd23f"/>
+        <path d="M362 390 q28 26 56 0" stroke="#ffd23f" stroke-width="9" fill="none" stroke-linecap="round"/>
+      </g>
+    </svg>
+    <h1 class="sp-title" id="spTitle">La Juntada</h1>
+    <div class="sp-by">by Juan Villanueva</div>
+  </div>
+  <i class="sp-spark" style="--x:-140px;--y:-150px;--c:#ffb800"></i><i class="sp-spark" style="--x:150px;--y:-120px;--c:#2f80ff"></i>
+  <i class="sp-spark" style="--x:-160px;--y:60px;--c:#ec4899"></i><i class="sp-spark" style="--x:165px;--y:90px;--c:#10b981"></i>
+  <i class="sp-spark" style="--x:-60px;--y:-190px;--c:#8b5cf6"></i><i class="sp-spark" style="--x:80px;--y:-200px;--c:#ffd23f"></i>
+</div>
+
 <div class="app">
 
   <!-- =================== INICIO =================== -->
@@ -1119,6 +1165,21 @@ function bingoPlayer(st){
     upd()};
   draw();
 }
+
+/* ======================= ANIMACIÓN DE ENTRADA ======================= */
+(function splash(){
+  const sp=$("#splash");if(!sp)return;
+  if(sessionStorage.getItem("juntada.splash")){sp.remove();return}
+  sessionStorage.setItem("juntada.splash","1");
+  const COL=["#06b6d4","#f43f5e","#3b82f6","#f59e0b","#ec4899","#ff8c00","#8b5cf6","#14b8a6","#d946ef","#84cc16","#10b981","#6366f1"];let w="";
+  for(let i=0;i<12;i++){const a0=(i*30-90)*Math.PI/180,a1=((i+1)*30-90)*Math.PI/180,R=168,cx=230,cy=236;
+    w+=`<path d="M${cx},${cy} L${cx+R*Math.cos(a0)},${cy+R*Math.sin(a0)} A${R},${R} 0 0 1 ${cx+R*Math.cos(a1)},${cy+R*Math.sin(a1)} Z" fill="${COL[i]}" stroke="#07101d" stroke-width="5"/>`}
+  $("#spWheel").innerHTML=w;
+  $("#spTitle").innerHTML=[..."La Juntada"].map((c,i)=>c===" "?" ":`<span style="animation-delay:${1.05+i*.05}s">${c}</span>`).join("");
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let gone=false;const close=()=>{if(gone)return;gone=true;sp.classList.add("sp-out");setTimeout(()=>sp.remove(),500)};
+  sp.addEventListener("click",close);setTimeout(close,reduce?900:2700);
+})();
 
 /* ======================= APP INSTALABLE Y SIN INTERNET ======================= */
 const UA=navigator.userAgent;
