@@ -42,6 +42,13 @@ button{font-family:inherit;touch-action:manipulation;cursor:pointer}
 .tile:active{transform:translateY(4px) scale(.98)}
 .tile.lit{transform:scale(1.07) rotate(-1.5deg);box-shadow:0 0 0 5px var(--ink),0 10px 0 rgba(36,19,58,.25);z-index:2}
 .tile .te{font-size:40px;line-height:1}
+.tile .rank{position:absolute;top:10px;right:10px;z-index:1;background:#fff;color:var(--ink);font-size:12px;font-weight:700;border-radius:99px;padding:3px 9px;box-shadow:0 2px 0 #24133a22}
+#tilesTop{grid-template-columns:1fr 1fr 1fr}
+#tilesTop .tile{min-height:120px;padding:12px}
+#tilesTop .tile .tn{font-size:clamp(13px,4.2vw,17px);overflow-wrap:anywhere}
+#tilesTop .tile .te{font-size:34px;margin-top:14px}
+#tilesTop .tile .ts{display:none}
+#tilesTop .tile .rank{top:8px;right:8px;font-size:11px;padding:2px 7px}
 .tile .tn{font-weight:700;font-size:20px;line-height:1.05;margin-top:8px}
 .tile .ts{font-size:12.5px;opacity:.92;margin-top:4px}
 footer{text-align:center;font-size:12px;color:#7d6b8f99;margin-top:14px}
@@ -162,6 +169,8 @@ footer{text-align:center;font-size:12px;color:#7d6b8f99;margin-top:14px}
     <div class="logo" id="logo"></div>
     <div class="tag">Juegos de siempre y de ahora.<br>Un celu, toda la familia.</div>
     <button class="spin" id="spin">🎲 ¡Sorteá a qué jugamos!</button>
+    <div class="sec"><b>🔥 Top 3 más jugados</b><span>los que más se juegan hoy</span></div>
+    <div class="tiles" id="tilesTop"></div>
     <div class="sec"><b>👵 De siempre</b><span>los que jugaban tus abuelos</span></div>
     <div class="tiles" id="tilesOld"></div>
     <div class="sec"><b>📱 De ahora</b><span>los que se juegan hoy</span></div>
@@ -214,6 +223,37 @@ const PAPA=["una fruta 🍎","un animal 🐾","un color 🎨","algo de la helade
 const NISINO=["¿Te gusta el helado?","¿Dormiste bien?","¿Tenés hambre?","¿Estás seguro?","¿Me estás escuchando?","¿Sabés nadar?","¿Esto es un celular?","¿Te estás poniendo nervioso?","¿Querés ganar?","¿Hoy es lunes?","¿Seguís jugando?","¿Te gusta el mate?","¿Tenés hermanos?","¿Ya contestaste?","¿Te parece fácil?","¿Me prestás algo?","¿Sos de Boca?","¿Te bañaste hoy?","¿Sabés cocinar?","¿Te da cosquillas?","¿Estás cómodo?","¿Es verdad lo que decís?","¿Te gustan los perros?","¿Viste lo que hiciste?","¿Tenés frío?","¿Así que no vas a decir que no?","¿Te rendís?","¿Respirás?"];
 const PREFERIS=[["Poder volar","Ser invisible"],["Comer solo pizza para siempre","Comer solo helado para siempre"],["Tener cola de perro","Tener orejas de conejo"],["Vivir en la playa","Vivir en la montaña"],["Hablar con los animales","Hablar todos los idiomas"],["Ser gigante un día","Ser del tamaño de una hormiga un día"],["Un mes sin celular","Un año sin dulces"],["Que lluevan caramelos","Que llueva gaseosa"],["Viajar al pasado","Viajar al futuro"],["Tener un dinosaurio de mascota","Tener un dragón de mascota"],["Bañarte con agua helada","No bañarte una semana"],["Saber todas las respuestas del colegio","Nunca tener tarea"],["Cantar todo lo que decís","Bailar cada vez que caminás"],["Ser el más rápido del mundo","Ser el más fuerte del mundo"],["Vivir en un castillo","Vivir en un barco"],["Tener superfuerza","Tener supervelocidad"],["Desayunar asado","Cenar cereales"],["Que tu perro hable","Que tu gato baile"],["Ir a la Luna","Ir al fondo del mar"],["No poder reírte nunca","No poder dejar de reírte"],["Tener el pelo verde","Tener los dientes azules"],["Vivir sin música","Vivir sin tele"],["Ser abuelo a los 10 años","Ser bebé a los 80"],["Estornudar confeti","Toser burbujas"],["Comer un limón entero","Comer una cucharada de mostaza"],["Que todos escuchen tus pensamientos","Escuchar los pensamientos de todos"],["Un día sin reglas","Un día de vacaciones extra"],["Ser famoso","Ser millonario en secreto"],["Teletransportarte","Leer la mente"],["Tener 3 brazos","Tener 3 piernas"],["Hacer la tarea de toda la familia","Lavar los platos de toda la familia"],["Que siempre sea verano","Que siempre sea Navidad"]];
 
+const TRIVIA=[
+  ["¿Cuántas patas tiene una araña?","8","6","10"],["¿Cuál es el planeta más grande del sistema solar?","Júpiter","Saturno","Marte"],
+  ["¿Cuál es el océano más grande?","Pacífico","Atlántico","Índico"],["¿Cuál es el animal más grande del mundo?","Ballena azul","Elefante","Jirafa"],
+  ["¿Cuántos colores tiene el arcoíris?","7","5","9"],["¿Qué gas necesitamos respirar para vivir?","Oxígeno","Helio","Dióxido de carbono"],
+  ["¿Cuántos jugadores tiene un equipo de fútbol en la cancha?","11","10","9"],["¿En qué país están las pirámides de Guiza?","Egipto","México","Grecia"],
+  ["¿Cuál es el animal terrestre más rápido?","Guepardo","León","Caballo"],["¿Cuántos días tiene un año bisiesto?","366","365","364"],
+  ["¿Qué planeta es conocido como el planeta rojo?","Marte","Venus","Júpiter"],["¿Cuál es la montaña más alta de América?","Aconcagua","Fitz Roy","Chimborazo"],
+  ["¿Cuántos huesos tiene el cuerpo de un adulto?","206","106","306"],["¿Qué instrumento tiene 88 teclas?","Piano","Acordeón","Órgano de boca"],
+  ["¿Cuántos corazones tiene un pulpo?","3","1","2"],["¿En qué año llegó el ser humano a la Luna?","1969","1959","1979"],
+  ["¿Quién pintó la Mona Lisa?","Leonardo da Vinci","Pablo Picasso","Vincent van Gogh"],["¿Cuál es el país más grande del mundo?","Rusia","China","Canadá"],
+  ["¿Cuál de estas aves no puede volar?","Pingüino","Paloma","Gorrión"],["¿Cuál es el hueso más largo del cuerpo?","Fémur","Húmero","Tibia"],
+  ["¿Qué fruta tiene las semillas por fuera?","Frutilla","Kiwi","Uva"],["¿Cuántos lados tiene un hexágono?","6","5","8"],
+  ["¿Qué metal es líquido a temperatura ambiente?","Mercurio","Hierro","Plata"],["¿En qué continente está Kenia?","África","Asia","Oceanía"],
+  ["¿Cuál es la estrella más cercana a la Tierra?","El Sol","Sirio","La Estrella Polar"],["¿Cuál es el desierto cálido más grande del mundo?","Sahara","Atacama","Gobi"],
+  ["¿Qué día se celebra la Independencia argentina?","9 de julio","25 de mayo","20 de junio"],["¿Quién creó la bandera argentina?","Manuel Belgrano","José de San Martín","Domingo F. Sarmiento"],
+  ["¿Cuál es la flor nacional argentina?","Ceibo","Jacarandá","Rosa"],["¿En qué provincia están las Cataratas del Iguazú?","Misiones","Corrientes","Salta"],
+  ["¿Cuál es la capital de Brasil?","Brasilia","Río de Janeiro","San Pablo"],["¿Qué vitamina produce el cuerpo con la luz del sol?","Vitamina D","Vitamina C","Vitamina A"],
+  ["¿Qué planeta tiene los anillos más famosos?","Saturno","Neptuno","Mercurio"],["¿Qué idioma tiene más hablantes nativos en el mundo?","Chino mandarín","Inglés","Español"],
+  ["¿Qué patentó Alexander Graham Bell en 1876?","El teléfono","La lamparita","La radio"],["¿Cuántas cuerdas tiene una guitarra criolla?","6","4","8"],
+  ["¿De qué se hace principalmente el vidrio?","Arena","Sal","Arcilla"],["¿Cuál es el órgano más grande del cuerpo humano?","La piel","El hígado","El corazón"],
+  ["¿A cuántos grados hierve el agua a nivel del mar?","100 °C","80 °C","120 °C"],["¿Cuál es el planeta más cercano al Sol?","Mercurio","Venus","Marte"],
+  ["¿Qué país tiene forma de bota?","Italia","España","Chile"],["¿Qué se recuerda el 25 de mayo en Argentina?","La Revolución de Mayo","La Independencia","El Día de la Bandera"],
+  ["¿Cuál de estos animales es un mamífero?","Delfín","Tiburón","Pulpo"],["¿Cuántos años tiene un siglo?","100","1000","10"],
+  ["¿Quién propuso la teoría de la relatividad?","Albert Einstein","Isaac Newton","Galileo Galilei"],["¿Cuántas patas tiene un insecto?","6","8","4"],
+  ["¿Sobre qué río está la ciudad de Buenos Aires?","Río de la Plata","Río Paraná","Río Uruguay"],["¿Qué animal produce la miel?","La abeja","La avispa","La hormiga"],
+  ["¿Cuántos minutos tiene una hora?","60","100","30"],["¿De qué color es la sangre de un pulpo?","Azul","Verde","Roja"]
+];
+const VERDADES=["¿Cuál fue tu momento más vergonzoso?","¿Qué es lo más raro que comiste?","¿A quién de esta mesa llamarías si estás en problemas?","¿Cuál es tu miedo más tonto?","¿Qué superpoder elegirías y para qué lo usarías?","¿Alguna vez culpaste a otro por algo que hiciste vos?","¿Qué canción cantás cuando nadie te escucha?","¿Cuál fue la mentira más grande que te creíste de chico?","¿Qué regalo te gustaría y nunca te animaste a pedir?","Si pudieras cambiar de vida por un día con alguien de la mesa, ¿con quién?","¿Qué es lo que más te hace reír?","¿Cuál fue tu peor corte de pelo?","¿Tuviste algún apodo que no te gustaba?","¿Cuál es el mejor consejo que te dieron?","¿Qué hacés cuando nadie te ve?","¿A qué le tenías miedo de chico?","¿Qué es lo más valiente que hiciste?","¿Cuál es tu recuerdo favorito con alguien de esta mesa?","¿Qué profesión rara te gustaría probar?","Si fueras un animal, ¿cuál serías y por qué?","¿Dónde es el lugar más raro en que te quedaste dormido?","¿Qué fue lo último que te hizo llorar de risa?","¿Cuál es tu talento oculto?","¿Qué harías primero si ganaras la lotería?","¿Quién de esta mesa sería el mejor presidente?","¿Qué comida podrías comer todos los días?","¿Qué es lo que más te gusta de la persona de tu derecha?","¿Cuál fue tu travesura más grande?","¿A qué famoso te gustaría conocer?","¿Qué cosa te da vergüenza admitir que te gusta?"];
+const RETOS=["Imitá a alguien de la mesa hasta que adivinen quién es","Hablá como robot hasta tu próximo turno","Hacé 10 sentadillas","Contá un chiste (si nadie se ríe, contá otro)","Cantá el feliz cumpleaños como cantante de ópera","Bailá 15 segundos sin música","Decí el abecedario al revés hasta la M","Caminá como pingüino ida y vuelta","Dejá que alguien te peine como quiera","Hablá con acento de otro país durante 1 minuto","Hacé una publicidad de la heladera","Quedate como estatua 20 segundos mientras los demás te hacen reír","Imitá a un animal hasta que adivinen cuál es","Decí 3 cosas lindas de la persona de tu derecha","Contá cómo fue tu día como si fuera un partido de fútbol","Intentá tocarte la nariz con la lengua","Tarareá una canción con la boca cerrada hasta que la adivinen","Hacé equilibrio en un pie durante 30 segundos","Hablá en rima hasta tu próximo turno","Contá un cuento corto con voz de abuelo","Hacé de mozo y tomale el pedido a todos","Aplaudí como foca durante 10 segundos","Dale un abrazo a la persona de tu izquierda","Inventá un saludo secreto con alguien de la mesa","Decí 3 veces rápido: «Tres tristes tigres tragaban trigo en un trigal»","Hacé tu mejor risa de villano","Hacé una pose de superhéroe y presentate con tu nombre de héroe","Hablá sin mostrar los dientes hasta tu próximo turno","Hacé de presentador y presentá a la persona de tu derecha como una estrella","Hacé la mímica de cocinar tu comida favorita"];
+const RAPIDITO=["3 frutas rojas","3 cosas que hay en un baño","3 animales que vuelan","3 países de Europa","3 cosas que se hacen en la playa","3 dibujitos animados","3 cosas amarillas","3 palabras que empiecen con P","3 cosas que hay en la heladera","3 deportes con pelota","3 instrumentos musicales","3 cosas que hay en una escuela","3 comidas con queso","3 personajes de cuentos","3 cosas para llevar de camping","3 animales de granja","3 cosas que hacen ruido","3 profesiones con uniforme","3 cosas redondas","3 provincias argentinas","3 cosas que se ponen en los pies","3 golosinas","3 cosas que hay en el cielo","3 animales del mar","3 nombres que empiecen con A","3 verduras","3 cosas de un cumpleaños","3 superhéroes","3 cosas frías","3 juegos de la plaza","3 cosas que hacés antes de dormir","3 países de América","3 partes de un auto","3 cosas verdes","3 cosas de la cocina","3 animales con rayas o manchas","3 cosas para cuando llueve","3 sabores de helado","3 cosas para el desayuno","3 animales que empiecen con C","3 cosas que te hacen reír","3 cosas de Navidad","3 cosas que vuelan y no son animales","3 bebidas","3 marcas de autos","3 colores que no estén en el arcoíris","3 cosas que tienen ruedas","3 cosas que pican","3 cosas que hay en un hospital","3 cosas que se hacen con las manos"];
+
 const GAMES={
   mimica:{e:"🎭",n:"Mímica",era:"De siempre",color:"#ff5d73",meta:"👥 3+ · ⏱ 1 min",
     rules:["🤐 Uno actúa la palabra <b>sin hablar ni hacer ruido</b>.","🙋 Los demás gritan qué es.","✔ Si adivinan, tocá <b>¡Adivinaron!</b>. Si es muy difícil, <b>Pasar</b>.","⏱ Tenés 1 minuto: ¿cuántas sacan?"],
@@ -227,12 +267,24 @@ const GAMES={
   nisino:{e:"🙊",n:"Ni sí ni no",era:"De siempre",color:"#8f5cff",meta:"👥 2+ · ⏱ hasta 1 min",
     rules:["🎯 Uno responde, los demás preguntan (el celu les da ideas).","🚫 Prohibido decir <b>SÍ</b> o <b>NO</b>… ni mover la cabeza.","⏱ Si aguanta 1 minuto, gana. ¿Quién tiene el récord de la familia?"],
     start:nisino},
-  quien:{e:"🤳",n:"¿Quién soy?",era:"De ahora",color:"#00a9d1",meta:"👥 2+ · ⏱ 1 min",
+  verdad:{e:"🎯",n:"Verdad o reto",era:"De siempre",color:"#e8453c",meta:"👥 2+ · 👨‍👩‍👧 versión familia",
+    rules:["🎯 En ronda, cada uno elige <b>Verdad</b> o <b>Reto</b>.","🗣️ Verdad: respondé con sinceridad. 🔥 Reto: hacelo.","🎲 ¿No te decidís? Que elija el celu.","👨‍👩‍👧 Todo apto para chicos y abuelos."],
+    start:verdad},
+  quien:{e:"🤳",n:"¿Quién soy?",era:"De ahora",top:1,color:"#00a9d1",meta:"👥 2+ · ⏱ 1 min",
     rules:["🤳 Uno se pone el celu en la frente, con la pantalla para afuera.","💬 Los demás le dan pistas (sin decir la palabra).","👉 Tocá a la <b>derecha</b> si acertaste, a la <b>izquierda</b> para pasar."],
     opts:"quien",start:s=>cardRound(s,{deck:G.cat==="🎲 Mezcla"?Object.values(QUIEN).flat():QUIEN[G.cat],secs:60,forehead:true,label:"",render:w=>w})},
-  impostor:{e:"🕵️",n:"El Impostor",era:"De ahora",color:"#2f3150",meta:"👥 3 a 12 · 🤫 secreto",
+  impostor:{e:"🕵️",n:"El Impostor",era:"De ahora",top:2,color:"#2f3150",meta:"👥 3 a 12 · 🤫 secreto",
     rules:["📱 Se pasan el celu: cada uno ve una palabra secreta.","🤫 Uno solo es el <b>impostor</b> y no la sabe.","🗣️ Por turnos, cada uno dice UNA palabra relacionada.","👉 Después, a la cuenta de 3, todos señalan al impostor."],
-    opts:"impostor",start:impostor},
+    opts:"players",min:3,max:12,start:impostor},
+  sabelo:{e:"🧠",n:"Sabelotodo",era:"De ahora",top:3,color:"#3d6dff",meta:"👥 1+ · ❓ 10 preguntas",
+    rules:["❓ 10 preguntas de cultura general, con 3 opciones.","🙋 Todos gritan la respuesta; el que tiene el celu toca la que dijeron.","🏆 ¿Cuántas sacan entre todos? Se puede jugar por equipos, de a turnos."],
+    start:sabelo},
+  lobo:{e:"🐺",n:"El Lobo",era:"De ahora",color:"#2e4a3f",meta:"👥 5 a 15 + narrador",
+    rules:["📜 Uno es el <b>narrador</b>: no juega y maneja el celu.","📱 Primero se pasan el celu y cada uno ve su rol en secreto: lobo, vidente, médico o aldeano.","🌙 De noche los lobos atacan; ☀️ de día todos debaten y votan a quién sacar.","🏁 Ganan los aldeanos si sacan a todos los lobos; ganan los lobos si llegan a ser tantos como los aldeanos."],
+    opts:"players",min:5,max:15,start:lobo},
+  rapidito:{e:"⚡",n:"3 en 5",era:"De ahora",color:"#c13fc0",meta:"👥 2+ · ⏱ 5 segundos",
+    rules:["⚡ Le toca a uno: el celu muestra una consigna (por ejemplo: <i>3 frutas rojas</i>).","⏱ Tiene <b>5 segundos</b> para decir las 3 cosas.","😂 Parece fácil… hasta que te toca."],
+    start:rapidito},
   prohibidas:{e:"🚫",n:"Palabras prohibidas",era:"De ahora",color:"#ff3d7f",meta:"👥 4+ · ⏱ 1 min",
     rules:["💬 Describí la palabra para que tu equipo la adivine.","🚫 No podés decir la palabra ni las 3 prohibidas.","✔ Adivinaron: ¡punto! Si se te escapó una prohibida: Pasar."],
     start:s=>cardRound(s,{deck:PROHIBIDAS,secs:60,okLabel:"✔ ¡Punto!",label:"Hacé que la adivinen",render:p=>`<div>${p[0]}</div><div class="forb">${p[1].map(x=>`<span>🚫 ${x}</span>`).join("")}</div>`,name:p=>p[0]})},
@@ -267,7 +319,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 let RUN=0;const TIMERS=new Set();
 const every=(fn,ms)=>{const id=setInterval(fn,ms);TIMERS.add(id);return id};
 const later=(fn,ms)=>{const id=setTimeout(fn,ms);TIMERS.add(id);return id};
-function stopAll(){RUN++;TIMERS.forEach(id=>{clearInterval(id);clearTimeout(id)});TIMERS.clear();$("#count").className="count";const b=$(".boom");if(b)b.remove()}
+function stopAll(){RUN++;try{speechSynthesis.cancel()}catch(e){}TIMERS.forEach(id=>{clearInterval(id);clearTimeout(id)});TIMERS.clear();$("#count").className="count";const b=$(".boom");if(b)b.remove()}
 async function count321(){const run=RUN,o=$("#count");o.className="count show";
   for(const n of["3","2","1"]){if(run!==RUN)return false;o.innerHTML=`<span>${n}</span>`;tone(660,.15,"sine",.2);vib(20);await wait(700)}
   if(run!==RUN)return false;o.classList.add("word");o.innerHTML="<span>¡YA!</span>";tone(1046,.35,"sine",.2);await wait(450);o.className="count";return run===RUN}
@@ -281,11 +333,11 @@ function setColor(c){document.documentElement.style.setProperty("--c",c);documen
 (function(){
   const cols=["#ff5d73","#ffa600","#00b383","#00a9d1","#8f5cff","#ff3d7f","#ff7a2f"];
   $("#logo").innerHTML=[..."LA JUNTADA"].map((ch,i)=>ch===" "?"<br>":`<span style="color:${cols[i%cols.length]};animation-delay:${i*.12}s">${ch}</span>`).join("");
-  Object.entries(GAMES).forEach(([id,g])=>{
-    const b=document.createElement("button");b.className="tile";b.dataset.id=id;b.style.setProperty("--tc",g.color);
-    b.innerHTML=`<div class="te">${g.e}</div><div><div class="tn">${g.n}</div><div class="ts">${g.meta}</div></div>`;
+  Object.entries(GAMES).sort((a,b)=>(a[1].top||99)-(b[1].top||99)).forEach(([id,g])=>{
+    const b=document.createElement("button");b.className="tile"+(g.top?" topt":"");b.dataset.id=id;b.style.setProperty("--tc",g.color);
+    b.innerHTML=`${g.top?`<span class="rank">🔥 #${g.top}</span>`:""}<div class="te">${g.e}</div><div><div class="tn">${g.n}</div><div class="ts">${g.meta}</div></div>`;
     b.onclick=()=>{ac();click();openGame(id)};
-    (g.era==="De siempre"?$("#tilesOld"):$("#tilesNew")).appendChild(b);
+    (g.top?$("#tilesTop"):g.era==="De siempre"?$("#tilesOld"):$("#tilesNew")).appendChild(b);
   });
 })();
 $("#spin").onclick=async()=>{
@@ -305,9 +357,10 @@ function openGame(id){
     o.innerHTML=`<div class="opts">${[...Object.keys(QUIEN),"🎲 Mezcla"].map(c=>`<button class="chip ${c===G.cat?"on":""}">${c}</button>`).join("")}</div>`;
     o.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{G.cat=b.textContent;click();o.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b))});
   }
-  if(g.opts==="impostor"){
-    o.innerHTML=`<div class="stepper"><button id="pm">−</button><div style="text-align:center"><b id="pn">${G.players}</b><div style="font-size:14px;color:var(--muted)">jugadores</div></div><button id="pp">+</button></div>`;
-    const upd=d=>{G.players=Math.max(3,Math.min(12,G.players+d));$("#pn").textContent=G.players;click()};
+  if(g.opts==="players"){
+    G.players=Math.max(g.min,Math.min(g.max,G.players));
+    o.innerHTML=`<div class="stepper"><button id="pm">−</button><div style="text-align:center"><b id="pn">${G.players}</b><div style="font-size:14px;color:var(--muted)">jugadores${id==="lobo"?" (sin contar al narrador)":""}</div></div><button id="pp">+</button></div>`;
+    const upd=d=>{G.players=Math.max(g.min,Math.min(g.max,G.players+d));$("#pn").textContent=G.players;click()};
     $("#pm").onclick=()=>upd(-1);$("#pp").onclick=()=>upd(1);
   }
   show("intro");
@@ -437,6 +490,96 @@ function preferis(st){
     $("#nx").onclick=()=>{if(va!==vb&&va+vb>1){toast(`${va<vb?"🟠":"🟣"} Los de la minoría: ¡a defenderse! 🎤`)}qi++;click();draw()};
   };
   draw();
+}
+
+/* =============================== VERDAD O RETO =============================== */
+function verdad(st){
+  const V=shuffle(VERDADES),R=shuffle(RETOS);let vi=0,ri=0,turn=1;
+  const choose=()=>{
+    st.innerHTML=`<div class="top"><div class="pill">Turno ${turn}</div></div><div class="spacer"></div>
+      <div class="who">¿Qué elegís?<small>le toca al que sigue en la ronda 🔄</small></div>
+      <div class="vs" style="flex:0"><button class="opt b" id="cv">🗣️ Verdad</button><button class="opt a" id="cr">🔥 Reto</button></div>
+      <button class="link" id="cx">🎲 Que elija el celu</button><div class="spacer"></div>`;
+    $("#cv").onclick=()=>card("v");$("#cr").onclick=()=>card("r");
+    $("#cx").onclick=async()=>{const b=[$("#cv"),$("#cr")];let k=0,d=60;for(let s=0;s<12+(Math.random()*2|0);s++){b.forEach(x=>x.style.opacity=.35);b[k%2].style.opacity=1;tone(500+s*30,.05,"square",.05);await wait(d);d*=1.15;k++}card(k%2===1?"v":"r")};
+  };
+  const card=t=>{ding();vib(30);const isV=t==="v",txt=isV?V[vi++%V.length]:R[ri++%R.length];
+    st.innerHTML=`<div class="top"><div class="pill">Turno ${turn}</div></div><div class="label">${isV?"🗣️ Verdad":"🔥 Reto"}</div>
+      <div class="bigcard bump" style="font-size:clamp(26px,7.4vw,36px)">${txt}</div><div class="spacer"></div>
+      <button class="go white" id="nx">✔ ¡Listo! Siguiente</button>`;
+    $("#nx").onclick=()=>{turn++;click();choose()}};
+  choose();
+}
+
+/* =============================== SABELOTODO =============================== */
+function sabelo(st){
+  const qs=shuffle(TRIVIA).slice(0,10);let i=0,ok=0;
+  const draw=()=>{const [q,good,...bad]=qs[i],opts=shuffle([good,...bad]);let locked=false;
+    st.innerHTML=`<div class="top"><div class="pill">${i+1}/10</div><div class="pill">✔ ${ok}</div></div>
+      <div class="bigcard bump" style="min-height:26vh;font-size:clamp(24px,7vw,34px)">${q}</div>
+      <div class="vs" style="flex:0;gap:10px">${opts.map(o=>`<button class="opt" style="background:#ffffff2e;padding:18px">${o}</button>`).join("")}</div>`;
+    st.querySelectorAll(".vs .opt").forEach(b=>b.onclick=()=>{if(locked)return;locked=true;const right=b.textContent===good;
+      st.querySelectorAll(".vs .opt").forEach(x=>{if(x.textContent===good)x.style.background="#00c48c";else if(x===b)x.style.background="#24133a"});
+      if(right){ok++;ding();vib(40)}else{nope();vib([60,40,60])}
+      later(()=>{i++;if(i<qs.length)draw();else{const e=ok>=9?"🏆":ok>=7?"🧠":ok>=4?"👏":"📚";
+        result({e,t:ok>=9?"¡Sabelotodos!":ok>=7?"¡Muy bien!":ok>=4?"Nada mal":"A repasar un poquito",big:`${ok}/10`,sub:"respuestas correctas",party:ok>=7})}},1300)});
+  };
+  draw();
+}
+
+/* =============================== EL LOBO =============================== */
+function say(t){if(!("speechSynthesis"in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),vs=speechSynthesis.getVoices(),v=vs.find(v=>/^es[-_](AR|419|UY)/i.test(v.lang))||vs.find(v=>/^es/i.test(v.lang));u.lang=v?v.lang:"es-AR";if(v)u.voice=v;u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+const ROLES={lobo:["🐺","Sos LOBO","De noche, con los otros lobos, elegís a quién atacar. De día, disimulá."],vidente:["🔮","Sos la VIDENTE","Cada noche señalás a alguien y el narrador te dice si es lobo."],medico:["🩺","Sos el MÉDICO","Cada noche elegís a alguien para salvar (puede ser a vos)."],aldeano:["🧑‍🌾","Sos ALDEANO","No tenés poderes, pero tu voto vale oro. ¡Descubrí a los lobos!"]};
+const NOCHE=[
+  ["🌙","Cae la noche","Todos cierren los ojos."],
+  ["🐺","Lobos","Lobos, abran los ojos. En silencio, señalen a quién van a atacar. … Lobos, cierren los ojos."],
+  ["🔮","Vidente","Vidente, abrí los ojos y señalá a alguien. Narrador: pulgar arriba si es lobo, abajo si no. … Vidente, cerrá los ojos."],
+  ["🩺","Médico","Médico, abrí los ojos y señalá a quién querés salvar esta noche. … Médico, cerrá los ojos."],
+  ["☀️","¡Amanece!","Todos abran los ojos. Narrador: contá a quién atacaron los lobos. Si el médico lo salvó, se salva; si no, queda afuera."],
+  ["🗳️","Debate y votación","Discutan quién puede ser lobo. A la cuenta de tres, todos señalan. El más votado queda afuera y muestra su rol."],
+  ["🏁","¿Alguien ganó?","Ganan los aldeanos si no queda ningún lobo. Ganan los lobos si son tantos como los aldeanos. Si no, ¡otra noche!"]
+];
+function lobo(st){
+  const n=G.players,nl=n<=6?1:n<=10?2:3;
+  const roles=shuffle([...Array(nl).fill("lobo"),"vidente","medico",...Array(n-nl-2).fill("aldeano")]);let i=0,night=1,step=0;
+  const pass=()=>{st.innerHTML=`<div class="spacer"></div><div class="who">📱 Pasale el celu a<br><span style="font-size:56px">Jugador ${i+1}</span><small>(${i+1} de ${n}) · que nadie más mire 👀</small></div>
+      <div class="spacer"></div><button class="go white" id="see">👀 Ver mi rol</button>`;$("#see").onclick=reveal};
+  const reveal=()=>{click();vib(30);const r=ROLES[roles[i]];
+    st.innerHTML=`<div class="spacer"></div><div class="label">Jugador ${i+1}</div><div class="secret ${roles[i]==="lobo"?"imp":""}"><div class="se">${r[0]}</div><b>${r[1]}</b><span>${r[2]}</span></div>
+      <div class="spacer"></div><button class="go white" id="hide">🙈 Listo, ocultar y pasar</button>`;
+    $("#hide").onclick=()=>{click();i++;i<n?pass():narr()}};
+  const narr=()=>{st.innerHTML=`<div class="label">📜 Solo para el narrador</div><div class="qcard" style="text-align:left;font-size:18px">${roles.map((r,k)=>`<div style="padding:4px 0">Jugador ${k+1}: ${ROLES[r][0]} ${r==="medico"?"médico":r}</div>`).join("")}</div>
+      <p class="hint">Hay ${nl} lobo${nl>1?"s":""}. Anotalo o acordate. 🤫</p><div class="spacer"></div><button class="go white" id="start">🌙 Empezar la primera noche</button>`;
+    $("#start").onclick=()=>{step=0;script()}};
+  const script=()=>{const [e,t,x]=NOCHE[step],last=step===NOCHE.length-1;
+    st.innerHTML=`<div class="top"><div class="pill">Noche ${night} · ${step+1}/${NOCHE.length}</div></div><div class="spacer"></div>
+      <div class="secret ${step<4?"imp":""}"><div class="se">${e}</div><b>${t}</b><span style="font-size:19px">${x}</span></div>
+      <button class="link" id="rd">🔊 Leer en voz alta</button><div class="spacer"></div>
+      ${last?`<button class="go white" id="again">🌙 Otra noche</button><button class="go ghost" id="fin">🏁 Terminó la partida</button>`:`<button class="go white" id="nx">Siguiente →</button>`}`;
+    $("#rd").onclick=()=>say(t+". "+x.replace(/…/g,". "));say(t+". "+x.replace(/…/g,". "));
+    if(last){$("#again").onclick=()=>{night++;step=0;click();script()};$("#fin").onclick=()=>{if("speechSynthesis"in window)speechSynthesis.cancel();result({e:"🐺",t:"¡Fin de la partida!",big:`${night} noche${night>1?"s":""}`,sub:"Revelen los roles que quedaban 👀",party:true})}}
+    else $("#nx").onclick=()=>{step++;click();script()};
+  };
+  pass();
+}
+
+/* =============================== 3 EN 5 =============================== */
+function rapidito(st){
+  const cs=shuffle(RAPIDITO);let i=0,ok=0,played=0;
+  const ready=()=>{st.innerHTML=`<div class="top"><div class="pill">✔ ${ok} de ${played}</div></div><div class="spacer"></div>
+      <div class="who">⚡ Le toca al que sigue<small>cuando toques, aparece la consigna y corren 5 segundos</small></div>
+      <div class="spacer"></div><button class="go white" id="go">⚡ ¡Mostrar y arrancar!</button>`;$("#go").onclick=run};
+  const run=()=>{const r=RUN,t0=Date.now();
+    st.innerHTML=`<div class="top"><div class="pill">✔ ${ok} de ${played}</div></div><div class="label">Decí rápido…</div>
+      <div class="bigcard bump">${cs[i%cs.length]}</div><div class="clockBig" id="ck">5</div><div id="after"></div>`;
+    tone(1046,.15,"sine",.2);vib(40);let last=5;
+    every(()=>{if(r!==RUN)return;const left=Math.max(0,5000-(Date.now()-t0)),s=Math.ceil(left/1000);$("#ck").textContent=s;
+      if(s!==last&&s>0){last=s;tone(700,.07,"square",.08)}
+      if(left<=0){TIMERS.forEach(id=>clearInterval(id));TIMERS.clear();buzzer();vib([150,60,150]);$("#ck").textContent="⏰";
+        $("#after").innerHTML=`<div class="actions"><button class="act pass" id="no">✗ No llegó</button><button class="act ok" id="si">✔ ¡Dijo las 3!</button></div>`;
+        $("#si").onclick=()=>{ok++;played++;i++;ding();ready()};$("#no").onclick=()=>{played++;i++;nope();ready()}}},100);
+  };
+  ready();
 }
 
 /* =============================== CONFETTI =============================== */
