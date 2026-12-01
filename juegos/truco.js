@@ -1,4 +1,4 @@
-/* La Juntada · Truco (argentino, 40 cartas, sin flor) y Anotador de Truco.
+/* La Juntada · Truco argentino (40 cartas, con o sin flor, de a 2, 4 o 6) y Anotador de Truco (oculto).
    - Contra Juance: vos contra el gaucho del celu, sin internet.
    - En vivo: el que crea la mesa es el "árbitro" (su celu aplica las reglas); cada uno ve SOLO sus cartas.
      Firebase: truco/{código}: host, creada, cfg, pub/j (mesa pública en JSON), manos/{uid} (privadas), jugadores, acc (jugadas).
@@ -13,10 +13,12 @@ const tqRank=c=>c==="1e"?14:c==="1b"?13:c==="7e"?12:c==="7o"?11:TQ_RANK[tqN(c)];
 function tqTanto(cs){let best=0;TQ_PALOS.forEach(p=>{const v=(cs||[]).filter(c=>tqP(c)===p).map(c=>tqN(c)>=10?0:tqN(c)).sort((a,b)=>b-a);
   if(v.length>=2)best=Math.max(best,20+v[0]+v[1]);else if(v.length)best=Math.max(best,v[0])});return best}
 const TQ_CANTO={2:"truco",3:"retruco",4:"vale4"},TQ_NOM={2:"Truco",3:"Retruco",4:"Vale cuatro"};
-const TQ_TXT={truco:"¡Truco!",retruco:"¡Quiero retruco!",vale4:"¡Quiero vale cuatro!",envido:"¡Envido!",real:"¡Real envido!",falta:"¡Falta envido!",quiero:"¡Quiero!",noquiero:"No quiero",mazo:"Me voy al mazo",buenas:"Son buenas"};
+const TQ_TXT={flor:"¡Flor!",contraflor:"¡Contra flor!",resto:"¡Contra flor al resto!",achico:"Con flor me achico",truco:"¡Truco!",retruco:"¡Quiero retruco!",vale4:"¡Quiero vale cuatro!",envido:"¡Envido!",real:"¡Real envido!",falta:"¡Falta envido!",quiero:"¡Quiero!",noquiero:"No quiero",mazo:"Me voy al mazo",buenas:"Son buenas"};
 const tqMezclar=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 
-function tqNueva(n,meta,seats,evId=0){const s={n,meta,seats,pts:[0,0],dealer:Math.random()*n|0,manoN:0,evId,hist:[]};tqRepartir(s);return s}
+const tqFlor=cs=>!!cs&&cs.length===3&&cs.every(c=>tqP(c)===tqP(cs[0]));
+const tqFlorVal=cs=>20+cs.reduce((a,c)=>a+(tqN(c)>=10?0:tqN(c)),0);
+function tqNueva(n,meta,seats,evId=0,flor=false){const s={n,meta,seats,conFlor:!!flor,pts:[0,0],dealer:Math.random()*n|0,manoN:0,evId,hist:[]};tqRepartir(s);return s}
 function tqEv(s,e){e.id=++s.evId;s.hist.push(e);if(s.hist.length>16)s.hist.shift()}
 function tqRepartir(s){const m=tqMezclar(tqMazo());s.manoN++;s.dealer=(s.dealer+1)%s.n;s.mano=(s.dealer+1)%s.n;
   s.hands=[];s.orig=[];for(let i=0;i<s.n;i++){s.hands.push(m.splice(0,3));s.orig.push([...s.hands[i]])}
@@ -24,15 +26,17 @@ function tqRepartir(s){const m=tqMezclar(tqMazo());s.manoN++;s.dealer=(s.dealer+
   s.truco={nivel:1,quiero:-1};s.env={estado:"libre"};s.pend=null;s.bub=null;s.res=null;s.fase="mano";tqEv(s,{t:"reparte",s:s.dealer})}
 function tqSube(cad){const last=cad[cad.length-1],ne=cad.filter(k=>k==="envido").length;
   return last==="envido"?(ne<2?["envido","real","falta"]:["real","falta"]):last==="real"?["falta"]:[]}
-// Qué puede hacer un asiento ahora (usa solo datos públicos de la mesa)
-function tqLegal(s,seat){const L={jugar:false,envido:[],truco:0,quiero:false,mazo:false};if(s.fase!=="mano"||seat<0||seat>=s.n)return L;
-  const team=seat%2,p=s.pend,virgen=s.baza===0&&s.env.estado==="libre"&&!s.mesa[seat].length;
-  if(p){if(p.resp!==team)return L;L.quiero=L.mazo=true;
-    if(p.k==="envido")L.envido=tqSube(p.cadena);
-    else{if(p.to<4)L.truco=p.to+1;if(p.to===2&&virgen)L.envido=["envido","real","falta"]}
+// Qué puede hacer un asiento ahora (datos públicos de la mesa + sus 3 cartas originales, para la flor)
+function tqLegal(s,seat,orig){const L={jugar:false,envido:[],truco:0,quiero:false,mazo:false,flor:false,floresp:[]};if(s.fase!=="mano"||seat<0||seat>=s.n)return L;
+  const team=seat%2,p=s.pend,virgen=s.baza===0&&s.env.estado==="libre"&&!s.mesa[seat].length,o=orig||(s.orig?s.orig[seat]:null),tengoFlor=s.conFlor&&tqFlor(o);
+  if(p){if(p.resp!==team)return L;L.mazo=true;
+    if(p.k==="flor"){L.floresp=["contraflor","resto","achico"];return L}
+    L.quiero=true;
+    if(p.k==="envido"){L.envido=tqSube(p.cadena);L.flor=tengoFlor&&s.baza===0&&!s.mesa[seat].length} // la flor le gana al envido
+    else{if(p.to<4)L.truco=p.to+1;if(p.to===2&&virgen)L.envido=["envido","real","falta"];if(p.to===2&&virgen&&tengoFlor)L.flor=true}
     return L}
   if(s.turn!==seat)return L;
-  L.jugar=L.mazo=true;
+  L.jugar=L.mazo=true;L.flor=virgen&&tengoFlor;
   if(virgen&&s.truco.nivel===1)L.envido=["envido","real","falta"];
   if(s.truco.nivel<4&&(s.truco.quiero===-1||s.truco.quiero===team))L.truco=s.truco.nivel+1;
   return L}
@@ -51,6 +55,7 @@ function tqEnvido(s,p){let best=-1,bs=-1,lose=-1,ls=-1;
   const w=bs%2;for(let i=0;i<s.n;i++){const seat=(s.mano+i)%s.n;if(seat%2!==w){const t=tqTanto(s.orig[seat]);if(t>lose){lose=t;ls=seat}}}
   const pts=tqEnvPts(s,p.cadena,w);s.env={estado:"cerrado",gana:w,s:bs,tanto:best,ls,pts};s.pend=p.susp||null;
   tqEv(s,{t:"envido",s:bs,tanto:best,ls,w,pts});tqSuma(s,w,pts)}
+function tqFlorFin(s,team,seat,pts,why,val){s.env.florR={w:team,s:seat,pts,why,val};tqEv(s,{t:"florres",w:team,s:seat,pts,why,val});tqSuma(s,team,pts)}
 // Aplica una jugada. Devuelve false si no vale (y no cambia nada).
 function tqAccion(s,seat,a){const L=tqLegal(s,seat),team=seat%2,otro=1-team,p=s.pend;
   switch(a&&a.t){
@@ -70,6 +75,16 @@ function tqAccion(s,seat,a){const L=tqLegal(s,seat),team=seat%2,otro=1-team,p=s.
     if(p&&p.k==="envido"){p.cadena.push(a.k);p.por=team;p.resp=otro}
     else s.pend={k:"envido",cadena:[a.k],por:team,resp:otro,susp:p||null};
     s.bub={s:seat,k:a.k};tqEv(s,{t:"canto",s:seat,k:a.k});return true}
+  case "flor":{if(!L.flor)return false;const susp=p?(p.k==="truco"?p:p.susp||null):null;
+    s.env={estado:"cerrado",flor:1};s.bub={s:seat,k:"flor"};tqEv(s,{t:"canto",s:seat,k:"flor"});
+    const rivales=[...Array(s.n).keys()].filter(i=>i%2!==team&&tqFlor(s.orig[i]));
+    if(!rivales.length){s.pend=susp;tqFlorFin(s,team,seat,3,"flor",tqFlorVal(s.orig[seat]));return true}
+    s.pend={k:"flor",por:team,resp:otro,s:seat,susp};return true}
+  case "contraflor":case "resto":{if(!L.floresp.includes(a.t))return false;s.bub={s:seat,k:a.t};tqEv(s,{t:"canto",s:seat,k:a.t});
+    let best=-1,bs=-1;for(let i=0;i<s.n;i++){const x=(s.mano+i)%s.n;if(tqFlor(s.orig[x])){const v=tqFlorVal(s.orig[x]);if(v>best){best=v;bs=x}}}
+    const w=bs%2;s.pend=p.susp||null;tqFlorFin(s,w,bs,a.t==="resto"?tqFalta(s,w):6,a.t,best);return true}
+  case "achico":{if(!L.floresp.includes("achico"))return false;s.bub={s:seat,k:"achico"};tqEv(s,{t:"canto",s:seat,k:"achico"});
+    s.pend=p.susp||null;tqFlorFin(s,p.por,p.s,4,"achico",0);return true}
   case "quiero":{if(!L.quiero)return false;s.bub={s:seat,k:"quiero"};tqEv(s,{t:"quiero",s:seat});
     if(p.k==="truco"){s.truco.nivel=p.to;s.truco.quiero=team;s.pend=null;return true}
     tqEnvido(s,p);return true}
@@ -77,7 +92,8 @@ function tqAccion(s,seat,a){const L=tqLegal(s,seat),team=seat%2,otro=1-team,p=s.
     if(p.k==="truco"){tqFin(s,p.por,"noquiero",s.truco.nivel);return true}
     const pts=tqEnvNoQ(p.cadena);s.env={estado:"cerrado",noq:1,gana:p.por,pts};s.pend=p.susp||null;tqSuma(s,p.por,pts);return true}
   case "mazo":{if(!L.mazo)return false;let pts=s.truco.nivel;
-    if(p&&p.k==="envido"){const e=tqEnvNoQ(p.cadena);s.env={estado:"cerrado",noq:1,gana:otro,pts:e};pts+=e}
+    if(p&&p.k==="flor")pts+=3;
+    else if(p&&p.k==="envido"){const e=tqEnvNoQ(p.cadena);s.env={estado:"cerrado",noq:1,gana:otro,pts:e};pts+=e}
     else if(s.baza===0&&s.env.estado==="libre")pts+=1; // irse al mazo en la primera sin envido cantado: 1 más
     s.bub={s:seat,k:"mazo"};tqEv(s,{t:"mazo",s:seat});tqFin(s,otro,"mazo",pts);return true}
   }
@@ -88,6 +104,8 @@ function tqBot(s,seat){const L=tqLegal(s,seat),h=s.hands[seat],team=seat%2,p=s.p
   const rk=h.map(tqRank).sort((a,b)=>b-a),max=rk[0]||0,gan=s.bazas.filter(x=>x===team).length,per=s.bazas.filter(x=>x===1-team).length;
   const fuerza=max+(rk[1]||0)*.5+gan*6-per*6;
   if(p&&p.resp===team){
+    if(p.k==="flor"){const v=tqFlor(s.orig[seat])?tqFlorVal(s.orig[seat]):0;return{t:v>=33&&r<.35?"resto":v>=29?"contraflor":"achico"}}
+    if(L.flor)return{t:"flor"};
     if(p.k==="envido"){const last=p.cadena[p.cadena.length-1];
       if(L.envido.length&&tanto>=30&&r<.55)return{t:"envido",k:tanto>=32&&L.envido.includes("falta")&&r<.3?"falta":L.envido.includes("real")?"real":L.envido[0]};
       const need=last==="falta"?29:p.cadena.length>1?28:25;return{t:tanto>=need||(tanto>=22&&r<.15)?"quiero":"noquiero"}}
@@ -95,6 +113,7 @@ function tqBot(s,seat){const L=tqLegal(s,seat),h=s.hands[seat],team=seat%2,p=s.p
     if(L.truco&&fuerza>=19&&r<.45)return{t:"truco"};
     return{t:fuerza>=12||r<.18?"quiero":"noquiero"}}
   if(!L.jugar)return null;
+  if(L.flor)return{t:"flor"};
   if(L.envido.length){if(tanto>=27&&r<.8)return{t:"envido",k:tanto>=31&&r<.4?"real":"envido"};if(tanto<=5&&r<.05)return{t:"envido",k:"envido"}}
   const pt=fuerza>=20?.55:fuerza>=16?.28:.05;
   if(L.truco&&Math.random()<pt*(s.truco.nivel===1?1:.6))return{t:"truco"};
@@ -119,6 +138,10 @@ const TQ_FRASES={
   truco_quiero:["¡Quiero!","¡Quiero, quiero!","Dale nomás... quiero."],
   truco_noquiero:["No quiero.","Ni a palos, no quiero.","Pah... no quiero."],
   truco_mazo:["Me voy al mazo.","Al mazo... con estas cartas ni el diablo."],
+  truco_flor:["¡Flor!","¡Flor, y de la buena!","¡Tengo flor, paisano!"],
+  truco_contraflor:["¡Contra flor!","¡Contra flor, y que Dios reparta suerte!"],
+  truco_resto:["¡Contra flor al resto!","¡Contra flor al resto, y pongo el rancho!"],
+  truco_achico:["Con flor me achico.","Con flor me achico, compadre."],
   truco_buenas:["Son buenas.","Son buenas, son buenas...","Son buenas, qué le vamos a hacer."],
   truco_parda:["¡Parda!","¡Pardas, che!"],
   truco_mano_gana:["¡Esta es mía, paisano!","¡Se la llevó el gaucho!","¡Ta! Me la llevo para el rancho."],
@@ -134,14 +157,16 @@ const TQ_FRASES={
 let tqUlt="";
 function tqVoz(key){const v=TQ_FRASES[key];if(v==null)return"";let k=key,txt=v;
   if(Array.isArray(v)){let i;do{i=Math.random()*v.length|0}while(v.length>1&&key+"__"+(i+1)===tqUlt);k=key+"__"+(i+1);txt=v[i]}
-  tqUlt=k;say(k);return txt}
-function tqDice(txt,ms=2900){if(!txt)return;$$(".tq-dice").forEach(x=>x.remove());const d=document.createElement("div");d.className="tq-dice";
-  d.innerHTML=`<p>${esc(txt)}</p>${TQ_JUANCE}`;document.body.appendChild(d);setTimeout(()=>d.classList.add("out"),ms);setTimeout(()=>d.remove(),ms+450)}
+  tqUlt=k;say(k);try{if(VOICE_A)VOICE_A.addEventListener("ended",()=>TQO.fin=Date.now())}catch(e){}return txt}
+function tqDice(txt,quien,ms=2900){if(!txt)return;quien=quien||{av:"juance"};$$(".tq-dice").forEach(x=>x.remove());const d=document.createElement("div");d.className="tq-dice";
+  d.innerHTML=`<p>${quien.av==="juance"?"":`<b>${esc(quien.nombre)}:</b> `}${esc(txt)}</p>${tqAvHTML(quien.emoji,quien.av)}`;document.body.appendChild(d);setTimeout(()=>d.classList.add("out"),ms);setTimeout(()=>d.remove(),ms+450)}
 // Pantalla de entrada (intro) con la pulpería
 function tqHeroIntro(on,titulo){let h=$("#tqHero");$("#intro").classList.toggle("tq-intro",!!on);
   if(!on){if(h)h.hidden=true;return}
   if(!h){h=document.createElement("div");h.id="tqHero";h.className="tq-hero";$("#intro .ihero").before(h)}
-  h.hidden=false;h.innerHTML=`${tqPulperia()}<div class="tq-hero-t"><b>${titulo}</b><span>en la pulpería de Juance</span></div>`;tqAmbiente()}
+  h.hidden=false;h.innerHTML=`${tqPulperia()}<div class="tq-hero-t"><b>${titulo}</b><span>en la pulpería de Juance</span></div>`;tqAmbiente();
+  // íconos camperos para las tres maneras de jugar
+  setTimeout(()=>{const ic={tLocal:TQ_JUANCE,tHost:tqNaipe("1e"),tJoin:tqAvatar(3)};Object.entries(ic).forEach(([id,svg])=>{const sp=document.querySelector("#"+id+">span");if(sp)sp.innerHTML=svg})},0)}
 
 (function(){const RYE="'Rye',Georgia,serif",GU=`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='9'%3E%3Crect width='18' height='9' fill='%239b1c1c'/%3E%3Cpath d='M0 4.5L4.5 0 9 4.5 4.5 9z' fill='%23111'/%3E%3Cpath d='M9 4.5L13.5 0 18 4.5 13.5 9z' fill='%23f5efe0'/%3E%3Cpath d='M2.5 4.5l2-2 2 2-2 2z' fill='%23f5efe0'/%3E%3Cpath d='M11.5 4.5l2-2 2 2-2 2z' fill='%23111'/%3E%3C/svg%3E")`,css=`
 body.tq-on::before{opacity:1!important;background:linear-gradient(rgba(18,9,3,.45),rgba(18,9,3,.88)),repeating-linear-gradient(90deg,#5b3a22 0 38px,#4b2f1b 38px 40px,#664229 40px 78px,#462b18 78px 80px)!important}
@@ -234,14 +259,147 @@ body.tq-on .jhead h2{font:400 32px/1.1 ${RYE};color:#f6d77a;letter-spacing:.01em
 .an-cantos{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .an-cantos button{border:1.5px solid #c9a24a;background:rgba(20,10,4,.55);color:#f6d77a;border-radius:99px;padding:9px 13px;font:800 14px var(--disp)}
 .an-cantos button:active{transform:scale(.95)}
+
+/* ---- todo el truco en clave campo: madera, cuero, papel y guarda pampa ---- */
+body.tq-on{--c:#b3191e;--cg:rgba(179,25,30,.3)}
+body.tq-on .jhead .k{color:#d9c39b}body.tq-on .jhead p,body.tq-on .hint{color:#d9c39b}
+body.tq-on .jhead::after{content:"";display:block;height:9px;width:70%;margin:12px auto 0;background:${GU} repeat-x;background-size:18px 9px;border-radius:2px;opacity:.95}
+body.tq-on .box{background:linear-gradient(170deg,#5d3b22,#3a2414);border:1.5px solid #8a6238;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 14px 26px -16px #000;color:#f3e2bf}
+body.tq-on .h3{font:400 17px ${RYE};color:#f6d77a;letter-spacing:.01em}
+body.tq-on .seg{background:rgba(20,10,4,.55);border-color:#8a6238}
+body.tq-on .seg button{color:#e8d3a8;font-weight:800}
+body.tq-on .seg button.on{background:linear-gradient(#f5ead0,#e4d2aa);color:#3a2414;box-shadow:0 4px 10px -4px #000}
+body.tq-on .input{background:#f5ead0;color:#3a2414;border:1.5px solid #8a6238}
+body.tq-on .input::placeholder{color:#a08560}
+body.tq-on .role2{border:2px solid #c9a24a;color:#f3e2bf;box-shadow:0 14px 26px -14px #000,inset 0 1px 0 rgba(255,255,255,.12);
+  background:radial-gradient(circle at 12px 12px,#e6c875 0 2.2px,transparent 3px),radial-gradient(circle at calc(100% - 12px) 12px,#e6c875 0 2.2px,transparent 3px),radial-gradient(circle at 12px calc(100% - 12px),#e6c875 0 2.2px,transparent 3px),radial-gradient(circle at calc(100% - 12px) calc(100% - 12px),#e6c875 0 2.2px,transparent 3px),repeating-linear-gradient(0deg,#7a4e2a 0 15px,#6f4524 15px 16px,#835530 16px 31px,#6a4222 31px 32px)}
+body.tq-on .role2 b{font:400 20px ${RYE};color:#f6d77a;text-shadow:0 2px 0 #2a1608}
+body.tq-on .role2 small{color:#f0d9b0}
+body.tq-on .stepi{background:linear-gradient(#f5ead0,#e6d4ac);color:#3a2414;border:none;border-radius:6px 6px 14px 14px;box-shadow:0 10px 20px -14px #000}
+body.tq-on .stepi::before{background:#9b1c1c;color:#fff3d6}
+body.tq-on .pill{background:rgba(30,16,6,.75);border:1px solid #8a6238;color:#f6d77a}
+body.tq-on .pill.live{color:#bff7c4}
+body.tq-on .exit,body.tq-on .back{background:rgba(30,16,6,.8);border:1px solid #8a6238;color:#f6d77a}
+body.tq-on .btn.light{background:linear-gradient(#f5ead0,#e4d2aa);color:#3a2414;border:1.5px solid #c9a24a;font-family:${RYE};font-weight:400}
+body.tq-on .btn.ghost{background:linear-gradient(#4a2e18,#24160c);border:1.5px solid #c9a24a;color:#f6d77a}
+body.tq-on .btn:not(.ghost):not(.light):not(:disabled){background:linear-gradient(#b3191e,#6b0f12);color:#fff3d6;border:1.5px solid #c9a24a;box-shadow:0 12px 22px -12px #000}
+body.tq-on .qrbox{background:linear-gradient(#f5ead0,#e8d8b4);border:3px solid #8a6238}
+body.tq-on .qrbox .bigcode{font-family:${RYE};font-weight:400;color:#3a2414}
+body.tq-on .sech b{font:400 19px ${RYE};color:#f6d77a}body.tq-on .sech span{color:#d9c39b}
+body.tq-on .pchip{background:rgba(30,16,6,.6);border-color:#8a6238;color:#f3e2bf}
+body.tq-on .who{color:#f6d77a;font-family:${RYE};font-weight:400}body.tq-on .who small{color:#e8d3a8}
+body.tq-on .notice{background:linear-gradient(#f5ead0,#e4d2aa);border:2px solid #c9a24a;color:#3a2414}
+body.tq-on .notice b{color:#3a2414;font-family:${RYE};font-weight:400}body.tq-on .notice span{color:#5a3a22}
+body.tq-on .toast{background:#3a2414;color:#f6d77a;border:1px solid #c9a24a}
+body.tq-on .input.code{font-family:${RYE};font-weight:400}
+.tq-seat.eqA{border-left:5px solid #c9a24a}.tq-seat.eqB{border-left:5px solid #9b1c1c}
+.tq-seat .juance,.tq-seat .emo1{width:36px;height:36px;font-size:26px}
+.pchip .juance{width:24px;height:24px;display:block}
+.tq-yo .juance{width:110px;height:110px;margin:0 auto 6px;display:block;filter:drop-shadow(0 12px 20px rgba(0,0,0,.5))}
+.tq-avs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.tq-avs button{background:none;border:3px solid transparent;border-radius:50%;padding:0;transition:transform .12s}
+.tq-avs button.on{border-color:#f6c431;box-shadow:0 0 0 3px rgba(246,196,49,.3);transform:scale(1.06)}
+.tq-avs .juance{width:100%;height:auto;display:block}
+.emo1{font-size:22px;line-height:1}
+.tq-mesa.n4 .tq-row{grid-template-columns:minmax(0,1fr) repeat(3,46px)}.tq-mesa.n4 .tcard.sm,.tq-mesa.n4 .tslot{width:46px;height:69px}
+.tq-mesa.n6 .tq-row{grid-template-columns:minmax(0,1fr) repeat(3,40px);gap:5px}.tq-mesa.n6 .tcard.sm,.tq-mesa.n6 .tslot{width:40px;height:60px}
+.tq-mesa.n6 .tq-who .juance{width:26px;height:26px}.tq-mesa.n6{gap:4px}
+.tq-oido{min-width:auto;padding:8px 12px;font-size:16px}
+.tq-oido.vivo{box-shadow:0 0 0 2px #22c55e;animation:beat 1.6s infinite}
+.tq-oido.apag{opacity:.45;filter:grayscale(1)}
+.tq-vozh{font-size:12.5px!important;color:#bff7c4!important}
+.btn.tq-florb{font:400 21px ${RYE};background:linear-gradient(#f6c431,#c98a10)!important;color:#3a2414!important;border:2px solid #fff3d6!important;animation:beat 1.4s infinite}
+.tq-trofeo{font-size:54px}
+.tq-spin{width:64px;margin:0 auto 10px;animation:spin 1.3s linear infinite}.tq-spin .naipe{display:block;width:100%;height:auto}
+.tq-dice p b{color:#9b1c1c}
+.role2 b .tagvivo{font-size:10.5px;grid-row:auto}
+body.tq-on .cta{background:linear-gradient(rgba(36,21,11,0),#24150b 45%)}
+body.tq-on .top{gap:6px}body.tq-on .top .pill{padding:7px 10px;font-size:15px;min-width:auto}
+body.tq-on .role2 b .tagvivo{font:800 10px system-ui;background:rgba(0,0,0,.35);color:#bff7c4;letter-spacing:.08em;text-shadow:none;vertical-align:middle}
+body.tq-on .role2>span{display:grid;place-items:center;width:54px}
+body.tq-on .role2>span .juance{width:52px;height:52px;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+body.tq-on .role2>span .naipe{width:36px;height:auto;display:block;transform:rotate(-8deg);filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+body.tq-on .tq-resp .btn[data-a=quiero]{background:linear-gradient(#2f8a3a,#1b5e20)!important;color:#fff!important}
 `;const el=document.createElement("style");el.textContent=css;document.head.appendChild(el)})();
+
+/* ======================= Paisanos: avatares gauchos para elegir ======================= */
+// [piel, sombrero (null = paisana con vincha), poncho, pelo, bigote, barba, trenzas]
+const TQ_AVS=[["#eab68c","#24160c","#9f1239","#3a2414",1,0,0],["#d9a07a","#5a3a1f","#1e3a8a","#2b1a0d",1,1,0],["#c68a5e","#7a6a5a","#3f6212","#1a1008",1,0,0],
+  ["#f0c8a0","#1e3a5f","#b45309","#8a5a2b",0,0,0],["#eab68c",null,"#be185d","#3a2414",0,0,1],["#d9a07a","#6b4a2b","#7c2d12","#cfcfcf",1,1,0],
+  ["#c68a5e",null,"#0f766e","#1a1008",0,0,1],["#f0c8a0","#24160c","#4338ca","#c47a3a",1,0,0],["#eab68c","#8a5a2b","#a16207","#5b5b5b",1,0,0],["#d9a07a",null,"#9f1239","#6b3b1a",0,0,1]];
+function tqAvatar(i){const [sk,hat,po,pelo,big,bar,muj]=TQ_AVS[i%TQ_AVS.length],ln="#3a2414";
+  return`<svg viewBox="0 0 64 64" class="juance"><circle cx="32" cy="32" r="31" fill="#e8c48a" stroke="#6b4220" stroke-width="2"/>
+    ${muj?`<path d="M18 30q-5 16 0 25M46 30q5 16 0 25" stroke="${pelo}" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="18" cy="56" r="2.6" fill="#c1121f"/><circle cx="46" cy="56" r="2.6" fill="#c1121f"/>`:""}
+    <path d="M8 58q4-14 24-15 20 1 24 15-10 6-24 6T8 58z" fill="${po}" stroke="${ln}"/><path d="M10 56q22-5 44 0" stroke="#f6c431" stroke-width="2" stroke-dasharray="3 2" fill="none"/>
+    <path d="M26 43l6 7 6-7z" fill="#f5efe0" stroke="${ln}" stroke-width=".8"/>
+    <ellipse cx="18.5" cy="33" rx="3" ry="4" fill="${sk}" stroke="${ln}"/><ellipse cx="45.5" cy="33" rx="3" ry="4" fill="${sk}" stroke="${ln}"/>
+    <ellipse cx="32" cy="32" rx="13" ry="14.5" fill="${sk}" stroke="${ln}" stroke-width="1.2"/>
+    ${bar?`<path d="M20 34q0 15 12 16 12-1 12-16-5 6-12 6t-12-6z" fill="${pelo}"/>`:""}
+    <ellipse cx="27" cy="30.5" rx="1.4" ry="1.8" fill="#2a1a10"/><ellipse cx="37" cy="30.5" rx="1.4" ry="1.8" fill="#2a1a10"/>
+    <path d="M24 26.6q3-2 6-.4M34 26.2q3-1.6 6 .4" stroke="${muj?ln:pelo}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    ${muj?`<circle cx="24.5" cy="36" r="2.2" fill="#f4978e" opacity=".7"/><circle cx="39.5" cy="36" r="2.2" fill="#f4978e" opacity=".7"/>`:""}
+    <path d="M32 31.5q-2.4 5 .4 5.6" stroke="#b9805a" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    ${big?`<path d="M23 40q4.5-4.5 9-2 4.5-2.5 9 2-4.5 1.2-9-.6-4.5 1.8-9 .6z" fill="${pelo}"/>`:""}<path d="M28.5 42.6q3.5 2.2 7 0" stroke="#7a2a1a" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    ${hat?`<ellipse cx="32" cy="20" rx="22" ry="4.5" fill="${hat}"/><path d="M20 20.4q0-12 12-12t12 12z" fill="${hat}"/><path d="M20.6 17.2h22.8" stroke="#c9a24a" stroke-width="2"/>`
+      :`<path d="M18 30q-1-19 14-19t14 19q-5-9-14-9t-14 9z" fill="${pelo}"/><path d="M17.5 23q14.5-10 29 0" stroke="${po}" stroke-width="3.6" fill="none"/>`}</svg>`}
+const tqAvHTML=(e,av)=>av==="juance"?TQ_JUANCE:/^g\d$/.test(e||"")?tqAvatar(+e.slice(1)):`<span class="emo1">${esc(e||"🙂")}</span>`;
+const tqMiAv=()=>store.get("truco.av","g"+(Math.random()*TQ_AVS.length|0));
+function tqPaisanoHTML(av){return`<div class="box"><div class="h3" style="margin:0 0 8px">Tu nombre</div><input class="input" id="jn" maxlength="14" placeholder="Ej: Tío Carlos" value="${esc(store.get("bingo.nombre",S.names[0]||""))}">
+  <div class="h3" style="margin:14px 0 8px">Elegí tu paisano</div><div class="tq-avs" id="tqAvs">${TQ_AVS.map((_,i)=>`<button class="${"g"+i===av?"on":""}" data-v="g${i}" aria-label="Paisano ${i+1}">${tqAvatar(i)}</button>`).join("")}</div></div>`}
+function tqPaisanoBind(set){$$("#tqAvs button").forEach(b=>b.onclick=()=>{set(b.dataset.v);click();$$("#tqAvs button").forEach(x=>x.classList.toggle("on",x===b))})}
+const TQ_NJ={2:"mano a mano",4:"de a 4 (parejas)",6:"de a 6 (tríos)"};
+
+/* ======================= Cantar con tu propia voz ======================= */
+// El celu escucha y entiende «truco», «quiero retruco», «envido», «flor», «no quiero», «me voy al mazo»…
+// Mientras habla Juance no escucha, así no se confunde con su voz.
+const TQO={on:store.get("truco.oido",true),e:null,ctx:null,ult:"",ultT:0,fin:0};
+const tqOidoOK=()=>!!SR&&!noNet&&navigator.onLine!==false;
+function tqHablando(){try{return(VOICE_A&&!VOICE_A.paused&&!VOICE_A.ended)||Date.now()-TQO.fin<1300}catch(e){return false}}
+function tqParse(t){t=" "+norm(t)+" ";
+  if(/ no quier/.test(t))return{t:"noquiero"};
+  if(/flor/.test(t)&&/resto/.test(t))return{t:"resto"};
+  if(/contra ?flor/.test(t))return{t:"contraflor"};
+  if(/achic/.test(t))return{t:"achico"};
+  if(/ flor /.test(t))return{t:"flor"};
+  if(/falta (en|em|e)?vido|falta envido/.test(t))return{t:"envido",k:"falta"};
+  if(/real (en|em|e)?vido/.test(t))return{t:"envido",k:"real"};
+  if(/vale (cuatro|4)/.test(t))return{t:"truco",to:4};
+  if(/re ?truco/.test(t))return{t:"truco",to:3};
+  if(/ truco /.test(t))return{t:"truco",to:2};
+  if(/(en|em)vido|en vido/.test(t))return{t:"envido",k:"envido"};
+  if(/ quiero /.test(t))return{t:"quiero"};
+  if(/ al mazo /.test(t))return{t:"mazo"};
+  return null}
+function tqOidoAplica(a,txt){const c=TQO.ctx;if(!c||!c.L)return false;const L=c.L;let act=null;
+  if(a.t==="truco"&&L.truco&&(!a.to||a.to===L.truco))act={t:"truco"};
+  else if(a.t==="envido"&&(L.envido||[]).includes(a.k))act=a;
+  else if((a.t==="quiero"||a.t==="noquiero")&&L.quiero)act={t:a.t};
+  else if(a.t==="flor"&&L.flor)act=a;
+  else if((L.floresp||[]).includes(a.t))act={t:a.t};
+  else if(a.t==="mazo"&&L.mazo)act=a;
+  if(!act)return false;const k=JSON.stringify(act);if(k===TQO.ult&&Date.now()-TQO.ultT<2500)return true;TQO.ult=k;TQO.ultT=Date.now();
+  toast(`🎤 «${txt.trim()}»`);vib(25);c.send(act);return true}
+function tqOidoPill(){$$(".tq-oido").forEach(b=>{b.classList.toggle("vivo",!!TQO.e);b.classList.toggle("apag",!TQO.on)})}
+function tqOido(on){if(!SR)return;
+  if(!on){if(TQO.e){TQO.e.stop();TQO.e=null}tqOidoPill();return}
+  if(TQO.e||!TQO.on||!tqOidoOK()){tqOidoPill();return}
+  TQO.e=ear({continuous:true,onText:ev=>{for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i];if(!r.isFinal||tqHablando())continue;
+      for(let j=0;j<r.length;j++){const tx=r[j].transcript,a=tqParse(tx);if(a&&tqOidoAplica(a,tx))return}}},onEnd:()=>{TQO.e=null;tqOidoPill()}});
+  tqOidoPill()}
+function tqOidoBtn(){return SR?`<button class="pill tq-oido ${TQO.e?"vivo":""} ${TQO.on?"":"apag"}" aria-label="Cantar con tu voz">🎤</button>`:""}
+function tqOidoBind(root){root.querySelectorAll(".tq-oido").forEach(b=>b.onclick=()=>{TQO.on=!TQO.on;store.set("truco.oido",TQO.on);
+  if(TQO.on){if(!tqOidoOK())toast("📴 Para cantar con la voz hace falta internet: usá los botones");else toast("🎤 Cantá nomás: «truco», «quiero», «envido», «flor»…");tqOido(true)}
+  else{tqOido(false);toast("🎤 Micrófono apagado: cantás con los botones")}})}
+
+const _stopAllOido=stopAll;stopAll=function(){TQO.e=null;TQO.ctx=null;_stopAllOido()};
 
 /* ======================= Pantalla de la mesa (igual para todos los modos) ======================= */
 function tqView(st,c){
   const s=c.pub,me=c.me,n=s.n,myT=me>=0?me%2:0,h=c.hand?c.hand.h||[]:[],o=c.hand?c.hand.o||[]:[];
-  const L=me>=0&&!c.busy?tqLegal(s,me):{envido:[]};
+  const L=me>=0&&!c.busy?tqLegal(s,me,o):{envido:[],floresp:[]};
+  TQO.ctx=me>=0?{L,send:c.send}:null;
   const nm=i=>i===me?"Vos":esc(s.seats[i].nombre);
-  const tn=t=>n===2?(me>=0?(t===myT?"Vos":nm(1-me)):nm(t)):(me>=0?(t===myT?"Nosotros":"Ellos"):"Pareja "+"AB"[t]);
+  const tn=t=>n===2?(me>=0?(t===myT?"Vos":nm(1-me)):nm(t)):(me>=0?(t===myT?"Nosotros":"Ellos"):"Equipo "+"AB"[t]);
   const ord=me>=0?Array.from({length:n},(_,k)=>(me+1+k)%n):Array.from({length:n},(_,k)=>k);
   const teams=me>=0?[myT,1-myT]:[0,1],fin=s.fase==="fin",over=s.fase==="partida",p=s.pend,pendMe=!!(p&&me>=0&&p.resp===myT&&s.fase==="mano");
   const cell=(seat,b)=>{const x=s.mesa[seat].find(m=>m.b===b);return x?tqCard(x.c,"sm"+(s.bazasS[b]===seat?" won":"")):`<div class="tslot"></div>`};
@@ -251,30 +409,35 @@ function tqView(st,c){
   if(over)status="";
   else if(fin){const r=s.res;status=`🏆 Mano para <b>${tn(r.w)}</b> · +${r.pts}${r.why==="noquiero"?" (no quisieron)":r.why==="mazo"?" (al mazo)":""}`}
   else if(p)status=pendMe?"":`⏳ Esperando la respuesta de <b>${tn(p.resp)}</b>…`;
-  else status=s.turn===me?(c.sel?"Tocala de nuevo para tirarla 👇":"👉 <b>Te toca</b>: tocá una carta"):`Juega <b>${nm(s.turn)}</b>…`;
-  const envTxt=s.env.estado==="cerrado"?(s.env.noq?`Envido no querido: +${s.env.pts} ${tn(s.env.gana)}`:`🎯 Envido: ${nm(s.env.s)} con ${s.env.tanto} (+${s.env.pts})`):"";
+  else status=s.turn===me?(c.sel?"Tocala de nuevo para tirarla 👇":`👉 <b>Te toca</b>: tocá una carta${TQO.e?" o cantá con tu voz 🎤":""}`):`Juega <b>${nm(s.turn)}</b>…`;
+  const fr=s.env.florR;
+  const envTxt=fr?`🌼 Flor: ${nm(fr.s)}${fr.why==="achico"?" (se achicaron)":fr.why!=="flor"?` con ${fr.val}`:""} (+${fr.pts})`:s.env.estado==="cerrado"&&!s.env.flor?(s.env.noq?`Envido no querido: +${s.env.pts} ${tn(s.env.gana)}`:`🎯 Envido: ${nm(s.env.s)} con ${s.env.tanto} (+${s.env.pts})`):"";
   const nivTxt=s.truco.nivel>1?`${TQ_NOM[s.truco.nivel]} querido: la mano vale ${s.truco.nivel}`:"";
+  const voz=TQO.e?`<p class="tq-vozh">🎤 Podés responder con tu voz</p>`:"";
   let pendH="";
-  if(pendMe){const tit=p.k==="truco"?TQ_TXT[TQ_CANTO[p.to]]:p.cadena.map(k=>TQ_TXT[k]).join(" ");
+  if(pendMe&&p.k==="flor")pendH=`<div class="tq-pend"><small>${tn(p.por)} ${n===2?"cantó":"cantaron"}</small><h3>¡Flor!</h3><p>Ustedes también tienen flor. ¿Qué hacen?</p>${tqFlor(o)?`<p class="tq-mio">Tu flor: <b>${tqFlorVal(o)}</b></p>`:""}
+      <div class="tq-sube"><button data-a="contraflor">¡Contra flor! (6)</button><button data-a="resto">¡Al resto!</button><button data-a="achico">Me achico (+4 ellos)</button></div>${voz}</div>`;
+  else if(pendMe){const tit=p.k==="truco"?TQ_TXT[TQ_CANTO[p.to]]:p.cadena.map(k=>TQ_TXT[k]).join(" ");
     const si=p.k==="truco"?`se juegan ${p.to}`:p.cadena.includes("falta")?"se juega la falta":`se juegan ${p.cadena.reduce((a,k)=>a+(k==="real"?3:2),0)}`;
     const no=p.k==="truco"?s.truco.nivel:tqEnvNoQ(p.cadena);
     pendH=`<div class="tq-pend"><small>${tn(p.por)} ${n===2&&me>=0?"cantó":"cantaron"}</small><h3>${tit}</h3><p>Si querés, ${si}. Si no, ${n===2?"se lleva":"se llevan"} ${no}.</p>
-      ${p.k==="envido"||L.envido.length?`<p class="tq-mio">Tu envido: <b>${tqTanto(o)}</b></p>`:""}
+      ${p.k==="envido"||L.envido.length?`<p class="tq-mio">Tu envido: <b>${tqTanto(o)}</b>${tqFlor(o)&&s.conFlor?` · ¡tenés <b>flor</b>!`:""}</p>`:""}
+      ${L.flor?`<button class="btn tq-florb" data-a="flor">🌼 ¡FLOR!</button>`:""}
       <div class="tq-resp"><button class="btn" data-a="quiero">¡Quiero!</button><button class="btn ghost" data-a="noquiero">No quiero</button></div>
       ${L.truco||L.envido.length?`<div class="tq-sube">${L.truco?`<button data-a="truco">${TQ_TXT[TQ_CANTO[L.truco]]}</button>`:""}${L.envido.map(k=>`<button data-a="envido" data-k="${k}">${p.k==="truco"&&k==="envido"?"El envido está primero":TQ_TXT[k]}</button>`).join("")}</div>`:""}
-      <button class="tq-mazo" data-a="mazo">Irme al mazo</button></div>`}
-  const bar=me>=0&&!p&&!fin&&!over?`<div class="tq-bar"><button class="btn ghost sm" data-a="env" ${L.envido.length?"":"disabled"}>Envido ▾</button><button class="btn sm" data-a="truco" ${L.truco?"":"disabled"}>${L.truco?{2:"¡Truco!",3:"¡Retruco!",4:"¡Vale 4!"}[L.truco]:"Truco"}</button><button class="btn ghost sm" data-a="mazo" ${L.mazo?"":"disabled"}>Mazo</button></div>
+      ${voz}<button class="tq-mazo" data-a="mazo">Irme al mazo</button></div>`}
+  const bar=me>=0&&!p&&!fin&&!over?`${L.flor?`<button class="btn tq-florb" data-a="flor">🌼 ¡Tengo FLOR!</button>`:""}<div class="tq-bar"><button class="btn ghost sm" data-a="env" ${L.envido.length?"":"disabled"}>Envido ▾</button><button class="btn sm" data-a="truco" ${L.truco?"":"disabled"}>${L.truco?{2:"¡Truco!",3:"¡Retruco!",4:"¡Vale 4!"}[L.truco]:"Truco"}</button><button class="btn ghost sm" data-a="mazo" ${L.mazo?"":"disabled"}>Mazo</button></div>
     <div class="tq-envm" hidden>${L.envido.map(k=>`<button data-a="envido" data-k="${k}">${TQ_TXT[k].replace(/[¡!]/g,"")}</button>`).join("")}</div>`:"";
-  const overH=over?`<div class="tq-over"><div style="font-size:54px">🏆</div><h3>${me<0?`¡Ganó ${n===2?"":"la "}${tn(s.ganador)}!`:s.ganador===myT?(n===2?"¡Ganaste!":"¡Ganamos!"):(n===2?`¡Ganó ${nm(1-me)}!`:"¡Ganaron ellos!")}</h3><p>${s.pts[teams[0]]} a ${s.pts[teams[1]]}</p>${c.onRevancha?`<button class="btn" data-a="revancha">🔁 Revancha</button>`:`<p class="hint">Esperando la revancha de ${esc(s.seats[0].nombre)}…</p>`}</div>`:"";
-  st.innerHTML=`<div class="top">${c.code?`<div class="pill live">Mesa ${c.code}</div>`:`<div class="pill">vs Juance</div>`}${tqMusBtn()}<div class="pill">Mano ${s.manoN}</div></div>
-    <div class="tq-score">${teams.map((t,i)=>`<div class="tq-team ${me>=0&&t===myT?"me":""}"><small>${tn(t)}</small><b>${s.pts[t]}</b>${tqFos(s.pts[t],s.meta)}</div>`+(i===0?`<div class="tq-meta"><span>a<br><b>${s.meta}</b></span></div>`:"")).join("")}</div>
-    <div class="tq-mesa">${ord.map(seat=>`<div class="tq-row ${me>=0&&seat%2===myT?"amigo":""}"><div class="tq-who ${!p&&s.fase==="mano"&&s.turn===seat?"turn":""}"><i>${s.seats[seat].av==="juance"?TQ_JUANCE:esc(s.seats[seat].emoji||"🙂")}</i><span><b>${nm(seat)}</b><small>${s.dealer===seat?"🃏 reparte":s.mano===seat?"✋ es mano":n===4?(seat%2===myT&&me>=0&&seat!==me?"🤝 compañero":""):""}</small>${seat!==me&&s.fase==="mano"?`<span class="tq-backs">${"<i></i>".repeat(3-s.mesa[seat].length)}</span>`:""}</span>${s.bub&&s.bub.s===seat?`<em class="tq-bub">${TQ_TXT[s.bub.k]}</em>`:""}</div>${[0,1,2].map(b=>cell(seat,b)).join("")}</div>`).join("")}
+  const overH=over?`<div class="tq-over"><div class="tq-trofeo">🏆</div><h3>${me<0?`¡Ganó ${n===2?"":"el "}${tn(s.ganador)}!`:s.ganador===myT?(n===2?"¡Ganaste!":"¡Ganamos!"):(n===2?`¡Ganó ${nm(1-me)}!`:"¡Ganaron ellos!")}</h3><p>${s.pts[teams[0]]} a ${s.pts[teams[1]]}</p>${c.onRevancha?`<button class="btn" data-a="revancha">🔁 Revancha</button>`:`<p class="hint">Esperando la revancha de ${esc(s.seats[0].nombre)}…</p>`}</div>`:"";
+  st.innerHTML=`<div class="top">${c.code?`<div class="pill live">Mesa ${c.code}</div>`:`<div class="pill">vs Juance</div>`}${tqOidoBtn()}${tqMusBtn()}<div class="pill">Mano ${s.manoN}</div></div>
+    <div class="tq-score">${teams.map((t,i)=>`<div class="tq-team ${me>=0&&t===myT?"me":""}"><small>${tn(t)}</small><b>${s.pts[t]}</b>${tqFos(s.pts[t],s.meta)}</div>`+(i===0?`<div class="tq-meta"><span>a<br><b>${s.meta}</b>${s.conFlor?"<br>🌼":""}</span></div>`:"")).join("")}</div>
+    <div class="tq-mesa n${n}">${ord.map(seat=>`<div class="tq-row ${me>=0&&seat%2===myT?"amigo":""}"><div class="tq-who ${!p&&s.fase==="mano"&&s.turn===seat?"turn":""}"><i>${tqAvHTML(s.seats[seat].emoji,s.seats[seat].av)}</i><span><b>${nm(seat)}</b><small>${s.dealer===seat?"🃏 reparte":s.mano===seat?"✋ es mano":n>=4&&me>=0&&seat%2===myT&&seat!==me?"🤝 compañero":""}</small>${seat!==me&&s.fase==="mano"?`<span class="tq-backs">${"<i></i>".repeat(3-s.mesa[seat].length)}</span>`:""}</span>${s.bub&&s.bub.s===seat?`<em class="tq-bub">${TQ_TXT[s.bub.k]}</em>`:""}</div>${[0,1,2].map(b=>cell(seat,b)).join("")}</div>`).join("")}
       <div class="tq-row tq-foot"><span></span>${[0,1,2].map(bz).join("")}</div></div>
     ${status?`<div class="tq-status">${status}</div>`:""}${envTxt||nivTxt?`<div class="tq-info">${[nivTxt,envTxt].filter(Boolean).join(" · ")}</div>`:""}
     ${overH}${pendH}
-    ${me>=0&&!over?`<div class="tq-hand">${h.map(cd=>tqCard(cd,(cd===c.sel&&L.jugar?"sel ":"")+(L.jugar?"":"dis"))).join("")}</div>${s.baza===0&&s.env.estado==="libre"&&!fin&&o.length?`<div class="tq-tanto">Tu envido: <b>${tqTanto(o)}</b></div>`:""}`:me<0?`<p class="hint">👀 Estás mirando la mesa</p>`:""}
+    ${me>=0&&!over?`<div class="tq-hand">${h.map(cd=>tqCard(cd,(cd===c.sel&&L.jugar?"sel ":"")+(L.jugar?"":"dis"))).join("")}</div>${s.baza===0&&s.env.estado==="libre"&&!fin&&o.length?`<div class="tq-tanto">Tu envido: <b>${tqTanto(o)}</b>${s.conFlor&&tqFlor(o)?` · 🌼 <b>¡tenés flor!</b>`:""}</div>`:""}`:me<0?`<p class="hint">👀 Estás mirando la mesa</p>`:""}
     ${bar}`;
-  tqMusBind(st);
+  tqMusBind(st);tqOidoBind(st);
   st.querySelectorAll(".tq-hand .tcard").forEach(el=>el.onclick=()=>{if(!L.jugar)return;const cd=el.dataset.c;if(c.sel===cd)c.send({t:"jugar",c:cd});else{click();c.setSel(cd)}});
   st.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const a=b.dataset.a;
     if(a==="env"){const m=st.querySelector(".tq-envm");m.hidden=!m.hidden;click();return}
@@ -282,83 +445,99 @@ function tqView(st,c){
     if(a==="mazo"&&!confirm("¿Te vas al mazo? Pierden esta mano."))return;
     click();c.send(a==="envido"?{t:"envido",k:b.dataset.k}:{t:a})});
 }
-// Sonidos, voces y avisos de lo que pasó en la mesa. Contra el celu, Juance habla con voz y globito. Devuelve el último evento visto.
+// Sonidos, voces y avisos. Contra el celu hablan Juance y los paisanos (voz + globito); en vivo cada uno canta con su propia voz.
 function tqSonidos(s,seen,me,{local=false,host=false}={}){
   const evs=(s.hist||[]).filter(e=>e.id>seen),voces=[];let last=seen;
-  const nm=i=>i===me?"Vos":s.seats[i]?s.seats[i].nombre:"?",J=k=>voces.push({k,d:local}),V=k=>voces.push({k});
-  evs.forEach(e=>{last=Math.max(last,e.id);const habla=local?e.s!==me:e.s===me;
+  const nm=i=>i===me?"Vos":s.seats[i]?s.seats[i].nombre:"?",J=(k,seat)=>voces.push({k,seat}),N=k=>voces.push({k});
+  const juance=s.seats.findIndex(x=>x.av==="juance");
+  evs.forEach(e=>{last=Math.max(last,e.id);const bot=local&&e.s>=0&&e.s!==me;
     switch(e.t){
-      case "canto":if(habla)(local?J:V)("truco_"+e.k);else{tone(700,.12,"square",.06);tone(940,.14,"square",.05,.1)}vib([60,40,60]);break;
-      case "quiero":case "noquiero":case "mazo":if(habla)(local?J:V)("truco_"+e.t);else tone(600,.1,"triangle",.08);break;
+      case "canto":if(bot)J("truco_"+e.k,e.s);else{tone(700,.12,"square",.06);tone(940,.14,"square",.05,.1)}vib([60,40,60]);break;
+      case "quiero":case "noquiero":case "mazo":if(bot)J("truco_"+e.t,e.s);else tone(600,.1,"triangle",.08);break;
       case "jugar":tone(420,.06,"triangle",.1);vib(8);break;
-      case "baza":if(e.w<0&&(local||host))(local?J:V)("truco_parda");break;
+      case "baza":if(e.w<0&&(local||host))N("truco_parda");break;
       case "envido":bigNotice("🎯",`Envido para ${esc(nm(e.s))}`,`${e.tanto} de envido · +${e.pts}`,3200);
-        if(local)J(e.s===me?"truco_buenas":"truco_t_"+e.tanto);
-        else if(e.s===me)V("truco_t_"+e.tanto);else if(e.ls===me)V("truco_buenas");break;
-      case "fin":if(local){if(e.w!==me%2&&Math.random()<.65)J("truco_mano_gana");else if(e.w===me%2&&Math.random()<.55)J("truco_mano_pierde")}else ding();break;
-      case "buenas":if(local||host)(local?J:V)("truco_buenas15");break;
-      case "partida":fanfare();confetti(160);if(local)J(e.w===me%2?"truco_juance_pierde":"truco_juance_gana");else if(host)V("truco_partida");break;
+        if(local){if(e.s!==me)J("truco_t_"+e.tanto,e.s);else if(e.ls>=0)J("truco_buenas",e.ls)}break;
+      case "florres":bigNotice("🌼",`Flor para ${esc(nm(e.s))}`,e.why==="achico"?"Se achicaron · +4":e.why==="flor"?`+${e.pts}`:`${e.val} de flor · +${e.pts}`,3200);break;
+      case "fin":if(local&&juance>=0){if(e.w===juance%2&&Math.random()<.6)J("truco_mano_gana",juance);else if(e.w!==juance%2&&Math.random()<.5)J("truco_mano_pierde",juance)}else ding();break;
+      case "buenas":if(local||host)N("truco_buenas15");break;
+      case "partida":fanfare();confetti(160);if(local&&juance>=0)J(e.w===me%2?"truco_juance_pierde":"truco_juance_gana",juance);else if(host)N("truco_partida");break;
       case "reparte":noise(.22,.1);break}});
-  voces.forEach((v,i)=>{const f=()=>{const txt=tqVoz(v.k);if(v.d)tqDice(txt)};i?later(f,i*1500):f()});
+  voces.forEach((v,i)=>{const f=()=>{const txt=tqVoz(v.k);if(v.seat!=null)tqDice(txt,s.seats[v.seat])};i?later(f,i*1500):f()});
   return last}
 
 /* ======================= Arranque según lo que eligió en la intro ======================= */
 function trucoStart(st){tqAmbiente();const r=G.trucoRole||"local";if(r==="host")return tqHostSetup(st);if(r==="join")return tqJoin(st);return tqLocalSetup(st)}
+function tqOpcionesHTML(cfg){return`<div class="box"><div class="h3" style="margin:0 0 8px">¿De a cuántos?</div><div class="seg" id="tqN">${[2,4,6].map(v=>`<button data-v="${v}" class="${cfg.n===v?"on":""}">${v===2?"Mano a mano":"De a "+v}</button>`).join("")}</div>
+    <div class="h3" style="margin:14px 0 8px">¿Se juega con flor?</div><div class="seg" id="tqF"><button data-v="0" class="${cfg.flor?"":"on"}">Sin flor</button><button data-v="1" class="${cfg.flor?"on":""}">🌼 Con flor</button></div>
+    <p class="hint" style="text-align:left;margin-top:8px">${cfg.flor?"Flor: 3 cartas del mismo palo. Vale 3, y si el otro también tiene: contra flor, al resto o «con flor me achico».":"Sin flor: solo envido y truco."}</p></div>`}
+function tqOpcionesBind(cfg,redraw){$$("#tqN button").forEach(b=>b.onclick=()=>{cfg.n=+b.dataset.v;click();redraw()});$$("#tqF button").forEach(b=>b.onclick=()=>{cfg.flor=b.dataset.v==="1";click();redraw()})}
 
 /* ---------- Contra Juance, el gaucho del celu (sin internet) ---------- */
+const TQ_BOTS=[{nombre:"Doña Rosa",emoji:"g4"},{nombre:"El Tano",emoji:"g2"},{nombre:"La Negra",emoji:"g6"},{nombre:"Don Ramón",emoji:"g5"}];
 function tqLocalSetup(st){
-  if(G.tqNew){G.tqNew=false;return tqLocal(st,G.tqMeta||15)}
+  if(G.tqNew){G.tqNew=false;return tqLocal(st,store.get("truco.localcfg",{n:2,meta:15,flor:false}))}
+  const cfg=Object.assign({n:2,flor:false},store.get("truco.localcfg",{}));let av=tqMiAv();
   const sv=store.get("truco.local",null),seguir=sv&&sv.fase&&sv.fase!=="partida"&&sv.hands;
-  st.innerHTML=`<div class="top">${tqMusBtn()}</div><div class="jhead"><div class="k">🃏 Truco · sin internet</div><h2>Vos contra Juance</h2></div>
-    <div class="spacer"></div><div class="tq-juance">${TQ_JUANCE}<p>¡Siéntese, paisano! ¿A cuánto jugamos?</p></div><div class="spacer"></div>
-    ${seguir?`<button class="btn light" id="tqSeg">▶ Seguir la partida (Vos ${sv.pts[0]} · Juance ${sv.pts[1]})</button>`:""}
+  const draw=()=>{st.innerHTML=`<div class="top">${tqMusBtn()}</div><div class="jhead"><div class="k">🃏 Truco · sin internet</div><h2>Vos contra Juance</h2></div>
+    <div class="tq-juance">${TQ_JUANCE}<p>${cfg.n===2?"¡Siéntese, paisano! ¿Cómo lo jugamos?":`¡Arrimen las sillas! Jugás con ${cfg.n===4?"Doña Rosa":"Doña Rosa y La Negra"} contra mi gente.`}</p></div>
+    ${tqOpcionesHTML(cfg)}
+    <div class="box"><div class="h3" style="margin:0 0 8px">Elegí tu paisano</div><div class="tq-avs" id="tqAvs">${TQ_AVS.map((_,i)=>`<button class="${"g"+i===av?"on":""}" data-v="g${i}">${tqAvatar(i)}</button>`).join("")}</div></div>
+    ${seguir?`<button class="btn light" id="tqSeg">▶ Seguir la partida (${sv.pts[0]} a ${sv.pts[1]})</button>`:""}
     <div class="row2"><button class="btn" id="tq15">A 15</button><button class="btn ghost" id="tq30">A 30</button></div>
     <p class="hint">A 30 se juega con malas y buenas.</p>`;
-  tqMusBind(st);if(seguir)$("#tqSeg").onclick=()=>{click();tqLocal(st,sv.meta,sv)};
-  $("#tq15").onclick=()=>{click();tqLocal(st,15)};$("#tq30").onclick=()=>{click();tqLocal(st,30)};
+    tqMusBind(st);tqOpcionesBind(cfg,draw);tqPaisanoBind(v=>{av=v;store.set("truco.av",v)});
+    if(seguir)$("#tqSeg").onclick=()=>{click();tqLocal(st,{n:sv.n,meta:sv.meta,flor:sv.conFlor},sv)};
+    const go=meta=>()=>{click();store.set("truco.av",av);const c={n:cfg.n,meta,flor:cfg.flor};store.set("truco.localcfg",c);tqLocal(st,c)};
+    $("#tq15").onclick=go(15);$("#tq30").onclick=go(30)};
+  draw();
 }
-function tqLocal(st,meta,resume){
-  const run=RUN;G.tqMeta=meta;
-  const JU={nombre:"Juance",emoji:"🤠",av:"juance"};
-  let s=resume||tqNueva(2,meta,[{nombre:"Vos",emoji:store.get("bingo.emoji","🙂")},JU]);s.seats[1]=JU;
-  if(!resume)later(()=>{if(run===RUN)tqDice(tqVoz("truco_hola"),3600)},500);
+function tqLocal(st,cfg,resume){
+  const run=RUN,JU={nombre:"Juance",emoji:"🤠",av:"juance"},n=cfg.n||2;
+  const seats=[{nombre:"Vos",emoji:tqMiAv()},JU,...TQ_BOTS].slice(0,n);
+  let s=resume||tqNueva(n,cfg.meta,seats,0,cfg.flor);s.seats=seats;
   let seen=resume?s.evId:Math.max(0,s.evId-1),sel=null,tok=0;
+  if(!resume)later(()=>{if(run===RUN)tqDice(tqVoz("truco_hola"),JU)},500);
   const save=()=>store.set("truco.local",s);
+  // ¿quién del celu tiene que jugar o responder ahora? (si le cantan a tu equipo, respondés vos)
+  const actor=()=>{if(s.fase!=="mano")return-1;const p=s.pend;
+    if(p){if(p.resp===0)return-1;const cs=[...Array(s.n).keys()].filter(i=>i%2===p.resp);
+      if(p.k==="flor"){const f=cs.find(i=>tqFlor(s.orig[i]));if(f!=null)return f}
+      const fl=cs.find(i=>tqLegal(s,i).flor);return fl!=null?fl:cs[0]}
+    return s.turn!==0?s.turn:-1};
   const render=()=>{if(run!==RUN||!st.isConnected)return;tqView(st,{pub:s,me:0,hand:{h:s.hands[0],o:s.orig[0]},sel,send:a=>act(0,a),setSel:cd=>{sel=cd;render()},
-    onRevancha:()=>{s=tqNueva(2,meta,s.seats,s.evId);seen=s.evId-1;sel=null;flow()}})};
+    onRevancha:()=>{s=tqNueva(n,cfg.meta,seats,s.evId,cfg.flor);seen=s.evId-1;sel=null;flow()}})};
   const flow=()=>{seen=tqSonidos(s,seen,0,{local:true});save();render();const t=++tok;
-    if(s.fase==="mano"){const L=tqLegal(s,1);if(L.jugar||L.quiero)later(()=>{if(t!==tok||run!==RUN)return;const a=tqBot(s,1);if(a&&tqAccion(s,1,a))flow()},700+Math.random()*700)}
+    if(s.fase==="mano"){const a=actor();if(a>0)later(()=>{if(t!==tok||run!==RUN)return;const x=tqBot(s,a);if(x&&tqAccion(s,a,x))flow()},800+Math.random()*700)}
     else if(s.fase==="fin")later(()=>{if(t!==tok||run!==RUN)return;tqRepartir(s);sel=null;flow()},3400)};
   const act=(seat,a)=>{if(!tqAccion(s,seat,a))return;if(a.t==="jugar")sel=null;flow()};
-  flow();
+  flow();tqOido(true);
 }
 
 /* ---------- En vivo: errores y carga ---------- */
-const tqLoading=t=>`<div class="spacer"></div><div class="jhead"><div style="font-size:60px" class="spinme">🃏</div><h2>${t}</h2></div><div class="spacer"></div>`;
+const tqLoading=t=>`<div class="spacer"></div><div class="jhead"><div class="tq-spin">${TQ_DORSO}</div><h2>${t}</h2></div><div class="spacer"></div>`;
 function tqError(st,e){const msg=String(e&&(e.code||e.message)||e);
   const why=/offline|network|Failed to fetch|import/i.test(msg)?"Para jugar en vivo hace falta internet.":/PERMISSION_DENIED|permission/i.test(msg)?"La mesa no deja entrar (¿el código está bien?).":"No pude conectar con la mesa.";
-  st.innerHTML=`<div class="spacer"></div><div class="jhead"><div style="font-size:70px">📡</div><h2>Ups</h2><p>${why}</p><p class="hint" style="margin-top:8px">${esc(msg).slice(0,120)}</p></div><div class="spacer"></div>
+  st.innerHTML=`<div class="spacer"></div><div class="jhead"><div class="tq-juance" style="margin-bottom:8px">${TQ_JUANCE}</div><h2>Se cortó el alambrado</h2><p>${why}</p><p class="hint" style="margin-top:8px">${esc(msg).slice(0,120)}</p></div><div class="spacer"></div>
     <button class="btn" id="eLoc">🤠 Jugar contra Juance (sin internet)</button><button class="btn ghost" id="eBack">← Volver</button>`;
   $("#eLoc").onclick=()=>{G.trucoRole="local";startGame()};$("#eBack").onclick=()=>openGame("truco")}
-function tqNombreHTML(emoji){return`<div class="box"><div class="h3" style="margin:0 0 8px">Tu nombre</div><input class="input" id="jn" maxlength="14" placeholder="Ej: Tío Carlos" value="${esc(store.get("bingo.nombre",S.names[0]||""))}">
-  <div class="emo" id="je">${BEMOJIS.map(e=>`<button class="${e===emoji?"on":""}">${e}</button>`).join("")}</div></div>`}
-function tqNombreBind(get,set){$$("#je button").forEach(b=>b.onclick=()=>{set(b.textContent);click();$$("#je button").forEach(x=>x.classList.toggle("on",x===b))})}
 
 /* ---------- En vivo: el que arma la mesa (árbitro) ---------- */
 function tqHostSetup(st){
-  const cfg=Object.assign({n:2,meta:15},store.get("truco.cfg",{}));let emoji=store.get("bingo.emoji",pick(BEMOJIS));
+  const cfg=Object.assign({n:2,meta:15,flor:false},store.get("truco.cfg",{}));let av=tqMiAv();
   const sv=store.get("truco.host",null),seguir=sv&&sv.s&&Date.now()-sv.t<6*3600e3&&sv.s.fase!=="partida";
-  const draw=()=>{st.innerHTML=`<div class="top"></div><div class="jhead"><div class="k">🃏 Truco en vivo</div><h2>Armá la mesa</h2><p>Cada uno juega desde su celu</p></div>
+  const draw=()=>{const nom=$("#jn")?$("#jn").value:null;st.innerHTML=`<div class="top">${tqMusBtn()}</div><div class="jhead"><div class="k">🃏 Truco en vivo</div><h2>Armá la mesa</h2><p>Cada uno juega desde su celu, con sus cartas</p></div>
     ${seguir?`<button class="btn light" id="tqSeg">▶ Seguir la mesa ${sv.code} (${sv.s.pts[0]} a ${sv.s.pts[1]})</button>`:""}
-    <div class="box"><div class="h3" style="margin:0 0 8px">¿Cuántos juegan?</div><div class="seg" id="tqN"><button data-v="2" class="${cfg.n===2?"on":""}">Mano a mano (2)</button><button data-v="4" class="${cfg.n===4?"on":""}">Parejas (4)</button></div>
-      <div class="h3" style="margin:12px 0 8px">¿A cuánto?</div><div class="seg" id="tqM"><button data-v="15" class="${cfg.meta===15?"on":""}">A 15</button><button data-v="30" class="${cfg.meta===30?"on":""}">A 30</button></div></div>
-    ${tqNombreHTML(emoji)}
+    ${tqOpcionesHTML(cfg)}
+    <div class="box"><div class="h3" style="margin:0 0 8px">¿A cuánto?</div><div class="seg" id="tqM"><button data-v="15" class="${cfg.meta===15?"on":""}">A 15</button><button data-v="30" class="${cfg.meta===30?"on":""}">A 30</button></div></div>
+    ${tqPaisanoHTML(av)}
     <div class="spacer"></div><div class="cta"><button class="btn" id="tqGo">Abrir la mesa →</button></div>`;
-    $$("#tqN button").forEach(b=>b.onclick=()=>{cfg.n=+b.dataset.v;click();draw()});$$("#tqM button").forEach(b=>b.onclick=()=>{cfg.meta=+b.dataset.v;click();draw()});
-    tqNombreBind(()=>emoji,e=>emoji=e);
+    if(nom!==null)$("#jn").value=nom;
+    tqMusBind(st);tqOpcionesBind(cfg,draw);$$("#tqM button").forEach(b=>b.onclick=()=>{cfg.meta=+b.dataset.v;click();draw()});
+    tqPaisanoBind(v=>{av=v});
     if(seguir)$("#tqSeg").onclick=()=>{click();tqHost(st,sv.cfg,sv.nombre,sv.emoji,sv)};
     $("#tqGo").onclick=()=>{const nom=$("#jn").value.trim();if(!nom){toast("Poné tu nombre 🙂");$("#jn").focus();return}
-      store.set("bingo.nombre",nom);store.set("bingo.emoji",emoji);store.set("truco.cfg",cfg);click();tqHost(st,{n:cfg.n,meta:cfg.meta},nom,emoji)}};
+      store.set("bingo.nombre",nom);store.set("truco.av",av);store.set("truco.cfg",cfg);click();tqHost(st,{n:cfg.n,meta:cfg.meta,flor:!!cfg.flor},nom,av)}};
   draw();
 }
 async function tqHost(st,cfg,nombre,emoji,resume){
@@ -378,45 +557,45 @@ async function tqHost(st,cfg,nombre,emoji,resume){
     const r=others.length?rot%Math.min(others.length,cfg.n-1||1):0;return[F.uid,...others.slice(r),...others.slice(0,r)]};
   const publish=()=>{const upd={"pub/j":JSON.stringify(tqPub(s))};s.seats.forEach((x,i)=>upd["manos/"+x.uid]=JSON.stringify({h:s.hands[i],o:s.orig[i]}));
     update(room,upd).catch(()=>toast("⚠️ Se cortó internet: la mesa no se actualizó"));store.set("truco.host",{code,cfg,nombre,emoji,s,t:Date.now()})};
-  const render=()=>{if(run!==RUN||!st.isConnected)return;if(!s)return lobby();
-    tqView(st,{pub:s,me:0,hand:{h:s.hands[0],o:s.orig[0]},sel,code,send:a=>apply(0,a),setSel:cd=>{sel=cd;render()},onRevancha:()=>{s=tqNueva(cfg.n,cfg.meta,s.seats,s.evId);s.lastAcc=lastAcc;sel=null;say("truco_arranca");after()}})};
   let lastAcc=s&&s.lastAcc||"";
+  const render=()=>{if(run!==RUN||!st.isConnected)return;if(!s)return lobby();
+    tqView(st,{pub:s,me:0,hand:{h:s.hands[0],o:s.orig[0]},sel,code,send:a=>apply(0,a),setSel:cd=>{sel=cd;render()},onRevancha:()=>{s=tqNueva(cfg.n,cfg.meta,s.seats,s.evId,cfg.flor);s.lastAcc=lastAcc;sel=null;say("truco_arranca");after()}})};
   const after=()=>{publish();seen=tqSonidos(s,seen,0,{host:true});render();const t=++tok;
     if(s.fase==="fin")later(()=>{if(t!==tok||run!==RUN||s.fase!=="fin")return;tqRepartir(s);sel=null;after()},4200)};
   const apply=(seat,a)=>{if(!s||!tqAccion(s,seat,a))return;if(seat===0&&a.t==="jugar")sel=null;after()};
   const lobby=()=>{const ord=order(),pl=ord.map(u=>players[u]).filter(Boolean),n=cfg.n;
-    st.innerHTML=`<div class="top"><div class="pill live">Mesa en vivo</div></div>
-      <div class="jhead"><div class="k">🃏 Truco en vivo · ${n===2?"mano a mano":"parejas"} · a ${cfg.meta}</div><h2>¡Siéntense!</h2><p>Abran La Juntada → Truco → <b>Unirme a una mesa</b></p></div>
+    st.innerHTML=`<div class="top">${tqMusBtn()}<div class="pill live">Mesa en vivo</div></div>
+      <div class="jhead"><div class="k">🃏 Truco ${TQ_NJ[n]} · a ${cfg.meta} · ${cfg.flor?"con flor 🌼":"sin flor"}</div><h2>¡Arrimen las sillas!</h2><p>Abran La Juntada → Truco → <b>Unirme a una mesa</b></p></div>
       <div class="qrbox"><div id="qr"></div><div><div class="k2">Código de la mesa</div><div class="bigcode" style="font-size:44px">${code}</div></div></div>
-      <div class="sech"><b>${n===2?"Jugadores":"Parejas"}</b><span>${Math.min(pl.length,n)}/${n}</span></div>
-      <div class="tq-seats">${Array.from({length:n},(_,i)=>{const u=ord[i],x=u&&players[u];return`<div class="tq-seat ${x?"":"libre"}"><i>${x?esc(x.emoji):"🪑"}</i><b>${x?esc(x.nombre)+(u===F.uid?" (vos)":""):"Lugar libre"}</b><small>${n===4?(i%2?"Pareja B":"Pareja A"):""}</small></div>`}).join("")}</div>
+      <div class="sech"><b>${n===2?"Jugadores":"Equipos"}</b><span>${Math.min(pl.length,n)}/${n}</span></div>
+      <div class="tq-seats">${Array.from({length:n},(_,i)=>{const u=ord[i],x=u&&players[u];return`<div class="tq-seat ${x?"":"libre"} ${n>2?(i%2?"eqB":"eqA"):""}"><i>${x?tqAvHTML(x.emoji):"🪑"}</i><b>${x?esc(x.nombre)+(u===F.uid?" (vos)":""):"Silla libre"}</b><small>${n>2?(i%2?"Equipo B":"Equipo A"):""}</small></div>`}).join("")}</div>
       ${pl.length>n?`<p class="hint">👀 ${pl.length-n} mirando: ${pl.slice(n).map(x=>esc(x.nombre)).join(", ")}</p>`:""}
-      ${n===4&&pl.length>=3?`<button class="btn ghost sm" id="tqRot">🔀 Cambiar parejas</button>`:""}
+      ${n>2&&pl.length>=3?`<button class="btn ghost sm" id="tqRot">🔀 Cambiar equipos</button>`:""}
       <div class="spacer"></div><div class="cta"><button class="btn" id="tqStart" ${pl.length>=n?"":"disabled"}>${pl.length>=n?"🃏 ¡A repartir!":`Faltan ${n-pl.length}`}</button></div>`;
-    if($("#tqRot"))$("#tqRot").onclick=()=>{rot++;click();lobby()};
+    tqMusBind(st);if($("#tqRot"))$("#tqRot").onclick=()=>{rot++;click();lobby()};
     $("#tqStart").onclick=()=>{const o=order().slice(0,n);if(o.length<n)return;
-      s=tqNueva(n,cfg.meta,o.map(u=>({uid:u,nombre:players[u].nombre,emoji:players[u].emoji})));s.lastAcc=lastAcc;seen=s.evId-1;say("truco_arranca");after()};
+      s=tqNueva(n,cfg.meta,o.map(u=>({uid:u,nombre:players[u].nombre,emoji:players[u].emoji})),0,cfg.flor);s.lastAcc=lastAcc;seen=s.evId-1;say("truco_arranca");after();tqOido(true)};
     loadQR().then(()=>{if(!$("#qr"))return;const q=qrcode(0,"M");q.addData(`https://jvsystems.com.ar/juegos/?truco=${code}`);q.make();$("#qr").innerHTML=q.createSvgTag({cellSize:5,margin:2,scalable:true})}).catch(()=>{if($("#qr"))$("#qr").innerHTML=`<div class="hint">QR no disponible: usen el código</div>`})};
   const known=new Set();
   LIVE.push(onValue(R("jugadores"),snap=>{players=snap.val()||{};Object.keys(players).forEach(u=>{if(!known.has(u)){known.add(u);if(!s&&u!==F.uid){tone(880,.1,"triangle",.12);vib(20)}}});if(!s)lobby()}));
   LIVE.push(onChildAdded(R("acc"),snap=>{const k=snap.key,v=snap.val()||{};if(!s||k<=lastAcc)return;lastAcc=k;s.lastAcc=k;
     const seat=s.seats.findIndex(x=>x.uid===v.uid);if(seat<0)return;apply(seat,{t:v.t,c:v.c,k:v.k})}));
-  if(s){publish();render();if(s.fase==="fin")after()}else lobby();
+  if(s){publish();render();tqOido(true);if(s.fase==="fin")after()}else lobby();
 }
 
 /* ---------- En vivo: el que se suma ---------- */
 function tqJoin(st){
-  const pre=G.trucoPreset||"";G.trucoPreset="";let emoji=store.get("bingo.emoji",pick(BEMOJIS));
-  st.innerHTML=`<div class="top"></div><div class="jhead"><div class="k">🎟️ Truco en vivo</div><h2>Unirme a una mesa</h2><p>Pedile el código al que la armó</p></div>
+  const pre=G.trucoPreset||"";G.trucoPreset="";let av=tqMiAv();
+  st.innerHTML=`<div class="top">${tqMusBtn()}</div><div class="jhead"><div class="k">🎟️ Truco en vivo</div><h2>Sentarme a la mesa</h2><p>Pedile el código al que la armó</p></div>
     <input class="input code" id="jc" inputmode="numeric" maxlength="4" placeholder="0000" value="${esc(pre)}" autocomplete="off">
     ${"BarcodeDetector"in window?`<button class="btn ghost sm" id="jscan">📷 Escanear el QR</button>`:""}
-    ${tqNombreHTML(emoji)}
+    ${tqPaisanoHTML(av)}
     <div class="spacer"></div><div class="cta"><button class="btn" id="jgo">Sentarme a la mesa</button></div>`;
-  tqNombreBind(()=>emoji,e=>emoji=e);
+  tqMusBind(st);tqPaisanoBind(v=>{av=v});
   if($("#jscan"))$("#jscan").onclick=()=>scanQR(c=>{$("#jc").value=c;toast("📷 Mesa "+c)});
   $("#jgo").onclick=()=>{const c=$("#jc").value.trim(),n=$("#jn").value.trim();
     if(!/^\d{4}$/.test(c)){toast("El código son 4 números");return}if(!n){toast("Poné tu nombre 🙂");$("#jn").focus();return}
-    store.set("bingo.nombre",n);store.set("bingo.emoji",emoji);click();tqPlayer(st,c,n,emoji)};
+    store.set("bingo.nombre",n);store.set("truco.av",av);click();tqPlayer(st,c,n,av)};
 }
 async function tqPlayer(st,code,nombre,emoji){
   const run=RUN;st.innerHTML=tqLoading("Entrando a la mesa "+code+"…");
@@ -427,16 +606,16 @@ async function tqPlayer(st,code,nombre,emoji){
     if(ex.exists())await update(me,{nombre,emoji,online:true});else await set(me,{nombre,emoji,online:true,t:Date.now()})}catch(e){return tqError(st,e)}
   if(run!==RUN)return;
   onDisconnect(R(`jugadores/${F.uid}/online`)).set(false);
-  let pub=null,hand=null,players={},seen=-1,sel=null,busy=false,tok=0;
+  let pub=null,hand=null,players={},seen=-1,sel=null,busy=false,tok=0,oido=false;
   const send=a=>{if(busy)return;busy=true;const t=++tok;later(()=>{if(t===tok&&busy){busy=false;render()}},3500);
     push(R("acc"),{uid:F.uid,t:a.t,c:a.c||"",k:a.k||"",ts:Date.now()}).catch(()=>{busy=false;toast("⚠️ No se pudo mandar. ¿Tenés internet?");render()});render()};
   const render=()=>{if(run!==RUN||!st.isConnected)return;
     if(!pub||pub.fase==="lobby"){const pl=Object.values(players);
-      st.innerHTML=`<div class="top"><div class="pill live">Mesa ${code}</div></div><div class="spacer"></div>
-        <div class="who"><span style="font-size:70px">${esc(emoji)}</span><br>¡Ya estás sentado, ${esc(nombre)}!<small>Esperando que repartan… 🃏<br>Tus cartas las ves solo vos, en tu celu.</small></div>
-        <div class="pchips" style="justify-content:center">${pl.map(p=>`<span class="pchip ${p.online===false?"off":""}"><i>${esc(p.emoji)}</i><b>${esc(p.nombre)}</b></span>`).join("")}</div><div class="spacer"></div>`;return}
+      st.innerHTML=`<div class="top">${tqMusBtn()}<div class="pill live">Mesa ${code}</div></div><div class="spacer"></div>
+        <div class="who"><div class="tq-yo">${tqAvHTML(emoji)}</div>¡Ya estás sentado, ${esc(nombre)}!<small>Esperando que repartan… 🃏<br>Tus cartas las ves solo vos, en tu celu.${SR?"<br>🎤 Podés cantar con tu voz: «truco», «quiero», «envido»…":""}</small></div>
+        <div class="pchips" style="justify-content:center">${pl.map(p=>`<span class="pchip ${p.online===false?"off":""}"><i>${tqAvHTML(p.emoji)}</i><b>${esc(p.nombre)}</b></span>`).join("")}</div><div class="spacer"></div>`;tqMusBind(st);return}
     const me=pub.seats.findIndex(x=>x.uid===F.uid);
-    tqView(st,{pub,me,hand,sel,busy,code,send,setSel:cd=>{sel=cd;render()}})};
+    tqView(st,{pub,me,hand,sel,busy,code,send,setSel:cd=>{sel=cd;render()}});if(!oido&&me>=0){oido=true;tqOido(true)}};
   LIVE.push(onValue(R("pub/j"),snap=>{const j=snap.val();if(!j)return;let np;try{np=JSON.parse(j)}catch(e){return}
     const nuevaMano=!pub||np.manoN!==pub.manoN;pub=np;if(nuevaMano)sel=null;
     if(pub.fase!=="lobby"){const me=pub.seats.findIndex(x=>x.uid===F.uid);if(seen<0)seen=pub.evId;else seen=tqSonidos(pub,seen,me)}

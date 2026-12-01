@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>La Juntada · juegos para jugar en familia | JV Systems</title>
-<meta name="description" content="15 juegos para la juntada: Truco en vivo, Bingo en vivo, Tutti Frutti con jurado por voz, Mímica, El Impostor, ¿Quién soy?, Sabelotodo y más. Hecho por JV Systems.">
+<meta name="description" content="14 juegos para la juntada: Truco en vivo con flor, Bingo en vivo, Tutti Frutti con jurado por voz, Mímica, El Impostor, ¿Quién soy?, Sabelotodo y más. Hecho por JV Systems.">
 <meta property="og:title" content="La Juntada · by Juan Villanueva">
 <meta property="og:description" content="Juegos de siempre y de ahora, con jurado por voz. Un celu, toda la familia.">
 <meta property="og:image" content="https://jvsystems.com.ar/jvs-logo.png">
@@ -549,10 +549,11 @@ body.gated .app{visibility:hidden}
 const TUTTI_DICT_CATS=["Nombre","Animal","Color","Fruta o verdura","País","Comida","Profesión","Deporte","Parte del cuerpo"];
 const TUTTI_OPEN=["Cosa","Marca","Famoso o famosa","Película o serie","Ciudad"];
 const GAMES={
-  truco:{e:"🃏",n:"Truco",cat:"cartas",nuevo:1,tag:"Contra Juance o en vivo, cada uno con sus cartas",era:"siempre",color:"#16a34a",min:1,max:4,dur:"20 min",
-    rules:["Truco de 40 cartas, <b>sin flor</b>, a 15 o a 30. Mano a mano o en parejas (2 contra 2).","<b>Contra Juance</b>, el gaucho del celu, sin internet. <b>En vivo</b>: cada uno ve sus 3 cartas en su propio celu.","Cantá <b>Envido</b> en la primera, <b>Truco</b> cuando te dé el cuero y, si viene mal, <b>al mazo</b>. El celu cuenta los tantos y anota solo.","De mayor a menor: ancho de espada, ancho de basto, 7 de espada, 7 de oro, los 3, los 2, anchos falsos, 12, 11, 10, 7 falsos, 6, 5 y 4."],
+  truco:{e:"🃏",n:"Truco",cat:"cartas",nuevo:1,tag:"Con o sin flor, de a 2, 4 o 6, y cantás con tu voz",era:"siempre",color:"#b3191e",min:1,max:6,dur:"20 min",
+    rules:["Truco argentino de 40 cartas: <b>con o sin flor</b>, a 15 o a 30, de a 2, de a 4 o de a 6.","<b>Contra Juance</b> y sus paisanos (sin internet) o <b>en vivo</b>, cada uno con sus cartas en su celu.","<b>Cantá con tu propia voz</b>: decí «truco», «quiero retruco», «envido», «flor» o «no quiero» y el celu te escucha. También hay botones.","De mayor a menor: ancho de espada, ancho de basto, 7 de espada, 7 de oro, los 3, los 2, anchos falsos, 12, 11, 10, 7 falsos, 6, 5 y 4."],
     opts:"truco",start:s=>trucoStart(s)},
-  anotador:{e:"📝",n:"Anotador de Truco",cat:"cartas",nuevo:1,tag:"Fósforos y cantos para el mazo de verdad",era:"siempre",color:"#c2410c",min:2,max:6,dur:"libre",
+  /* OCULTO por ahora (pedido de Juan): para volver a mostrarlo, sacá «oculto:1» */
+  anotador:{oculto:1,e:"📝",n:"Anotador de Truco",cat:"cartas",nuevo:1,tag:"Fósforos y cantos para el mazo de verdad",era:"siempre",color:"#c2410c",min:2,max:6,dur:"libre",
     rules:["Para jugar con cartas de verdad: el celu lleva los puntos con fósforos, a 15 o a 30.","Tocá <b>＋1</b> o los fósforos para sumar (−1 si te equivocaste). Tocá el nombre para cambiarlo.","¿Querés ponerle onda? Tocá un canto y Juance lo grita por vos 🎙️"],
     start:s=>tqAnotador(s)},
   quien:{e:"🤳",n:"¿Quién soy?",tag:"Celu en la frente y a adivinar",era:"ahora",top:1,jury:1,color:"#06b6d4",min:2,max:20,dur:"1 min",
@@ -784,8 +785,8 @@ function openGame(id){
   }
   if(g.opts==="truco"){
     o.innerHTML=`<div class="h3" style="margin-bottom:8px">🃏 ¿Cómo jugamos?</div><div class="roles2">
-      <button class="role2" id="tLocal"><span>🤠</span><b>Contra Juance</b><small>El gaucho de la pulpería, sin internet. Ideal para aprender o practicar.</small></button>
-      <button class="role2" id="tHost"><span>🎤</span><b>Armar mesa en vivo <span class="tagvivo">con internet</span></b><small>Mano a mano o en parejas: cada uno ve sus cartas en su celu.</small></button>
+      <button class="role2" id="tLocal"><span>🤠</span><b>Contra Juance</b><small>El gaucho de la pulpería y sus paisanos, sin internet. De a 2, 4 o 6.</small></button>
+      <button class="role2" id="tHost"><span>🎤</span><b>Armar mesa en vivo <span class="tagvivo">con internet</span></b><small>De a 2, 4 o 6: cada uno ve sus cartas en su celu y canta con su voz.</small></button>
       <button class="role2" id="tJoin"><span>🎟️</span><b>Unirme a una mesa</b><small>Con el código o el QR del que la armó.</small></button></div>`;
     const go=r=>()=>{ac();click();G.trucoRole=r;startGame()};
     $("#tLocal").onclick=go("local");$("#tHost").onclick=go("host");$("#tJoin").onclick=go("join");
