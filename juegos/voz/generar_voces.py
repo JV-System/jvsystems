@@ -135,30 +135,12 @@ frase("ciudad_mejora", "¡Mejora hecha! Esto ya es otro nivel.", "¡Inauguraste!
 frase("ciudad_doble", "¡Doble! Tirás de nuevo.", "¡Sacaste doble, otra vez!")
 frase("ciudad_gana", "¡Tenemos dueño de la ciudad! ¡Aplausos para el más rico!")
 
-# ---------- Truco ----------
-frase("salio_truco", "¡Salió el Truco! A ver quién miente mejor, eh.")
-frase("salio_anotador", "¡Salió el Anotador de Truco! Saquen el mazo, que yo llevo los fósforos.")
-frase("truco_truco", "¡Truco!", "¡Truuuco, che!", "¡Te canto truco!")
-frase("truco_retruco", "¡Quiero retruco!", "¡Retruco, mi amigo!")
-frase("truco_vale4", "¡Quiero vale cuatro!", "¡Vale cuatro, y que sea lo que Dios quiera!")
-frase("truco_envido", "¡Envido!", "Envido, ¿eh?", "Te canto envido.")
-frase("truco_real", "¡Real envido!", "¡Real envido, papá!")
-frase("truco_falta", "¡Falta envido!", "¡Falta envido, a todo o nada!")
-frase("truco_quiero", "¡Quiero!", "¡Quiero, quiero!", "Dale... quiero.")
-frase("truco_noquiero", "No quiero.", "Ni loco, no quiero.", "Pah... no quiero.")
-frase("truco_mazo", "Me voy al mazo.", "Al mazo... esta no era mi mano.")
-frase("truco_buenas", "Son buenas.", "Son buenas, son buenas...")
-frase("truco_parda", "¡Parda!", "¡Pardas, che!")
-frase("truco_mano_gana", "¡Esta es mía!", "¡Mano para mí, gracias!", "¡Ta! Me la llevo.")
-frase("truco_mano_pierde", "Bien jugada, te la llevaste.", "Uh... esa me dolió.", "Ta, ta... la próxima es mía.")
-frase("truco_buenas15", "¡Entraron en las buenas!", "¡Ya están en las buenas, che!")
-frase("truco_partida", "¡Se terminó el partido! ¡Aplausos para los ganadores!")
-frase("truco_mateo_gana", "¡Te gané! Andá a practicar y volvé, eh.", "¡Partido para Mateo! ¿Querés la revancha?")
-frase("truco_mateo_pierde", "Me ganaste... pero quiero la revancha, eh.", "¡Pah, qué paliza! Bien jugado.")
-frase("truco_sala", "¡Mesa de truco abierta! Que se sienten los jugadores.")
-frase("truco_arranca", "¡Se reparte! Que gane el que mejor miente.")
-for _t in list(range(0, 8)) + list(range(20, 34)):
-    frase(f"truco_t_{_t}", f"¡Tengo {_t}!" if _t >= 20 else f"Tengo {_t}.")
+# ---------- Truco (las frases de Juance viven en truco.js, entre // <FRASES> y // </FRASES>) ----------
+tq = open(os.path.join(JUEGOS, "truco.js"), encoding="utf-8").read().split("// <FRASES>")[1].split("// </FRASES>")[0]
+tq = tq.split(chr(10), 1)[1]
+TQF = json.loads(subprocess.check_output(["node", "-e", tq + ";process.stdout.write(JSON.stringify(TQ_FRASES))"], text=True, encoding="utf-8"))
+for k, v in TQF.items():
+    frase(k, *(v if isinstance(v, list) else [v]))
 
 async def una(sem, clave, texto):
     destino = os.path.join(AQUI, clave + ".mp3")
