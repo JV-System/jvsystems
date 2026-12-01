@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#fff6ec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>La Juntada 🎉 · juegos de siempre y de ahora</title>
+<meta name="description" content="Mímica, Tutti Frutti, Papa caliente, El Impostor, ¿Quién soy?… Juegos de siempre y de ahora en un solo celu, para jugar en familia.">
+<meta property="og:title" content="La Juntada 🎉">
+<meta property="og:description" content="Juegos de siempre y de ahora. Un celu, toda la familia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--c:#ff5d73;--ink:#24133a;--cream:#fff6ec;--muted:#7d6b8f;--ok:#00c48c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:Fredoka,system-ui,sans-serif;background:var(--cream);color:var(--ink);min-height:100dvh;overscroll-behavior:none;transition:background .35s}
+body.playing{background:var(--c);color:#fff}
+button{font-family:inherit;touch-action:manipulation;cursor:pointer}
+.app{max-width:520px;margin:0 auto;min-height:100dvh;padding:max(14px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column;gap:14px}
+.screen.active{display:flex;animation:in .4s cubic-bezier(.2,.9,.3,1)}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.spacer{flex:1}
+
+/* ---------- Inicio ---------- */
+.logo{font-weight:700;font-size:clamp(46px,14vw,64px);line-height:.95;letter-spacing:-.01em;text-align:center;margin:10px 0 0}
+.logo span{display:inline-block;animation:wig 3s ease-in-out infinite}
+@keyframes wig{0%,85%,100%{transform:none}90%{transform:translateY(-6px) rotate(-6deg)}95%{transform:translateY(0) rotate(4deg)}}
+.tag{text-align:center;font-size:18px;color:var(--muted);margin:2px 0 6px}
+.spin{border:0;border-radius:26px;padding:18px;background:linear-gradient(100deg,#ff5d73,#ffb000 50%,#00c48c);background-size:200% 100%;color:#fff;font:700 22px Fredoka,system-ui,sans-serif;box-shadow:0 7px 0 #c2405a;animation:shine 4s linear infinite;transition:transform .08s}
+.spin:active{transform:translateY(5px);box-shadow:0 2px 0 #c2405a}
+@keyframes shine{to{background-position:200% 0}}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:8px 2px -4px}
+.sec b{font-size:21px}
+.sec span{font-size:13px;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{position:relative;border:0;border-radius:24px;padding:14px;min-height:128px;text-align:left;color:#fff;background:var(--tc);box-shadow:0 6px 0 rgba(36,19,58,.22);display:flex;flex-direction:column;justify-content:space-between;transition:transform .12s;overflow:hidden}
+.tile::after{content:"";position:absolute;right:-18px;top:-18px;width:80px;height:80px;border-radius:50%;background:#ffffff22}
+.tile:active{transform:translateY(4px) scale(.98)}
+.tile.lit{transform:scale(1.07) rotate(-1.5deg);box-shadow:0 0 0 5px var(--ink),0 10px 0 rgba(36,19,58,.25);z-index:2}
+.tile .te{font-size:40px;line-height:1}
+.tile .tn{font-weight:700;font-size:20px;line-height:1.05;margin-top:8px}
+.tile .ts{font-size:12.5px;opacity:.92;margin-top:4px}
+footer{text-align:center;font-size:12px;color:#7d6b8f99;margin-top:14px}
+
+/* ---------- Intro de cada juego ---------- */
+.back{align-self:flex-start;border:0;background:#24133a0f;color:var(--ink);border-radius:14px;padding:9px 14px;font:600 15px Fredoka,system-ui,sans-serif}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.badge{width:116px;height:116px;border-radius:36px;background:var(--c);display:grid;place-items:center;font-size:64px;box-shadow:0 8px 0 rgba(36,19,58,.2);transform:rotate(-4deg);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.5) rotate(-20deg);opacity:0}}
+.hero h1{font-size:36px;margin:8px 0 0;line-height:1}
+.era{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.rules{background:#fff;border-radius:24px;padding:6px 18px;box-shadow:0 4px 0 #24133a14}
+.rules li{padding:10px 0;font-size:17px;line-height:1.4;list-style:none;display:flex;gap:10px}
+.rules li + li{border-top:1px dashed #24133a22}
+.rules ul{margin:0;padding:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{border:2px solid #24133a22;background:#fff;color:var(--ink);border-radius:99px;padding:9px 14px;font:600 15px Fredoka,system-ui,sans-serif}
+.chip.on{background:var(--c);border-color:var(--c);color:#fff}
+.stepper{display:flex;align-items:center;justify-content:center;gap:16px;font-size:18px}
+.stepper button{width:48px;height:48px;border-radius:16px;border:0;background:#fff;font-size:24px;font-weight:700;color:var(--ink);box-shadow:0 4px 0 #24133a1f}
+.stepper b{font-size:34px;min-width:44px;text-align:center}
+.go{border:0;border-radius:24px;padding:19px;background:var(--c);color:#fff;font:700 22px Fredoka,system-ui,sans-serif;box-shadow:0 7px 0 rgba(36,19,58,.28);transition:transform .08s}
+.go:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(36,19,58,.28)}
+.go.white{background:#fff;color:var(--ink)}
+.go.ghost{background:#ffffff2e;color:#fff;box-shadow:none}
+
+/* ---------- En juego ---------- */
+.exit{position:fixed;top:max(12px,env(safe-area-inset-top));left:max(12px,calc(50% - 248px));z-index:60;width:42px;height:42px;border-radius:14px;border:0;background:#00000026;color:#fff;font-size:18px}
+#stage{flex:1;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;justify-content:flex-end;align-items:center;gap:8px;min-height:44px}
+.pill{background:#00000022;border-radius:99px;padding:8px 16px;font-weight:700;font-size:20px;min-width:64px;text-align:center}
+.pill.hurry{background:#24133a;animation:beat .5s infinite}
+@keyframes beat{50%{transform:scale(1.1)}}
+.label{text-align:center;font-weight:600;font-size:15px;opacity:.9;letter-spacing:.06em;text-transform:uppercase}
+.bigcard{background:#fff;color:var(--ink);border-radius:30px;min-height:40vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;box-shadow:0 10px 0 rgba(0,0,0,.16);font-weight:700;font-size:clamp(34px,10vw,52px);line-height:1.08;word-break:break-word}
+.bigcard.bump{animation:bump .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bump{from{transform:scale(.85) rotate(-3deg);opacity:.3}}
+.bigcard .sub{font-size:16px;font-weight:500;color:var(--muted);margin-top:10px}
+.forb{display:flex;flex-direction:column;gap:6px;margin-top:16px;width:100%}
+.forb span{font-size:19px;font-weight:600;background:#ff3d7f14;color:#c4134f;border-radius:12px;padding:7px}
+.actions{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+.act{border:0;border-radius:22px;padding:22px 8px;font:700 20px Fredoka,system-ui,sans-serif;color:#fff}
+.act.ok{background:var(--ok);box-shadow:0 6px 0 #00895f}
+.act.pass{background:#ffffff33;box-shadow:0 6px 0 #0000001f}
+.act:active{transform:translateY(4px);box-shadow:none}
+.flashOk{animation:fOk .4s}.flashNo{animation:fNo .4s}
+@keyframes fOk{30%{background:var(--ok)}}
+@keyframes fNo{30%{background:#24133a}}
+.zones{position:fixed;inset:0;display:grid;grid-template-columns:1fr 1fr;z-index:20}
+.zone{border:0;background:none;color:#ffffffcc;font:700 22px Fredoka,system-ui,sans-serif;display:flex;align-items:flex-end;justify-content:center;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+.zone.zl{background:linear-gradient(90deg,#0000001c,#0000)}
+.zone.zr{background:linear-gradient(270deg,#00c48c40,#0000)}
+.fh{font-size:clamp(44px,13vw,72px);min-height:48vh}
+.hint{text-align:center;opacity:.85;font-size:15px;margin:0}
+
+.letter.bump{animation:bump .4s cubic-bezier(.2,1.6,.4,1)}
+.letter{width:150px;height:150px;margin:0 auto;border-radius:40px;background:#fff;color:var(--ink);display:grid;place-items:center;font-size:96px;font-weight:700;box-shadow:0 8px 0 rgba(0,0,0,.16)}
+.cats{background:#fff;color:var(--ink);border-radius:24px;padding:8px 16px}
+.cats div{padding:10px 2px;font-size:19px;font-weight:600;display:flex;justify-content:space-between}
+.cats div + div{border-top:1px dashed #24133a22}
+.cats div span{color:#24133a44}
+.basta{border:0;border-radius:26px;padding:22px;background:#24133a;color:#fff;font:700 28px Fredoka,system-ui,sans-serif;box-shadow:0 7px 0 #00000055;letter-spacing:.04em}
+.basta:active{transform:translateY(5px);box-shadow:none}
+
+.potato{font-size:150px;text-align:center;line-height:1.1;user-select:none}
+.potato.tk{animation:tk .18s}
+@keyframes tk{50%{transform:scale(1.15) rotate(8deg)}}
+.boom{position:fixed;inset:0;z-index:40;background:#24133a;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;animation:boom .5s}
+@keyframes boom{0%{background:#fff}20%{background:#ffb000}}
+.boom .be{font-size:130px;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.boom h2{font-size:48px;margin:6px 0}
+
+.clockBig{font-size:clamp(70px,24vw,110px);font-weight:700;text-align:center;line-height:1;font-variant-numeric:tabular-nums}
+.danger{border:0;border-radius:26px;padding:22px;background:#24133a;color:#fff;font:700 24px Fredoka,system-ui,sans-serif;box-shadow:0 7px 0 #00000055}
+.qcard{background:#fff;color:var(--ink);border-radius:24px;padding:18px;text-align:center;font-size:22px;font-weight:600}
+.qcard small{display:block;font-size:13px;color:var(--muted);font-weight:500;margin-bottom:6px;text-transform:uppercase;letter-spacing:.08em}
+.link{background:none;border:0;color:inherit;opacity:.85;text-decoration:underline;font:500 16px Fredoka,system-ui,sans-serif;padding:8px}
+
+.vs{display:flex;flex-direction:column;gap:10px;flex:1;justify-content:center}
+.opt{border:0;border-radius:28px;padding:26px 18px;font:700 clamp(22px,6.5vw,28px)/1.15 Fredoka,system-ui,sans-serif;color:#fff;box-shadow:0 7px 0 rgba(0,0,0,.2);position:relative;transition:transform .08s}
+.opt:active{transform:translateY(4px)}
+.opt.a{background:#ff7a2f}.opt.b{background:#7b5cff}
+.opt .votes{position:absolute;right:14px;top:10px;font-size:15px;background:#00000026;border-radius:99px;padding:3px 10px}
+.or{text-align:center;font-weight:700;font-size:22px}
+
+.secret{background:#fff;color:var(--ink);border-radius:30px;padding:30px 20px;text-align:center;min-height:38vh;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.secret .se{font-size:70px;line-height:1}
+.secret b{font-size:clamp(32px,9vw,44px);line-height:1.05}
+.secret.imp{background:#24133a;color:#fff}
+.who{text-align:center;font-size:26px;font-weight:700}
+.who small{display:block;font-size:15px;font-weight:500;opacity:.85}
+
+/* ---------- Resultado ---------- */
+.res{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;margin-top:20px}
+.res .re{font-size:90px;line-height:1;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.res h2{font-size:30px;margin:8px 0 0}
+.res .big{font-size:84px;font-weight:700;line-height:1}
+.res p{margin:4px 0;font-size:17px;opacity:.92}
+.rlist{background:#ffffff22;border-radius:22px;padding:6px 14px;max-height:34vh;overflow:auto}
+.rlist div{display:flex;justify-content:space-between;padding:8px 0;font-size:17px;font-weight:500}
+.rlist div + div{border-top:1px solid #ffffff2a}
+
+.count{position:fixed;inset:0;z-index:70;background:var(--c);display:none;align-items:center;justify-content:center;font-size:40vw;font-weight:700;color:#fff}
+.count.show{display:flex}
+.count span{animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
+.count.word{font-size:20vw}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:99px;font-weight:600;transition:transform .35s cubic-bezier(.2,1.4,.4,1);z-index:90;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="app">
+
+  <!-- INICIO -->
+  <section class="screen active" id="home">
+    <div class="logo" id="logo"></div>
+    <div class="tag">Juegos de siempre y de ahora.<br>Un celu, toda la familia.</div>
+    <button class="spin" id="spin">🎲 ¡Sorteá a qué jugamos!</button>
+    <div class="sec"><b>👵 De siempre</b><span>los que jugaban tus abuelos</span></div>
+    <div class="tiles" id="tilesOld"></div>
+    <div class="sec"><b>📱 De ahora</b><span>los que se juegan hoy</span></div>
+    <div class="tiles" id="tilesNew"></div>
+    <footer>La Juntada · jvsystems ✦ para reírse en familia</footer>
+  </section>
+
+  <!-- INTRO DEL JUEGO -->
+  <section class="screen" id="intro">
+    <button class="back" id="toHome">← Juegos</button>
+    <div class="hero"><div class="badge" id="iE"></div><div class="era" id="iEra"></div><h1 id="iN"></h1></div>
+    <div class="rules"><ul id="iRules"></ul></div>
+    <div id="iOpts"></div>
+    <div class="spacer"></div>
+    <button class="go" id="iGo">¡Jugar!</button>
+  </section>
+
+  <!-- JUGANDO -->
+  <section class="screen" id="play">
+    <button class="exit" id="exit" aria-label="Salir">✕</button>
+    <div id="stage"></div>
+  </section>
+
+  <!-- RESULTADO -->
+  <section class="screen" id="result">
+    <div class="res"><div class="re" id="rE"></div><h2 id="rT"></h2><div class="big" id="rBig"></div><p id="rSub"></p></div>
+    <div id="rList"></div>
+    <div class="spacer"></div>
+    <button class="go white" id="rAgain">🔁 Otra vez</button>
+    <button class="go ghost" id="rHome">Elegir otro juego</button>
+  </section>
+</div>
+<div class="count" id="count"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =============================== CONTENIDO =============================== */
+const MIMICA=["Lavarse los dientes","Pingüino","Andar en bici","Hacer un asado","Cebar mate","Astronauta","Pescador","Dentista","Bailarina","Mago","Elefante","Mono","Sacarse una selfie","Colectivo lleno","Cortar cebolla","Pisar un ladrillito","Bañar al perro","Hacer surf","Árbitro","Payaso","Robot","Zombi","Peluquero","Gato","Canguro","Pulpo","Gallina","Serpiente","Abrir un regalo","Inflar un globo","Ponerse una media","Planchar","Barrer","Pintar una pared","Escalar una montaña","Remar","Esquiar","Boxear","Jugar al tenis","Patear un penal","Atajar un penal","Bebé llorando","Abuelo con bastón","Mozo con bandeja","Bombero","Fotógrafo","Pirata","Estrella de rock","Director de orquesta","Dinosaurio","Mosquito","Hacer malabares","Caminar en la Luna","Comer fideos","Tomar sopa hirviendo","Cambiar un pañal","Ordeñar una vaca","Manejar un camión","Ir en montaña rusa","Hacer yoga"];
+const PROHIBIDAS=[["Mate",["yerba","bombilla","termo"]],["Playa",["arena","mar","sol"]],["Pizza",["queso","horno","muzzarella"]],["Perro",["ladra","mascota","gato"]],["Escuela",["maestra","alumnos","aula"]],["Fútbol",["pelota","gol","Messi"]],["Navidad",["árbol","regalos","diciembre"]],["Celular",["teléfono","llamar","pantalla"]],["Asado",["carne","parrilla","domingo"]],["Bicicleta",["ruedas","pedalear","andar"]],["Cumpleaños",["torta","velas","regalos"]],["Abuela",["mamá","vieja","nietos"]],["Lluvia",["agua","paraguas","nubes"]],["Helado",["frío","cucurucho","gustos"]],["Avión",["volar","aeropuerto","viaje"]],["Dentista",["dientes","muela","doctor"]],["Supermercado",["comprar","changuito","caja"]],["Televisión",["mirar","canal","control"]],["Zapatilla",["pie","cordones","calzado"]],["Luna",["noche","estrella","cielo"]],["Pileta",["agua","nadar","verano"]],["Reloj",["hora","tiempo","agujas"]],["Huevo",["gallina","frito","yema"]],["Guitarra",["cuerdas","tocar","música"]],["Bombero",["fuego","camión","manguera"]],["Escoba",["barrer","bruja","limpiar"]],["Nieve",["frío","blanco","invierno"]],["Mariposa",["alas","volar","oruga"]],["Pan",["panadería","harina","tostada"]],["Dinosaurio",["extinto","grande","jurásico"]],["Payaso",["circo","nariz","reír"]],["Cama",["dormir","almohada","sábana"]],["Tren",["vías","estación","vagón"]],["Chocolate",["dulce","cacao","marrón"]],["Fantasma",["sábana","miedo","muerto"]],["Sol",["calor","amarillo","día"]],["Espejo",["reflejo","mirarse","vidrio"]],["Paraguas",["lluvia","mojarse","abrir"]],["Vaca",["leche","muu","campo"]],["Banana",["amarilla","fruta","mono"]],["Colectivo",["parada","boleto","chofer"]],["Regalo",["moño","sorpresa","papel"]],["Pirata",["barco","tesoro","parche"]],["Robot",["máquina","metal","computadora"]],["Empanada",["carne","horno","repulgue"]],["Siesta",["dormir","tarde","descanso"]],["Mago",["truco","sombrero","conejo"]],["Heladera",["frío","cocina","comida"]],["Abeja",["miel","pica","insecto"]],["Vacaciones",["viaje","descanso","verano"]]];
+const QUIEN={
+  "🐾 Animales":["Perro","Gato","Elefante","Jirafa","León","Mono","Pingüino","Canguro","Delfín","Tiburón","Pulpo","Vaca","Caballo","Gallina","Chancho","Oveja","Serpiente","Cocodrilo","Rana","Mariposa","Abeja","Tortuga","Búho","Loro","Oso"],
+  "🧙 Personajes":["Papá Noel","Ratón Pérez","Bruja","Sirena","Pirata","Dragón","Princesa","Rey","Superhéroe","Astronauta","Vampiro","Fantasma","Mago","Hada","Robot","Extraterrestre","Momia","Caballero","Payaso","Vaquero","Ninja","Unicornio","Zombi","Ogro","Duende"],
+  "🍕 Comidas":["Pizza","Empanada","Milanesa","Asado","Helado","Torta","Fideos","Hamburguesa","Pochoclo","Banana","Sandía","Dulce de leche","Alfajor","Medialuna","Choripán","Sopa","Ensalada","Huevo frito","Panqueque","Tostada","Chocolate","Mate","Papas fritas","Sánguche","Frutilla"],
+  "👩‍🚒 Profesiones":["Doctora","Bombero","Maestra","Policía","Cocinero","Peluquera","Astronauta","Futbolista","Cantante","Dentista","Veterinario","Piloto","Mecánico","Panadero","Jardinero","Fotógrafa","Albañil","Científica","Taxista","Bailarina","Pintor","Cartero","Payaso","Mago","Granjero"]
+};
+const IMPOSTOR=["Playa","Escuela","Hospital","Cumpleaños","Supermercado","Cine","Avión","Zoológico","Cancha de fútbol","Cocina","Plaza","Circo","Granja","Biblioteca","Pileta","Peluquería","Panadería","Museo","Camping","Casamiento","Parque de diversiones","Estación de tren","Heladería","Dentista","Asado","Navidad","La Luna","Selva","Polo Norte","Barco pirata","Castillo","Gimnasio","Shopping","Colectivo","Baño","Veterinaria","Kiosco","Iglesia","Montaña","Desierto"];
+const TUTTI_CATS=["Nombre","Animal","Color","Fruta o verdura","País o ciudad","Cosa","Comida","Profesión","Marca","Deporte","Parte del cuerpo","Algo de la cocina","Película o serie","Famoso o famosa","Algo de la playa","Instrumento musical"];
+const TUTTI_LETRAS="ABCDEFGHIJLMNOPRSTUV";
+const PAPA=["una fruta 🍎","un animal 🐾","un color 🎨","algo de la heladera 🧊","un nombre de mujer 👩","un nombre de varón 👨","un país 🌎","algo de la playa 🏖️","un deporte ⚽","algo que vuela ✈️","algo redondo ⚪","una comida 🍝","un instrumento 🎸","algo del colegio ✏️","una palabra con M","una palabra con S","algo que hay en un baño 🛁","un dibujito animado 📺","una profesión 👷","algo de color rojo 🔴","un medio de transporte 🚌","una parte del cuerpo 👃"];
+const NISINO=["¿Te gusta el helado?","¿Dormiste bien?","¿Tenés hambre?","¿Estás seguro?","¿Me estás escuchando?","¿Sabés nadar?","¿Esto es un celular?","¿Te estás poniendo nervioso?","¿Querés ganar?","¿Hoy es lunes?","¿Seguís jugando?","¿Te gusta el mate?","¿Tenés hermanos?","¿Ya contestaste?","¿Te parece fácil?","¿Me prestás algo?","¿Sos de Boca?","¿Te bañaste hoy?","¿Sabés cocinar?","¿Te da cosquillas?","¿Estás cómodo?","¿Es verdad lo que decís?","¿Te gustan los perros?","¿Viste lo que hiciste?","¿Tenés frío?","¿Así que no vas a decir que no?","¿Te rendís?","¿Respirás?"];
+const PREFERIS=[["Poder volar","Ser invisible"],["Comer solo pizza para siempre","Comer solo helado para siempre"],["Tener cola de perro","Tener orejas de conejo"],["Vivir en la playa","Vivir en la montaña"],["Hablar con los animales","Hablar todos los idiomas"],["Ser gigante un día","Ser del tamaño de una hormiga un día"],["Un mes sin celular","Un año sin dulces"],["Que lluevan caramelos","Que llueva gaseosa"],["Viajar al pasado","Viajar al futuro"],["Tener un dinosaurio de mascota","Tener un dragón de mascota"],["Bañarte con agua helada","No bañarte una semana"],["Saber todas las respuestas del colegio","Nunca tener tarea"],["Cantar todo lo que decís","Bailar cada vez que caminás"],["Ser el más rápido del mundo","Ser el más fuerte del mundo"],["Vivir en un castillo","Vivir en un barco"],["Tener superfuerza","Tener supervelocidad"],["Desayunar asado","Cenar cereales"],["Que tu perro hable","Que tu gato baile"],["Ir a la Luna","Ir al fondo del mar"],["No poder reírte nunca","No poder dejar de reírte"],["Tener el pelo verde","Tener los dientes azules"],["Vivir sin música","Vivir sin tele"],["Ser abuelo a los 10 años","Ser bebé a los 80"],["Estornudar confeti","Toser burbujas"],["Comer un limón entero","Comer una cucharada de mostaza"],["Que todos escuchen tus pensamientos","Escuchar los pensamientos de todos"],["Un día sin reglas","Un día de vacaciones extra"],["Ser famoso","Ser millonario en secreto"],["Teletransportarte","Leer la mente"],["Tener 3 brazos","Tener 3 piernas"],["Hacer la tarea de toda la familia","Lavar los platos de toda la familia"],["Que siempre sea verano","Que siempre sea Navidad"]];
+
+const GAMES={
+  mimica:{e:"🎭",n:"Mímica",era:"De siempre",color:"#ff5d73",meta:"👥 3+ · ⏱ 1 min",
+    rules:["🤐 Uno actúa la palabra <b>sin hablar ni hacer ruido</b>.","🙋 Los demás gritan qué es.","✔ Si adivinan, tocá <b>¡Adivinaron!</b>. Si es muy difícil, <b>Pasar</b>.","⏱ Tenés 1 minuto: ¿cuántas sacan?"],
+    start:s=>cardRound(s,{deck:MIMICA,secs:60,label:"Actuá sin hablar 🤐",render:w=>w})},
+  tutti:{e:"🍉",n:"Tutti Frutti",era:"De siempre",color:"#ffa600",meta:"👥 2+ · ✏️ papel y lápiz",
+    rules:["✏️ Cada uno con papel y lápiz.","🔤 El celu sortea una letra y 6 categorías.","🏃 Completen todo con esa letra. El primero que termina toca <b>¡BASTA!</b>","🧮 10 puntos si nadie más la puso, 5 si se repite."],
+    start:tutti},
+  papa:{e:"🥔",n:"Papa caliente",era:"De siempre",color:"#ff7a2f",meta:"👥 3+ · 🔊 con sonido",
+    rules:["🔥 El celu es la papa: se lo van pasando en ronda.","🗣️ Antes de pasarlo, decí algo de la categoría (¡sin repetir!).","💥 En algún momento explota… pierde quien la tiene en la mano."],
+    start:papa},
+  nisino:{e:"🙊",n:"Ni sí ni no",era:"De siempre",color:"#8f5cff",meta:"👥 2+ · ⏱ hasta 1 min",
+    rules:["🎯 Uno responde, los demás preguntan (el celu les da ideas).","🚫 Prohibido decir <b>SÍ</b> o <b>NO</b>… ni mover la cabeza.","⏱ Si aguanta 1 minuto, gana. ¿Quién tiene el récord de la familia?"],
+    start:nisino},
+  quien:{e:"🤳",n:"¿Quién soy?",era:"De ahora",color:"#00a9d1",meta:"👥 2+ · ⏱ 1 min",
+    rules:["🤳 Uno se pone el celu en la frente, con la pantalla para afuera.","💬 Los demás le dan pistas (sin decir la palabra).","👉 Tocá a la <b>derecha</b> si acertaste, a la <b>izquierda</b> para pasar."],
+    opts:"quien",start:s=>cardRound(s,{deck:G.cat==="🎲 Mezcla"?Object.values(QUIEN).flat():QUIEN[G.cat],secs:60,forehead:true,label:"",render:w=>w})},
+  impostor:{e:"🕵️",n:"El Impostor",era:"De ahora",color:"#2f3150",meta:"👥 3 a 12 · 🤫 secreto",
+    rules:["📱 Se pasan el celu: cada uno ve una palabra secreta.","🤫 Uno solo es el <b>impostor</b> y no la sabe.","🗣️ Por turnos, cada uno dice UNA palabra relacionada.","👉 Después, a la cuenta de 3, todos señalan al impostor."],
+    opts:"impostor",start:impostor},
+  prohibidas:{e:"🚫",n:"Palabras prohibidas",era:"De ahora",color:"#ff3d7f",meta:"👥 4+ · ⏱ 1 min",
+    rules:["💬 Describí la palabra para que tu equipo la adivine.","🚫 No podés decir la palabra ni las 3 prohibidas.","✔ Adivinaron: ¡punto! Si se te escapó una prohibida: Pasar."],
+    start:s=>cardRound(s,{deck:PROHIBIDAS,secs:60,okLabel:"✔ ¡Punto!",label:"Hacé que la adivinen",render:p=>`<div>${p[0]}</div><div class="forb">${p[1].map(x=>`<span>🚫 ${x}</span>`).join("")}</div>`,name:p=>p[0]})},
+  preferis:{e:"🤔",n:"¿Qué preferís?",era:"De ahora",color:"#00b383",meta:"👥 2+ · 💬 para charlar",
+    rules:["🤔 Aparecen dos opciones (todas difíciles 😅).","🙋 Cada uno elige y toca su opción para votar.","💬 El que quedó en minoría tiene que defender su elección."],
+    start:preferis}
+};
+
+/* =============================== UTILIDADES =============================== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const pick=a=>a[Math.random()*a.length|0];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2400)}
+const store={get(k,d){try{return JSON.parse(localStorage.getItem("juntada."+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem("juntada."+k,JSON.stringify(v))}catch(e){}}};
+
+let AC;function ac(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}
+function tone(f,d,type="sine",vol=.15,when=0,f2){try{const a=ac(),t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
+function noise(d=.6,vol=.25){try{const a=ac(),b=a.createBuffer(1,a.sampleRate*d|0,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/c.length,2);const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=vol;s.connect(g);g.connect(a.destination);s.start()}catch(e){}}
+const click=()=>tone(1300,.04,"square",.05);
+const ding=()=>{tone(880,.12,"triangle",.16);tone(1320,.2,"triangle",.14,.08)};
+const nope=()=>tone(300,.18,"sawtooth",.08,0,180);
+const fanfare=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,"triangle",.15,i*.11));
+const buzzer=()=>{tone(150,.7,"sawtooth",.16);tone(112,.7,"sawtooth",.1,.04)};
+
+let wake=null,playing=false;
+async function keepAwake(on){playing=on;try{if(on&&"wakeLock"in navigator&&!wake){wake=await navigator.wakeLock.request("screen");wake.addEventListener("release",()=>wake=null)}else if(!on&&wake){await wake.release();wake=null}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&playing)keepAwake(true)});
+
+/* timers controlados (se cortan al salir) */
+let RUN=0;const TIMERS=new Set();
+const every=(fn,ms)=>{const id=setInterval(fn,ms);TIMERS.add(id);return id};
+const later=(fn,ms)=>{const id=setTimeout(fn,ms);TIMERS.add(id);return id};
+function stopAll(){RUN++;TIMERS.forEach(id=>{clearInterval(id);clearTimeout(id)});TIMERS.clear();$("#count").className="count";const b=$(".boom");if(b)b.remove()}
+async function count321(){const run=RUN,o=$("#count");o.className="count show";
+  for(const n of["3","2","1"]){if(run!==RUN)return false;o.innerHTML=`<span>${n}</span>`;tone(660,.15,"sine",.2);vib(20);await wait(700)}
+  if(run!==RUN)return false;o.classList.add("word");o.innerHTML="<span>¡YA!</span>";tone(1046,.35,"sine",.2);await wait(450);o.className="count";return run===RUN}
+
+/* pantallas */
+const G={id:null,cat:"🎲 Mezcla",players:4};
+function show(id){$$(".screen").forEach(s=>s.classList.toggle("active",s.id===id));document.body.classList.toggle("playing",id==="play"||id==="result");scrollTo(0,0)}
+function setColor(c){document.documentElement.style.setProperty("--c",c);document.querySelector('meta[name="theme-color"]').content=c}
+
+/* =============================== INICIO =============================== */
+(function(){
+  const cols=["#ff5d73","#ffa600","#00b383","#00a9d1","#8f5cff","#ff3d7f","#ff7a2f"];
+  $("#logo").innerHTML=[..."LA JUNTADA"].map((ch,i)=>ch===" "?"<br>":`<span style="color:${cols[i%cols.length]};animation-delay:${i*.12}s">${ch}</span>`).join("");
+  Object.entries(GAMES).forEach(([id,g])=>{
+    const b=document.createElement("button");b.className="tile";b.dataset.id=id;b.style.setProperty("--tc",g.color);
+    b.innerHTML=`<div class="te">${g.e}</div><div><div class="tn">${g.n}</div><div class="ts">${g.meta}</div></div>`;
+    b.onclick=()=>{ac();click();openGame(id)};
+    (g.era==="De siempre"?$("#tilesOld"):$("#tilesNew")).appendChild(b);
+  });
+})();
+$("#spin").onclick=async()=>{
+  ac();const tiles=$$(".tile");let d=45,idx=Math.random()*tiles.length|0;const steps=18+(Math.random()*tiles.length|0);
+  $("#spin").disabled=true;
+  for(let k=0;k<steps;k++){tiles.forEach(t=>t.classList.remove("lit"));idx=(idx+1)%tiles.length;tiles[idx].classList.add("lit");tone(500+k*25,.05,"square",.05);await wait(d);d*=1.13}
+  ding();confetti(60);vib([30,40,30]);await wait(800);tiles[idx].classList.remove("lit");$("#spin").disabled=false;openGame(tiles[idx].dataset.id);
+};
+
+/* =============================== INTRO =============================== */
+function openGame(id){
+  stopAll();keepAwake(false);G.id=id;const g=GAMES[id];setColor(g.color);document.documentElement.style.setProperty("--c",g.color);
+  $("#iE").textContent=g.e;$("#iEra").textContent=g.era==="De siempre"?"👵 Juego de siempre":"📱 Juego de ahora";$("#iN").textContent=g.n;
+  $("#iRules").innerHTML=g.rules.map(r=>{const m=r.match(/^(\S+)\s(.*)$/);return`<li><span>${m[1]}</span><span>${m[2]}</span></li>`}).join("");
+  const o=$("#iOpts");o.innerHTML="";
+  if(g.opts==="quien"){
+    o.innerHTML=`<div class="opts">${[...Object.keys(QUIEN),"🎲 Mezcla"].map(c=>`<button class="chip ${c===G.cat?"on":""}">${c}</button>`).join("")}</div>`;
+    o.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{G.cat=b.textContent;click();o.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b))});
+  }
+  if(g.opts==="impostor"){
+    o.innerHTML=`<div class="stepper"><button id="pm">−</button><div style="text-align:center"><b id="pn">${G.players}</b><div style="font-size:14px;color:var(--muted)">jugadores</div></div><button id="pp">+</button></div>`;
+    const upd=d=>{G.players=Math.max(3,Math.min(12,G.players+d));$("#pn").textContent=G.players;click()};
+    $("#pm").onclick=()=>upd(-1);$("#pp").onclick=()=>upd(1);
+  }
+  show("intro");
+}
+$("#toHome").onclick=()=>{click();setColor("#fff6ec");show("home")};
+$("#iGo").onclick=()=>{ac();click();startGame()};
+function startGame(){stopAll();const st=$("#stage");st.innerHTML="";show("play");keepAwake(true);GAMES[G.id].start(st)}
+$("#exit").onclick=()=>{stopAll();keepAwake(false);click();openGame(G.id)};
+$("#rAgain").onclick=()=>{click();startGame()};
+$("#rHome").onclick=()=>{click();stopAll();keepAwake(false);setColor("#fff6ec");show("home")};
+function result({e,t,big="",sub="",list="",party=false}){
+  keepAwake(false);$("#rE").textContent=e;$("#rT").textContent=t;$("#rBig").textContent=big;$("#rSub").innerHTML=sub;$("#rList").innerHTML=list;
+  show("result");if(party){fanfare();confetti(160)}
+}
+
+/* =============================== MOTOR DE CARTAS (Mímica, ¿Quién soy?, Prohibidas) =============================== */
+async function cardRound(st,{deck,secs,render,label,okLabel="✔ ¡Adivinaron!",forehead=false,name=x=>x}){
+  const run=RUN,cards=shuffle(deck);let i=0,score=0,over=false;const log=[];
+  st.innerHTML=`<div class="top"><div class="pill" id="tm">${secs}</div><div class="pill">✔ <span id="sc">0</span></div></div>
+    ${label?`<div class="label">${label}</div>`:""}
+    <div class="bigcard ${forehead?"fh":""}" id="bc">${forehead?"Poné el celu en la frente 🤳":"¿Listos?"}</div>
+    ${forehead?`<p class="hint">Pantalla para afuera, que la vean todos</p><div class="zones" id="zones" hidden><button class="zone zl" id="bPass">⏭ PASAR</button><button class="zone zr" id="bOk">✔ ¡BIEN!</button></div>`
+      :`<div class="actions"><button class="act pass" id="bPass">⏭ Pasar</button><button class="act ok" id="bOk">${okLabel}</button></div>`}`;
+  if(!forehead){$("#bPass").disabled=$("#bOk").disabled=true}
+  if(forehead){await wait(1500);if(run!==RUN)return}
+  if(!(await count321())||run!==RUN)return;
+  const bc=$("#bc"),end=Date.now()+secs*1000;let lastBeep=null;
+  const showCard=()=>{bc.innerHTML=render(cards[i%cards.length]);bc.classList.remove("bump");void bc.offsetWidth;bc.classList.add("bump")};
+  const next=ok=>{if(over)return;log.push([name(cards[i%cards.length]),ok]);
+    if(ok){score++;$("#sc").textContent=score;ding();vib(40);flash("flashOk")}else{nope();vib(15);flash("flashNo")}i++;showCard()};
+  const flash=c=>{document.body.classList.remove("flashOk","flashNo");void document.body.offsetWidth;document.body.classList.add(c)};
+  if(forehead)$("#zones").hidden=false;else{$("#bPass").disabled=$("#bOk").disabled=false}
+  $("#bOk").onclick=()=>next(true);$("#bPass").onclick=()=>next(false);
+  showCard();
+  every(()=>{const left=Math.max(0,end-Date.now()),s=Math.ceil(left/1000);$("#tm").textContent=s;$("#tm").classList.toggle("hurry",s<=10);
+    if(s<=5&&s>0&&lastBeep!==s){lastBeep=s;tone(880,.08,"sine",.14)}
+    if(left<=0&&!over){over=true;stopAll();buzzer();vib([200,80,200]);
+      const e=score>=10?"🏆":score>=6?"🔥":score>=3?"👏":"😅";
+      result({e,t:"¡Tiempo!",big:score,sub:score===1?"acierto":"aciertos",party:score>=3,
+        list:log.length?`<div class="rlist">${log.map(([w,ok])=>`<div><span>${w}</span><span>${ok?"✔":"⏭"}</span></div>`).join("")}</div>`:""})}
+  },200);
+}
+
+/* =============================== TUTTI FRUTTI =============================== */
+async function tutti(st){
+  const run=RUN,cats=shuffle(TUTTI_CATS).slice(0,6),letter=pick([...TUTTI_LETRAS]);
+  st.innerHTML=`<div class="top"><div class="pill" id="tm">90</div></div><div class="label">La letra es…</div><div class="letter" id="lt">?</div>
+    <div class="cats">${cats.map(c=>`<div>${c}<span>__________</span></div>`).join("")}</div><button class="basta" id="basta" disabled>✋ ¡BASTA!</button>`;
+  const lt=$("#lt");let d=40;
+  for(let k=0;k<22;k++){if(run!==RUN)return;lt.textContent=pick([...TUTTI_LETRAS]);tone(400+k*30,.04,"square",.05);await wait(d);d*=1.1}
+  if(run!==RUN)return;lt.textContent=letter;lt.classList.add("bump");ding();vib(60);
+  const end=Date.now()+90000;let lastBeep=null;$("#basta").disabled=false;
+  const finish=why=>{stopAll();buzzer();vib([200,80,200]);
+    result({e:"✋",t:why,big:letter,sub:"Ahora corrijan:<br><b>10</b> si nadie más la puso · <b>5</b> si se repite · <b>0</b> si está vacía",party:true})};
+  $("#basta").onclick=()=>finish("¡Basta para mí, basta para todos!");
+  every(()=>{const left=Math.max(0,end-Date.now()),s=Math.ceil(left/1000);$("#tm").textContent=s;$("#tm").classList.toggle("hurry",s<=10);
+    if(s<=5&&s>0&&lastBeep!==s){lastBeep=s;tone(880,.08,"sine",.14)}if(left<=0)finish("¡Se acabó el tiempo!")},200);
+}
+
+/* =============================== PAPA CALIENTE =============================== */
+function papa(st){
+  let cat=pick(PAPA);
+  st.innerHTML=`<div class="top"></div><div class="label">Pasá la papa diciendo…</div><div class="qcard" id="pc"><small>categoría</small>${cat}</div>
+    <div class="potato" id="pt">🥔</div><p class="hint">Cuando arranque, decí uno y pasalo. ¡No se puede repetir!</p>
+    <button class="go white" id="pgo">🔥 ¡Arrancar!</button><button class="link" id="pnew">🔁 Otra categoría</button>`;
+  $("#pnew").onclick=()=>{cat=pick(PAPA);$("#pc").innerHTML=`<small>categoría</small>${cat}`;click()};
+  $("#pgo").onclick=()=>{
+    ac();$("#pgo").hidden=true;$("#pnew").hidden=true;const run=RUN,total=12000+Math.random()*23000,t0=Date.now(),pt=$("#pt");
+    const tickOnce=()=>{if(run!==RUN)return;const el=Date.now()-t0;
+      if(el>=total){noise(.9,.35);tone(90,.9,"sawtooth",.2);vib([400,100,400]);
+        const b=document.createElement("div");b.className="boom";
+        b.innerHTML=`<div class="be">💥</div><h2>¡PUM!</h2><p style="font-size:20px">Perdió quien tiene el celu en la mano 😂</p><div style="height:20px"></div><button class="go white" style="width:100%;max-width:400px">🔁 Otra ronda</button><button class="link" style="margin-top:8px">Elegir otro juego</button>`;
+        document.body.appendChild(b);b.querySelector(".go").onclick=()=>{b.remove();click();startGame()};
+        b.querySelector(".link").onclick=()=>{b.remove();$("#rHome").click()};keepAwake(false);return}
+      const p=el/total;tone(p>.75?1100:800,.05,"square",.09);vib(p>.75?25:12);
+      pt.classList.remove("tk");void pt.offsetWidth;pt.classList.add("tk");
+      later(tickOnce,Math.max(110,700-p*600))};
+    tickOnce();
+  };
+}
+
+/* =============================== NI SÍ NI NO =============================== */
+async function nisino(st){
+  const run=RUN,qs=shuffle(NISINO);let qi=0;const record=store.get("record",0);
+  st.innerHTML=`<div class="top"><div class="pill">🏅 Récord: ${record.toFixed(1)}s</div></div><div class="label">Aguantó</div>
+    <div class="clockBig" id="ck">0.0</div><div class="qcard"><small>preguntale esto 👇</small><span id="q">${qs[0]}</span></div>
+    <button class="link" id="nq">🔁 Otra pregunta</button><div class="spacer"></div><button class="danger" id="lost" disabled>😱 ¡Dijo SÍ o NO!</button>`;
+  $("#nq").onclick=()=>{qi++;$("#q").textContent=qs[qi%qs.length];click()};
+  if(!(await count321())||run!==RUN)return;
+  const t0=Date.now();$("#lost").disabled=false;
+  const fin=(won)=>{const s=(Date.now()-t0)/1000,secs=Math.min(60,s);stopAll();
+    const isRec=secs>record;if(isRec)store.set("record",secs);
+    if(won){result({e:"🏆",t:"¡Aguantó el minuto entero!",big:"60s",sub:"Una máquina. Ni un sí, ni un no.",party:true})}
+    else{buzzer();vib([200,80,200]);result({e:isRec?"🏅":"😱",t:isRec?"¡Nuevo récord de la familia!":"¡Se le escapó!",big:secs.toFixed(1)+"s",sub:isRec?"Nadie aguantó tanto en este celu.":`El récord es ${record.toFixed(1)}s. ¡Revancha!`,party:isRec})}};
+  $("#lost").onclick=()=>fin(false);
+  every(()=>{const s=(Date.now()-t0)/1000;$("#ck").textContent=Math.min(60,s).toFixed(1);if(s>=60)fin(true)},100);
+}
+
+/* =============================== EL IMPOSTOR =============================== */
+function impostor(st){
+  const n=G.players,word=pick(IMPOSTOR),imp=Math.random()*n|0;let i=0;
+  const pass=()=>{st.innerHTML=`<div class="spacer"></div><div class="who">📱 Pasale el celu a<br><span style="font-size:56px">Jugador ${i+1}</span><small>(${i+1} de ${n}) · que nadie más mire 👀</small></div>
+      <div class="spacer"></div><button class="go white" id="see">👀 Ver mi palabra</button>`;
+    $("#see").onclick=reveal};
+  const reveal=()=>{click();vib(30);const isImp=i===imp;
+    st.innerHTML=`<div class="spacer"></div><div class="label">Jugador ${i+1}</div>
+      <div class="secret ${isImp?"imp":""}">${isImp?`<div class="se">🤫</div><b>¡Sos el impostor!</b><span>No sabés la palabra. Escuchá a los demás y disimulá.</span>`:`<div class="se">🔑</div><span>La palabra secreta es</span><b>${word}</b>`}</div>
+      <div class="spacer"></div><button class="go white" id="hide">🙈 Listo, ocultar y pasar</button>`;
+    $("#hide").onclick=()=>{click();i++;i<n?pass():ready()}};
+  const ready=()=>{const first=(Math.random()*n|0)+1;
+    st.innerHTML=`<div class="spacer"></div><div class="secret"><div class="se">🗣️</div><b>¡Todos vieron!</b><span>Empieza el <b>Jugador ${first}</b> y siguen en ronda. Cada uno dice <b>una sola palabra</b> relacionada.<br><br>Después: 3, 2, 1… ¡todos señalan al impostor! 👉</span></div>
+      <div class="spacer"></div><button class="go white" id="rev">🕵️ Revelar impostor</button>`;
+    $("#rev").onclick=()=>{tone(200,.4,"sawtooth",.1,0,600);
+      result({e:"🕵️",t:"El impostor era…",big:`Jugador ${imp+1}`,sub:`La palabra era <b>${word}</b>`,party:true})}};
+  pass();
+}
+
+/* =============================== ¿QUÉ PREFERÍS? =============================== */
+function preferis(st){
+  const qs=shuffle(PREFERIS);let qi=0;
+  const draw=()=>{const [a,b]=qs[qi%qs.length];let va=0,vb=0;
+    st.innerHTML=`<div class="top"><div class="pill">${qi+1}/${qs.length}</div></div><div class="label">¿Qué preferís?</div>
+      <div class="vs"><button class="opt a" id="oa"><span class="votes" id="va">0</span>${a}</button><div class="or">— o —</div><button class="opt b" id="ob"><span class="votes" id="vb">0</span>${b}</button></div>
+      <p class="hint">Cada uno toca lo que elige 👆</p><button class="go white" id="nx">Otra pregunta →</button>`;
+    $("#oa").onclick=()=>{va++;$("#va").textContent=va;tone(600+va*40,.08,"triangle",.12);vib(15)};
+    $("#ob").onclick=()=>{vb++;$("#vb").textContent=vb;tone(600+vb*40,.08,"triangle",.12);vib(15)};
+    $("#nx").onclick=()=>{if(va!==vb&&va+vb>1){toast(`${va<vb?"🟠":"🟣"} Los de la minoría: ¡a defenderse! 🎤`)}qi++;click();draw()};
+  };
+  draw();
+}
+
+/* =============================== CONFETTI =============================== */
+const cv=$("#confetti"),cx=cv.getContext("2d");let parts=[],raf=null;
+function size(){const d=devicePixelRatio||1;cv.width=innerWidth*d;cv.height=innerHeight*d;cx.setTransform(d,0,0,d,0,0)}
+size();addEventListener("resize",size);
+function confetti(n){const cols=["#ff5d73","#ffa600","#00b383","#00a9d1","#8f5cff","#ffffff","#ff3d7f"];
+  for(let i=0;i<n;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*innerWidth*.5,y:innerHeight*.3,vx:(Math.random()-.5)*11,vy:-Math.random()*12-4,s:5+Math.random()*7,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[i%cols.length],l:0});
+  if(!raf)tickC()}
+function tickC(){cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.y<innerHeight+30&&p.l<240);
+  parts.forEach(p=>{p.vy+=.3;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.l++;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()});
+  raf=parts.length?requestAnimationFrame(tickC):null;if(!raf)cx.clearRect(0,0,innerWidth,innerHeight)}
+</script>
+</body>
+</html>
