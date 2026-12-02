@@ -183,3 +183,6 @@ function tqMusBind(root){root.querySelectorAll(".tq-mus").forEach(b=>b.onclick=(
 
 /* ---------- Abanico de cartas en el destacado del inicio ---------- */
 (function(){const f=document.getElementById("ffan");if(f)f.innerHTML=["7o","1e","1b"].map(c=>tqNaipe(c)).join("")})();
+
+/* ---------- Juance, el anfitrión, en el encabezado del inicio ---------- */
+(function(){const h=document.getElementById("hJuance");if(h)h.innerHTML=TQ_JUANCE;const st=document.createElement("style");st.textContent=".hhead{align-items:center}.sJu .juance{width:44px;height:44px;display:block;margin:0 auto 4px}";document.head.appendChild(st)})();

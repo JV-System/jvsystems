@@ -60,7 +60,7 @@ button{font-family:inherit;touch-action:manipulation;cursor:pointer;color:inheri
 .hero p{color:var(--muted);margin:8px 0 0;font-size:15px;line-height:1.4}
 .stats{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 .stat{font-size:12px;font-weight:700;border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:99px;padding:6px 10px;color:#c9d6ea}
-.wheelWrap{position:relative;width:clamp(200px,min(72vw,calc(100dvh - 420px)),300px);aspect-ratio:1;margin:10px auto 2px}
+.wheelWrap{position:relative;width:clamp(190px,min(72vw,calc(100dvh - 500px)),300px);aspect-ratio:1;margin:10px auto 2px}
 .hhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .hhead b{font:800 20px/1.1 var(--disp);letter-spacing:-.02em}.hhead b em{font-style:normal;color:#ffa31a}
 .hhead span{font-size:12.5px;color:var(--muted)}
@@ -401,6 +401,15 @@ body.gated .app{visibility:hidden}
 .ffan .naipe:nth-child(1){transform:rotate(-22deg) translateX(-6px)}.ffan .naipe:nth-child(3){transform:rotate(22deg) translateX(6px)}
 /* los dos destacados, uno al lado del otro y compactos */
 .feats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.featC{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid #f2b705;border-radius:18px;padding:9px 10px;color:#eaf3ea;margin-top:-4px;
+  background:radial-gradient(120% 120% at 0% 0%,rgba(31,138,59,.45),transparent 60%),#0d1410;box-shadow:inset 0 0 0 2px #0d1410,inset 0 0 0 4px rgba(193,18,31,.85),0 16px 30px -18px #000;animation:in .5s}
+.featC .fcic{font-size:32px;line-height:1;flex:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.featC .fctx{flex:1;min-width:0}.featC b{display:block;font:400 21px/1 'Rye',Georgia,serif;color:#ffd23f;text-shadow:2px 2px 0 #c1121f}
+.featC small{display:block;font-size:11px;color:#cfe0cf;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.featC .fcbt{display:flex;flex-direction:column;gap:5px;flex:none}
+.featC .fgo{font-size:12px;padding:6px 10px;border-radius:10px;background:linear-gradient(#d7263d,#8a0f1c);color:#fff8e6;border:1px solid #f2b705}
+.featC .fgo.alt{background:#f5ead0;color:#1a0a00}
+.hhead .juance{width:34px;height:34px;flex:none;margin-right:2px}
 .feats .feat{padding:10px 9px;border-radius:20px;gap:5px;align-items:center;text-align:center;margin:0}
 .feats .fbadge{align-self:center;font-size:9.5px;padding:4px 8px;letter-spacing:.08em}
 .feats .ficon{height:46px;display:grid;place-items:center}
@@ -513,8 +522,13 @@ body.tq-on .ayuda{border-color:#8a6238;background:rgba(20,10,4,.45)}body.tq-on .
         <div class="fcta"><span class="fgo" data-r="local">🤠 Contra Juance</span><span class="fgo alt" data-r="vivo">🎤 En vivo</span></div>
       </button>
     </div>
+    <button class="featC" id="featC">
+      <div class="fcic">🤫</div>
+      <div class="fctx"><b>Contrabando</b><small>🇦🇷 Invento nuestro · metela en la charla</small></div>
+      <div class="fcbt"><span class="fgo" data-r="host">Armar</span><span class="fgo alt" data-r="join">Sumarme</span></div>
+    </button>
     <div class="hero">
-      <div class="hhead"><b>¿A qué jugamos <em>hoy?</em></b><span>Girá la ruleta o elegí abajo 👇</span></div>
+      <div class="hhead"><span id="hJuance"></span><b>¿A qué jugamos <em>hoy?</em></b><span>Girá la ruleta o elegí abajo 👇</span></div>
       <div class="wheelWrap">
         <svg class="pointer" id="pointer" viewBox="0 0 28 34"><path d="M14 34 L2 8 Q0 2 6 2 L22 2 Q28 2 26 8 Z" fill="url(#pg)"/><defs><linearGradient id="pg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffb800"/><stop offset="1" stop-color="#ff8c00"/></linearGradient></defs></svg>
         <svg id="wheel" viewBox="0 0 300 300"></svg>
@@ -530,7 +544,7 @@ body.tq-on .ayuda{border-color:#8a6238;background:rgba(20,10,4,.45)}body.tq-on .
     <div class="sech"><b>Armá tu juntada</b><span id="countTxt"></span></div>
     <div class="seg" id="fPlayers"><button data-v="all" class="on">Todos</button><button data-v="2">Somos 2</button><button data-v="4">3 o 4</button><button data-v="5">5 o más</button></div>
     <div class="chips" id="fType">
-      <button class="chip on" data-v="all">Todos</button><button class="chip" data-v="cartas">🃏 Cartas</button><button class="chip" data-v="mesa">🎲 Dados y mesa</button><button class="chip" data-v="grupal">🎉 Grupales</button><button class="chip" data-v="top">🔥 Top 3</button><button class="chip" data-v="jury">🎤 Con jurado</button>
+      <button class="chip on" data-v="all">Todos</button><button class="chip" data-v="propios">🇦🇷 Propios</button><button class="chip" data-v="cartas">🃏 Cartas</button><button class="chip" data-v="mesa">🎲 Dados y mesa</button><button class="chip" data-v="grupal">🎉 Grupales</button><button class="chip" data-v="top">🔥 Top 3</button><button class="chip" data-v="jury">🎤 Con jurado</button>
     </div>
     <div class="grid" id="grid"></div>
     <footer><button class="share" id="share">🔗 Compartir La Juntada</button><a href="../"><img src="../jvs-icon.png" alt="">Hecho por JV Systems</a><span>Sistemas a medida · jvsystems.com.ar</span><span id="appv" style="opacity:.6;font-size:11px"></span></footer>
@@ -598,8 +612,8 @@ const GAMES={
   anotador:{oculto:1,e:"📝",n:"Anotador de Truco",cat:"cartas",nuevo:1,tag:"Fósforos y cantos para el mazo de verdad",era:"siempre",color:"#c2410c",min:2,max:6,dur:"libre",
     rules:["Para jugar con cartas de verdad: el celu lleva los puntos con fósforos, a 15 o a 30.","Tocá <b>＋1</b> o los fósforos para sumar (−1 si te equivocaste). Tocá el nombre para cambiarlo.","¿Querés ponerle onda? Tocá un canto y Juance lo grita por vos 🎙️"],
     start:s=>tqAnotador(s)},
-  contrabando:{e:"🤫",n:"Contrabando",cat:"grupal",star:1,original:1,dest:1,tag:"Meté tu palabra secreta en la charla sin que te descubran",era:"ahora",color:"#1f8a3b",min:3,max:20,dur:"5 min",
-    rules:["<b>Juego inventado por La Juntada</b>: no existe en otro lado.","Cada uno recibe en su celu una <b>palabra secreta</b> (ej: «ornitorrinco»). Se charla normal y hay que <b>meterla en la conversación</b> sin que nadie se avive.","Los celus escuchan la mesa: cuando alguien dice su palabra, <b>suma puntos</b> (si otro la dice sin querer, ¡también!). Mateo avisa «¡pasó un contrabando!» pero no dice quién.","¿Sospechás? <b>Denunciá</b> desde tu celu adivinando su palabra: +2 si acertás, −1 si le errás."],
+  contrabando:{e:"🤫",n:"Contrabando",cat:"propios",star:1,original:1,dest:1,tag:"Meté tu palabra secreta en la charla sin que te descubran",era:"ahora",color:"#1f8a3b",min:3,max:20,dur:"5 min",
+    rules:["<b>Juego inventado por La Juntada</b>: no existe en otro lado.","Cada uno recibe en su celu una <b>palabra secreta</b> (ej: «ornitorrinco»). Se charla normal y hay que <b>meterla en la conversación</b> sin que nadie se avive.","Los celus escuchan la mesa: cuando alguien dice su palabra, <b>suma puntos</b> (si otro la dice sin querer, ¡también!). Juance avisa «¡pasó un contrabando!» pero no dice quién.","¿Sospechás? <b>Denunciá</b> desde tu celu adivinando su palabra: +2 si acertás, −1 si le errás."],
     opts:"contrabando",start:s=>cbStart(s)},
   quien:{e:"🤳",n:"¿Quién soy?",tag:"Celu en la frente y a adivinar",era:"ahora",top:1,jury:1,color:"#06b6d4",min:2,max:20,dur:"1 min",
     rules:["Uno se pone el celu en la frente, con la pantalla para afuera.","Los demás le dan pistas sin decir la palabra.","Tocá a la <b>derecha</b> si acertó y a la <b>izquierda</b> para pasar. Si el jurado escucha la respuesta, la marca solo."],
@@ -637,8 +651,8 @@ const GAMES={
   lobo:{e:"🐺",n:"El Lobo",tag:"Lobos contra aldeanos",era:"ahora",color:"#6366f1",min:6,max:16,dur:"15 min",
     rules:["Uno es el <b>narrador</b>: no juega y maneja el celu.","Se pasan el celu y cada uno ve su rol en secreto: lobo, vidente, médico o aldeano.","De noche los lobos atacan. De día todos debaten y votan a quién sacar.","Ganan los aldeanos si sacan a todos los lobos. Ganan los lobos si llegan a ser tantos como los aldeanos."],
     opts:"players",pmin:5,pmax:15,start:lobo},
-  bingo:{e:"🎱",n:"Bingo en vivo",star:1,dest:1,cat:"mesa",tag:"Una sala, cada uno con su celu y Mateo cantando",era:"siempre",color:"#eab308",min:2,max:99,dur:"20 min",
-    rules:["Uno <b>crea la sala</b> y muestra el QR (mejor si está conectado a la tele 📺). Si quiere, <b>canta y juega</b> con sus propios cartones.","Cada uno entra desde su celu → Bingo → <b>Unirme a una sala</b> y <b>elige sus cartones</b> por color, mirando los números (hasta 6).","Las bolillas llegan a todos al instante y Mateo las canta 🎙️ <b>Cada uno marca tocando</b>: si te dormís, ¡perdiste el número!","Con <b>terna</b> (3 de una fila) si la eligen, <b>¡LÍNEA!</b> con la fila entera y <b>¡BINGO!</b> con el cartón lleno. El celu del que canta lo verifica solo y avisa a todos."],
+  bingo:{e:"🎱",n:"Bingo en vivo",star:1,dest:1,cat:"mesa",tag:"Una sala, cada uno con su celu y Juance cantando",era:"siempre",color:"#eab308",min:2,max:99,dur:"20 min",
+    rules:["Uno <b>crea la sala</b> y muestra el QR (mejor si está conectado a la tele 📺). Si quiere, <b>canta y juega</b> con sus propios cartones.","Cada uno entra desde su celu → Bingo → <b>Unirme a una sala</b> y <b>elige sus cartones</b> por color, mirando los números (hasta 6).","Las bolillas llegan a todos al instante y Juance las canta 🎙️ <b>Cada uno marca tocando</b>: si te dormís, ¡perdiste el número!","Con <b>terna</b> (3 de una fila) si la eligen, <b>¡LÍNEA!</b> con la fila entera y <b>¡BINGO!</b> con el cartón lleno. El celu del que canta lo verifica solo y avisa a todos."],
     opts:"bingo",start:s=>bingo(s)},
   /* OCULTO por ahora: para volver a mostrarlo, sacá «oculto:1» y descomentá <script src="ciudad.js"> al final */
   ciudad:{oculto:1,cat:"mesa",e:"🏙️",n:"Dueños de la Ciudad",nuevo:1,tag:"Comprá barrios y estadios de tu ciudad",era:"siempre",color:"#22c55e",min:2,max:6,dur:"45 min",
@@ -647,7 +661,7 @@ const GAMES={
 };
 Object.keys(GAMES).forEach(k=>{if(GAMES[k].oculto)delete GAMES[k]}); // los juegos ocultos no aparecen en ningún lado
 Object.values(GAMES).forEach(g=>g.cat=g.cat||"grupal"); // categorías: cartas, mesa (dados y mesa) y grupal
-const CATS=[["cartas","🃏 Cartas","Truco y más, cada uno con su mano"],["mesa","🎲 Dados y mesa","Para la mesa larga"],["grupal","🎉 Grupales","Para reírse todos juntos"]];
+const CATS=[["propios","🇦🇷 Propios","Inventados por La Juntada, no existen en otro lado"],["cartas","🃏 Cartas","Truco y más, cada uno con su mano"],["mesa","🎲 Dados y mesa","Para la mesa larga"],["grupal","🎉 Grupales","Para reírse todos juntos"]];
 
 /* ======================= UTILIDADES ======================= */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -757,7 +771,7 @@ $("#hub").onclick=()=>{click();spin(1)};
   el.addEventListener("pointerup",()=>{if(!drag)return;const v=Math.abs(drag.v);drag=null;if(v>.25)spin(Math.min(2,v));});
 })();
 function openSheet(id){const g=GAMES[id];setColor(g.color);
-  $("#sheetPanel").innerHTML=`<div class="grab"></div><div class="label">🎯 ¡Salió!</div><div class="ibadge" style="width:84px;height:84px;font-size:44px">${g.e}</div>
+  $("#sheetPanel").innerHTML=`<div class="grab"></div><div class="label">${typeof TQ_JUANCE!=="undefined"?`<span class="sJu">${TQ_JUANCE}</span>`:""}🎯 ¡Salió!</div><div class="ibadge" style="width:84px;height:84px;font-size:44px">${g.e}</div>
     <div style="font:800 28px var(--disp);letter-spacing:-.02em">${g.n}</div><div style="color:var(--muted);margin-top:-6px">${g.tag}</div>
     <div class="ipills">${pills(g)}</div><button class="btn" id="shGo">▶ Jugar ahora</button><button class="btn ghost sm" id="shAgain">🔁 Girar otra vez</button>`;
   $("#sheet").classList.add("show");say("salio_"+id);
@@ -766,6 +780,7 @@ function openSheet(id){const g=GAMES[id];setColor(g.color);
 function closeSheet(){$("#sheet").classList.remove("show")}
 $("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
 $("#feat").onclick=e=>{ac();click();const r=e.target.closest(".fgo");if(r){G.id="bingo";G.bingoRole=r.dataset.r;setColor(GAMES.bingo.color);startGame()}else openGame("bingo")};
+$("#featC").onclick=e=>{ac();click();const r=e.target.closest(".fgo");if(r){G.id="contrabando";G.cbRole=r.dataset.r;setColor(GAMES.contrabando.color);startGame()}else openGame("contrabando")};
 $("#featT").onclick=e=>{ac();click();const r=e.target.closest(".fgo");if(r&&r.dataset.r==="local"){G.id="truco";G.trucoRole="local";setColor(GAMES.truco.color);startGame()}else openGame("truco")};
 const pills=g=>`<span>👥 ${g.max>=20?`${g.min}+`:`${g.min}–${g.max}`}</span><span>⏱ ${g.dur}</span>${g.jury?`<span class="j">🎤 Jurado</span>`:""}`;
 const F={players:"all",type:"all"};
@@ -775,7 +790,7 @@ function renderGrid(){
     if(F.type==="top"&&!g.top)return false;if(F.type==="jury"&&!g.jury)return false;if(CATS.some(c=>c[0]===F.type)&&g.cat!==F.type)return false;return true})
     .sort((a,b)=>(GAMES[b].star?1:0)-(GAMES[a].star?1:0)||(GAMES[a].top||99)-(GAMES[b].top||99));
   $("#countTxt").textContent=`${list.length} juego${list.length===1?"":"s"}`;
-  const card=(id,i)=>{const g=GAMES[id];return`<button class="gcard ${g.star?"star":""}" data-id="${id}" style="--gc:${g.color};animation-delay:${i*40}ms">${g.original?`<span class="ribbon orig">🇦🇷 INVENTO NUESTRO</span>`:g.star?`<span class="ribbon">⭐ DESTACADO</span>`:g.nuevo?`<span class="ribbon">🆕 NUEVO</span>`:g.top?`<span class="ribbon">🔥 #${g.top}</span>`:""}<div class="gicon">${g.e}</div><div><div class="gname">${g.n}</div><div class="gtag">${g.tag}</div></div><div class="gmeta">${pills(g)}</div></button>`};
+  const card=(id,i)=>{const g=GAMES[id];return`<button class="gcard" data-id="${id}" style="--gc:${g.color};animation-delay:${i*40}ms">${g.original?`<span class="ribbon orig">🇦🇷 PROPIO</span>`:g.star?`<span class="ribbon">⭐</span>`:g.nuevo?`<span class="ribbon">🆕 NUEVO</span>`:g.top?`<span class="ribbon">🔥 #${g.top}</span>`:""}<div class="gicon">${g.e}</div><div><div class="gname">${g.n}</div><div class="gtag">${g.tag}</div></div><div class="gmeta">${pills(g)}</div></button>`};
   let k=0;const html=F.type==="all"?CATS.map(([c,t,sub])=>{const ids=list.filter(id=>GAMES[id].cat===c);return ids.length?`<div class="cath"><b>${t}</b><small>${sub}</small><span>${ids.length}</span></div>`+ids.map(id=>card(id,k++)).join(""):""}).join(""):list.map(id=>card(id,k++)).join("");
   $("#grid").innerHTML=list.length?html:`<div class="empty">No hay juegos con ese filtro 🤷</div>`;
   $$("#grid .gcard").forEach(b=>b.onclick=()=>{ac();click();openGame(b.dataset.id)});

@@ -5,7 +5,7 @@
    Firebase: contra/{código}: host, creada, cfg, pub/j (estado público en JSON), palabras/{uid} (secreta, solo la lee su dueño),
    jugadores/{uid}, acc (avisos de los celus: lo que oyeron y las denuncias). El celu del que arma la mesa hace de "aduana". */
 
-// <FRASES> (Mateo relata; las graba voz/generar_voces.py)
+// <FRASES> (Juance relata; las graba voz/generar_voces.py)
 const CB_FRASES={
   cb_sala:"¡Se abrió el puerto! Que vayan pasando los contrabandistas.",
   cb_arranca:["¡Arranca el contrabando! Charlen tranquilos... y metan su palabra sin que nadie se avive.","¡Abrimos la aduana! Hablen de lo que quieran, pero ojito con lo que dicen, eh."],
@@ -172,15 +172,17 @@ function cbDenunciar(c){const p=c.pub,jug=p.jug||{},otros=Object.keys(jug).filte
     $$("#sheetPanel .cb-acus button").forEach(b=>b.onclick=()=>{a=b.dataset.u;const g=$("#cbGuess").value;click();draw();$("#cbGuess").value=g});
     $("#cbAcusar").onclick=()=>{const w=$("#cbGuess").value.trim();if(!w){toast("Escribí la palabra que sospechás");return}closeSheet();c.send({t:"denuncia",a,w});toast("🚨 Denuncia enviada a la aduana…")}};
   draw();$("#sheet").classList.add("show")}
-// Sonidos y avisos de lo que pasa en la mesa. La voz de Mateo sale solo del celu de la aduana; los demás vibran (así no se delata nadie).
+// Juance relata: su globito aparece en todos los celus, la voz suena solo en el de la aduana (así no se delata nadie).
+function cbJ(key,conVoz){const v=CB_FRASES[key];if(v==null)return;let k=key,txt=v;if(Array.isArray(v)){const i=Math.random()*v.length|0;k=key+"__"+(i+1);txt=v[i]}
+  if(conVoz)say(k);tqDice(txt,{av:"juance"},3200)}
 function cbEventos(p,seen,c){const evs=(p.evs||[]).filter(e=>e.id>seen);let last=seen,txt=null;const nom=u=>u===c.uid?"Vos":((p.jug||{})[u]||{}).nombre||"?";
   evs.forEach(e=>{last=Math.max(last,e.id);
-    if(e.t==="arranca"){if(c.host)say("cb_arranca");tone(660,.2,"triangle",.14);txt="🚢 ¡Arrancó el contrabando!"}
-    else if(e.t==="paso"){bigNotice("🤫","¡Pasó un contrabando!","¿Quién habrá sido?",2600);if(c.host)say("cb_paso");else vib([40,40,40]);txt="🤫 Pasó un contrabando… ¿quién fue?"}
-    else if(e.t==="den"){if(e.ok){bigNotice("🚨",`¡${esc(nom(e.de))} agarró a ${esc(nom(e.a))}!`,`Contrabandeaba «${esc(e.w)}»`,3600);if(c.host)say("cb_cayo");txt=`🚨 Cayó ${nom(e.a)} con «${e.w}»`}
-      else{bigNotice("🙈",`${esc(nom(e.de))} acusó a ${esc(nom(e.a))}…`,"¡y le erró! Multa para el buchón",3200);if(c.host)say("cb_erro");txt=`🙈 ${nom(e.de)} le erró la denuncia`}vib([60,40,60])}
-    else if(e.t==="falta1"){bigNotice("⏰","¡Queda un minuto!","Último momento para meterla",2600);if(c.host)say("cb_falta1");txt="⏰ ¡Último minuto!"}
-    else if(e.t==="fin"){if(c.host)say(e.ultima?"cb_gana":"cb_fin_ronda");fanfare();if(e.ultima)confetti(200)}});
+    if(e.t==="arranca"){cbJ("cb_arranca",c.host);tone(660,.2,"triangle",.14);txt="🚢 ¡Arrancó el contrabando!"}
+    else if(e.t==="paso"){bigNotice("🤫","¡Pasó un contrabando!","¿Quién habrá sido?",2600);cbJ("cb_paso",c.host);if(!c.host)vib([40,40,40]);txt="🤫 Pasó un contrabando… ¿quién fue?"}
+    else if(e.t==="den"){if(e.ok){bigNotice("🚨",`¡${esc(nom(e.de))} agarró a ${esc(nom(e.a))}!`,`Contrabandeaba «${esc(e.w)}»`,3600);cbJ("cb_cayo",c.host);txt=`🚨 Cayó ${nom(e.a)} con «${e.w}»`}
+      else{bigNotice("🙈",`${esc(nom(e.de))} acusó a ${esc(nom(e.a))}…`,"¡y le erró! Multa para el buchón",3200);cbJ("cb_erro",c.host);txt=`🙈 ${nom(e.de)} le erró la denuncia`}vib([60,40,60])}
+    else if(e.t==="falta1"){bigNotice("⏰","¡Queda un minuto!","Último momento para meterla",2600);cbJ("cb_falta1",c.host);txt="⏰ ¡Último minuto!"}
+    else if(e.t==="fin"){cbJ(e.ultima?"cb_gana":"cb_fin_ronda",c.host);fanfare();if(e.ultima)confetti(200)}});
   return{last,txt}}
 
 /* ======================= Arranque ======================= */
@@ -262,7 +264,7 @@ async function cbHost(st,cfg,nombre,av){const run=RUN;st.innerHTML=cbLoading("Ab
   LIVE.push(onValue(R("jugadores"),snap=>{players=snap.val()||{};if(H.fase==="jugando")Object.keys(players).forEach(u=>{if(!H.pal[u])nueva(u)});
     if(H.fase==="lobby")lobby();else publish()}));
   LIVE.push(onChildAdded(R("acc"),snap=>{const v=snap.val()||{};if(!v.uid||!players[v.uid])return;if((v.ts||0)<Date.now()-60000)return;apply(v.uid,{t:v.t,id:v.id,a:v.a,w:v.w})}));
-  say("cb_sala");lobby();
+  cbJ("cb_sala",true);lobby();
 }
 
 /* ---------- Los que se suman ---------- */
