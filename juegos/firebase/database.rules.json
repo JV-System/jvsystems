@@ -108,6 +108,16 @@
           }
         }
       }
+    },
+    "calificaciones": {
+      ".read": false,
+      ".indexOn": [
+        "t"
+      ],
+      "$id": {
+        ".write": "auth != null && !data.exists()",
+        ".validate": "newData.hasChildren(['estrellas', 'nombre', 'apellido', 't', 'uid']) && newData.child('uid').val() === auth.uid && newData.child('estrellas').isNumber() && newData.child('estrellas').val() >= 1 && newData.child('estrellas').val() <= 5 && newData.child('nombre').isString() && newData.child('nombre').val().length >= 1 && newData.child('nombre').val().length <= 30 && newData.child('apellido').isString() && newData.child('apellido').val().length >= 1 && newData.child('apellido').val().length <= 30 && newData.child('t').isNumber() && (!newData.child('comentario').exists() || (newData.child('comentario').isString() && newData.child('comentario').val().length <= 300))"
+      }
     }
   }
 }
