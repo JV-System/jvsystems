@@ -1,13 +1,14 @@
 /* La Juntada · service worker: guarda la app en el celu para jugar sin internet.
    Cuando cambies index.html, contenido.js o diccionario.js, subí el número de VERSION
    para que los celus que ya la tienen descarguen la versión nueva. */
-const VERSION = "juntada-v29";
+const VERSION = "juntada-v30";
 importScripts("voz/lista.js"); // define self.VOZ con los audios de la voz uruguaya
 const CORE = ["./", "./index.html", "./contenido.js", "./diccionario.js", "./bingo-vivo.js", "./truco-arte.js", "./truco.js", "./voz/lista.js", "./manifest.webmanifest", "../jvs-icon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png", "./icons/favicon-64.png", "./icons/icono.svg"]
   .concat(Object.values(self.VOZ || {}).map(f => "./voz/" + f));
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  // cache:"reload": baja todo de nuevo del servidor (el servidor dice "guardalo 10 minutos" y eso dejaba versiones viejas)
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", e => {
@@ -30,7 +31,7 @@ self.addEventListener("fetch", e => {
     const home = new URL("./", self.registration.scope).pathname;
     if (url.pathname !== home && url.pathname !== home + "index.html") return; // otras páginas (ej. tele-loca) pasan derecho
     e.respondWith(
-      fetch(req)
+      fetch(req.url, { cache: "no-cache", credentials: "same-origin" }) // siempre pregunta al servidor si hay algo nuevo
         .then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put("./index.html", copy)); return res; })
         .catch(() => caches.match("./index.html"))
     );
@@ -40,7 +41,7 @@ self.addEventListener("fetch", e => {
   // Scripts y manifiesto de la app: primero internet (para que coincidan con la página), si no hay, lo guardado.
   if (url.origin === location.origin && /\.(js|webmanifest)$/.test(url.pathname)) {
     e.respondWith(
-      fetch(req)
+      fetch(req.url, { cache: "no-cache" })
         .then(res => { if (res && res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); } return res; })
         .catch(() => caches.match(req))
     );

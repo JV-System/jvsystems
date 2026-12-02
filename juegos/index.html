@@ -531,7 +531,7 @@ body.tq-on .ayuda{border-color:#8a6238;background:rgba(20,10,4,.45)}body.tq-on .
       <button class="chip on" data-v="all">Todos</button><button class="chip" data-v="cartas">🃏 Cartas</button><button class="chip" data-v="mesa">🎲 Dados y mesa</button><button class="chip" data-v="grupal">🎉 Grupales</button><button class="chip" data-v="top">🔥 Top 3</button><button class="chip" data-v="jury">🎤 Con jurado</button>
     </div>
     <div class="grid" id="grid"></div>
-    <footer><button class="share" id="share">🔗 Compartir La Juntada</button><a href="../"><img src="../jvs-icon.png" alt="">Hecho por JV Systems</a><span>Sistemas a medida · jvsystems.com.ar</span></footer>
+    <footer><button class="share" id="share">🔗 Compartir La Juntada</button><a href="../"><img src="../jvs-icon.png" alt="">Hecho por JV Systems</a><span>Sistemas a medida · jvsystems.com.ar</span><span id="appv" style="opacity:.6;font-size:11px"></span></footer>
   </section>
 
   <!-- =================== INTRO =================== -->
@@ -838,7 +838,7 @@ function openGame(id){
   show("intro");
 }
 $("#toHome").onclick=()=>{click();goHome()};
-function goHome(){stopAll();keepAwake(false);setColor("#ff8c00");show("home")}
+function goHome(){if(window.__actualizar){location.reload();return}stopAll();keepAwake(false);setColor("#ff8c00");show("home")}
 $("#iGo").onclick=()=>{ac();click();startGame()};
 function startGame(){stopAll();$("#stage").innerHTML="";show("play");keepAwake(true);GAMES[G.id].start($("#stage"))}
 $("#exit").onclick=()=>{click();openGame(G.id)};
@@ -1286,8 +1286,17 @@ $("#share").onclick=async()=>{click();const url="https://jvsystems.com.ar/juegos
   try{if(navigator.share){await navigator.share({title:"La Juntada 🎉",text:"Juegos para jugar en familia con un solo celu, con jurado por voz. ¡Instalala y jugá sin internet!",url});return}}catch(e){return}
   try{await navigator.clipboard.writeText(url);toast("🔗 Link copiado: pegalo en WhatsApp")}catch(e){toast(url)}};
 if("serviceWorker"in navigator&&location.protocol!=="file:"){
-  navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(()=>{
+  // updateViaCache:"none" + revisar al volver a la app: así las versiones nuevas llegan enseguida
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{
+    const revisar=()=>reg.update().catch(()=>{});
+    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")revisar()});setInterval(revisar,4*60*1000);
+    return navigator.serviceWorker.ready}).then(()=>{
     if(!store.get("offline",false)){store.set("offline",true);toast("✅ Lista: ya se puede jugar sin internet")}}).catch(()=>{});
+  // Cuando llega una versión nueva: si estás en el inicio se recarga sola; si estás jugando, al volver al inicio
+  const yaHabia=!!navigator.serviceWorker.controller;let nueva=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!yaHabia||nueva)return;nueva=true;
+    if(!playing&&$("#home").classList.contains("active"))location.reload();else{window.__actualizar=true;toast("🆕 Hay una versión nueva: se actualiza al volver al inicio")}});
+  if(window.caches)caches.keys().then(k=>{const v=k.filter(x=>x.startsWith("juntada-")).sort().pop();if(v&&$("#appv"))$("#appv").textContent="Versión "+v.replace("juntada-v","")}).catch(()=>{});
 }
 addEventListener("offline",()=>toast("📴 Sin internet: todo sigue andando (el jurado por voz se corrige a mano)"));
 
