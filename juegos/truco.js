@@ -18,27 +18,36 @@ const tqMezclar=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()
 
 const tqFlor=cs=>!!cs&&cs.length===3&&cs.every(c=>tqP(c)===tqP(cs[0]));
 const tqFlorVal=cs=>20+cs.reduce((a,c)=>a+(tqN(c)>=10?0:tqN(c)),0);
-function tqNueva(n,meta,seats,evId=0,flor=false){const s={n,meta,seats,conFlor:!!flor,pts:[0,0],dealer:Math.random()*n|0,manoN:0,evId,hist:[]};tqRepartir(s);return s}
-function tqEv(s,e){e.id=++s.evId;s.hist.push(e);if(s.hist.length>16)s.hist.shift()}
+// Una mano tiene uno o más "duelos": en la redonda juegan todos juntos; en el pica pica (de a 6)
+// cada uno juega mano a mano con el de enfrente (0-3, 1-4, 2-5) y los puntos van a su equipo.
+function tqNueva(n,meta,seats,evId=0,flor=false,pica=false){const s={n,meta,seats,conFlor:!!flor,pica:!!(pica&&n===6),pts:[0,0],dealer:Math.random()*n|0,manoN:0,evId,hist:[],ultPica:false};tqRepartir(s);return s}
+function tqEv(s,e){e.id=++s.evId;s.hist.push(e);if(s.hist.length>24)s.hist.shift()}
+const tqDuelo=(s,seat)=>s.duelos.find(d=>d.seats.includes(seat))||s.duelos[0];
+const tqZonaPica=s=>s.pica&&s.n===6&&Math.max(...s.pts)>=5&&Math.max(...s.pts)<s.meta-5;
 function tqRepartir(s){const m=tqMezclar(tqMazo());s.manoN++;s.dealer=(s.dealer+1)%s.n;s.mano=(s.dealer+1)%s.n;
   s.hands=[];s.orig=[];for(let i=0;i<s.n;i++){s.hands.push(m.splice(0,3));s.orig.push([...s.hands[i]])}
-  s.mesa=Array.from({length:s.n},()=>[]);s.played=[];s.bazas=[];s.bazasS=[];s.baza=0;s.turn=s.mano;
-  s.truco={nivel:1,quiero:-1};s.env={estado:"libre"};s.pend=null;s.bub=null;s.res=null;s.fase="mano";tqEv(s,{t:"reparte",s:s.dealer})}
+  s.mesa=Array.from({length:s.n},()=>[]);s.bub=null;s.res=null;s.fase="mano";
+  s.picaMano=tqZonaPica(s)&&!s.ultPica;s.ultPica=s.picaMano; // una redonda, una pica pica
+  const ord=g=>[...g].sort((a,b)=>((a-s.mano+s.n)%s.n)-((b-s.mano+s.n)%s.n));
+  s.duelos=(s.picaMano?[[0,3],[1,4],[2,5]]:[[...Array(s.n).keys()]]).map((g,i)=>{const seats=ord(g);
+    return{i,seats,mano:seats[0],turn:seats[0],played:[],bazas:[],bazasS:[],baza:0,truco:{nivel:1,quiero:-1},env:{estado:"libre"},pend:null,fase:"mano",res:null}});
+  tqEv(s,{t:"reparte",s:s.dealer,pica:s.picaMano})}
 function tqSube(cad){const last=cad[cad.length-1],ne=cad.filter(k=>k==="envido").length;
   return last==="envido"?(ne<2?["envido","real","falta"]:["real","falta"]):last==="real"?["falta"]:[]}
 // Qué puede hacer un asiento ahora (datos públicos de la mesa + sus 3 cartas originales, para la flor)
 function tqLegal(s,seat,orig){const L={jugar:false,envido:[],truco:0,quiero:false,mazo:false,flor:false,floresp:[]};if(s.fase!=="mano"||seat<0||seat>=s.n)return L;
-  const team=seat%2,p=s.pend,virgen=s.baza===0&&s.env.estado==="libre"&&!s.mesa[seat].length,o=orig||(s.orig?s.orig[seat]:null),tengoFlor=s.conFlor&&tqFlor(o);
+  const d=tqDuelo(s,seat);if(d.fase!=="mano")return L;
+  const team=seat%2,p=d.pend,virgen=d.baza===0&&d.env.estado==="libre"&&!s.mesa[seat].length,o=orig||(s.orig?s.orig[seat]:null),tengoFlor=s.conFlor&&tqFlor(o);
   if(p){if(p.resp!==team)return L;L.mazo=true;
     if(p.k==="flor"){L.floresp=["contraflor","resto","achico"];return L}
     L.quiero=true;
-    if(p.k==="envido"){L.envido=tqSube(p.cadena);L.flor=tengoFlor&&s.baza===0&&!s.mesa[seat].length} // la flor le gana al envido
+    if(p.k==="envido"){L.envido=tqSube(p.cadena);L.flor=tengoFlor&&d.baza===0&&!s.mesa[seat].length} // la flor le gana al envido
     else{if(p.to<4)L.truco=p.to+1;if(p.to===2&&virgen)L.envido=["envido","real","falta"];if(p.to===2&&virgen&&tengoFlor)L.flor=true}
     return L}
-  if(s.turn!==seat)return L;
+  if(d.turn!==seat)return L;
   L.jugar=L.mazo=true;L.flor=virgen&&tengoFlor;
-  if(virgen&&s.truco.nivel===1)L.envido=["envido","real","falta"];
-  if(s.truco.nivel<4&&(s.truco.quiero===-1||s.truco.quiero===team))L.truco=s.truco.nivel+1;
+  if(virgen&&d.truco.nivel===1)L.envido=["envido","real","falta"];
+  if(d.truco.nivel<4&&(d.truco.quiero===-1||d.truco.quiero===team))L.truco=d.truco.nivel+1;
   return L}
 function tqGanaMano(w,manoTeam){const c=[0,0];w.forEach(x=>{if(x>=0)c[x]++});if(c[0]>=2)return 0;if(c[1]>=2)return 1;
   if(w.length===2){if(w[0]<0&&w[1]>=0)return w[1];if(w[0]>=0&&w[1]<0)return w[0];return null}
@@ -46,62 +55,63 @@ function tqGanaMano(w,manoTeam){const c=[0,0];w.forEach(x=>{if(x>=0)c[x]++});if(
 const tqEnvNoQ=cad=>cad.length===1?1:cad.slice(0,-1).reduce((a,k)=>a+(k==="real"?3:2),0);
 const tqFalta=(s,w)=>s.meta===30&&Math.max(...s.pts)<15?s.meta-s.pts[w]:s.meta-Math.max(...s.pts);
 const tqEnvPts=(s,cad,w)=>cad.includes("falta")?tqFalta(s,w):cad.reduce((a,k)=>a+(k==="real"?3:2),0);
-function tqSuma(s,team,pts){const antes=s.pts[team];s.pts[team]+=pts;
-  if(s.pts[team]>=s.meta){s.pts[team]=s.meta;s.fase="partida";s.ganador=team;s.pend=null;tqEv(s,{t:"partida",w:team});return}
+function tqSuma(s,team,pts){if(s.fase==="partida")return;const antes=s.pts[team];s.pts[team]+=pts;
+  if(s.pts[team]>=s.meta){s.pts[team]=s.meta;s.fase="partida";s.ganador=team;s.duelos.forEach(d=>d.pend=null);tqEv(s,{t:"partida",w:team});return}
   if(s.meta===30&&antes<15&&s.pts[team]>=15)tqEv(s,{t:"buenas",w:team})}
-function tqFin(s,team,why,pts){s.res={w:team,why,pts};s.fase="fin";s.pend=null;tqEv(s,{t:"fin",w:team,why,pts});tqSuma(s,team,pts)}
-function tqEnvido(s,p){let best=-1,bs=-1,lose=-1,ls=-1;
-  for(let i=0;i<s.n;i++){const seat=(s.mano+i)%s.n,t=tqTanto(s.orig[seat]);if(t>best){best=t;bs=seat}}
-  const w=bs%2;for(let i=0;i<s.n;i++){const seat=(s.mano+i)%s.n;if(seat%2!==w){const t=tqTanto(s.orig[seat]);if(t>lose){lose=t;ls=seat}}}
-  const pts=tqEnvPts(s,p.cadena,w);s.env={estado:"cerrado",gana:w,s:bs,tanto:best,ls,pts};s.pend=p.susp||null;
+function tqFin(s,d,team,why,pts){d.res={w:team,why,pts};d.fase="fin";d.pend=null;tqEv(s,{t:"fin",w:team,why,pts,duelo:d.i,seats:d.seats});tqSuma(s,team,pts);
+  if(s.fase==="mano"&&s.duelos.every(x=>x.fase==="fin")){s.fase="fin";s.res=s.duelos.length===1?d.res:{pica:1,pts:[0,1].map(t=>s.duelos.filter(x=>x.res.w===t).reduce((a,x)=>a+x.res.pts,0))}}}
+function tqEnvido(s,d,p){let best=-1,bs=-1,lose=-1,ls=-1;
+  for(const seat of d.seats){const t=tqTanto(s.orig[seat]);if(t>best){best=t;bs=seat}}
+  const w=bs%2;for(const seat of d.seats){if(seat%2!==w){const t=tqTanto(s.orig[seat]);if(t>lose){lose=t;ls=seat}}}
+  const pts=tqEnvPts(s,p.cadena,w);d.env={estado:"cerrado",gana:w,s:bs,tanto:best,ls,pts};d.pend=p.susp||null;
   tqEv(s,{t:"envido",s:bs,tanto:best,ls,w,pts});tqSuma(s,w,pts)}
-function tqFlorFin(s,team,seat,pts,why,val){s.env.florR={w:team,s:seat,pts,why,val};tqEv(s,{t:"florres",w:team,s:seat,pts,why,val});tqSuma(s,team,pts)}
+function tqFlorFin(s,d,team,seat,pts,why,val){d.env.florR={w:team,s:seat,pts,why,val};tqEv(s,{t:"florres",w:team,s:seat,pts,why,val});tqSuma(s,team,pts)}
 // Aplica una jugada. Devuelve false si no vale (y no cambia nada).
-function tqAccion(s,seat,a){const L=tqLegal(s,seat),team=seat%2,otro=1-team,p=s.pend;
+function tqAccion(s,seat,a){const L=tqLegal(s,seat),team=seat%2,otro=1-team,d=tqDuelo(s,seat),p=d.pend;
   switch(a&&a.t){
   case "jugar":{if(!L.jugar)return false;const i=s.hands[seat].indexOf(a.c);if(i<0)return false;
-    s.hands[seat].splice(i,1);s.mesa[seat].push({c:a.c,b:s.baza});s.played.push({s:seat,c:a.c});s.bub=null;tqEv(s,{t:"jugar",s:seat,c:a.c});
-    if(s.played.length<s.n){s.turn=(s.turn+1)%s.n;return true}
-    const top=Math.max(...s.played.map(x=>tqRank(x.c))),tops=s.played.filter(x=>tqRank(x.c)===top),
+    s.hands[seat].splice(i,1);s.mesa[seat].push({c:a.c,b:d.baza});d.played.push({s:seat,c:a.c});s.bub=null;tqEv(s,{t:"jugar",s:seat,c:a.c});
+    if(d.played.length<d.seats.length){d.turn=d.seats[(d.seats.indexOf(d.turn)+1)%d.seats.length];return true}
+    const top=Math.max(...d.played.map(x=>tqRank(x.c))),tops=d.played.filter(x=>tqRank(x.c)===top),
       w=new Set(tops.map(x=>x.s%2)).size===1?tops[0].s%2:-1,ws=w>=0?tops[0].s:-1;
-    s.bazas.push(w);s.bazasS.push(ws);tqEv(s,{t:"baza",w,s:ws,b:s.baza});
-    const hw=tqGanaMano(s.bazas,s.mano%2);
-    if(hw!==null){tqFin(s,hw,"bazas",s.truco.nivel);return true}
-    s.baza++;s.played=[];s.turn=w>=0?ws:s.mano;return true}
+    d.bazas.push(w);d.bazasS.push(ws);tqEv(s,{t:"baza",w,s:ws,b:d.baza,duelo:d.i});
+    const hw=tqGanaMano(d.bazas,d.mano%2);
+    if(hw!==null){tqFin(s,d,hw,"bazas",d.truco.nivel);return true}
+    d.baza++;d.played=[];d.turn=w>=0?ws:d.mano;return true}
   case "truco":{if(!L.truco)return false;const to=L.truco;
-    if(p){s.truco.nivel=p.to;s.truco.quiero=team}
-    s.pend={k:"truco",to,por:team,resp:otro};s.bub={s:seat,k:TQ_CANTO[to]};tqEv(s,{t:"canto",s:seat,k:TQ_CANTO[to]});return true}
+    if(p){d.truco.nivel=p.to;d.truco.quiero=team}
+    d.pend={k:"truco",to,por:team,resp:otro,s:seat};s.bub={s:seat,k:TQ_CANTO[to]};tqEv(s,{t:"canto",s:seat,k:TQ_CANTO[to]});return true}
   case "envido":{if(!L.envido.includes(a.k))return false;
-    if(p&&p.k==="envido"){p.cadena.push(a.k);p.por=team;p.resp=otro}
-    else s.pend={k:"envido",cadena:[a.k],por:team,resp:otro,susp:p||null};
+    if(p&&p.k==="envido"){p.cadena.push(a.k);p.por=team;p.resp=otro;p.s=seat}
+    else d.pend={k:"envido",cadena:[a.k],por:team,resp:otro,s:seat,susp:p||null};
     s.bub={s:seat,k:a.k};tqEv(s,{t:"canto",s:seat,k:a.k});return true}
   case "flor":{if(!L.flor)return false;const susp=p?(p.k==="truco"?p:p.susp||null):null;
-    s.env={estado:"cerrado",flor:1};s.bub={s:seat,k:"flor"};tqEv(s,{t:"canto",s:seat,k:"flor"});
-    const rivales=[...Array(s.n).keys()].filter(i=>i%2!==team&&tqFlor(s.orig[i]));
-    if(!rivales.length){s.pend=susp;tqFlorFin(s,team,seat,3,"flor",tqFlorVal(s.orig[seat]));return true}
-    s.pend={k:"flor",por:team,resp:otro,s:seat,susp};return true}
+    d.env={estado:"cerrado",flor:1};s.bub={s:seat,k:"flor"};tqEv(s,{t:"canto",s:seat,k:"flor"});
+    const rivales=d.seats.filter(i=>i%2!==team&&tqFlor(s.orig[i]));
+    if(!rivales.length){d.pend=susp;tqFlorFin(s,d,team,seat,3,"flor",tqFlorVal(s.orig[seat]));return true}
+    d.pend={k:"flor",por:team,resp:otro,s:seat,susp};return true}
   case "contraflor":case "resto":{if(!L.floresp.includes(a.t))return false;s.bub={s:seat,k:a.t};tqEv(s,{t:"canto",s:seat,k:a.t});
-    let best=-1,bs=-1;for(let i=0;i<s.n;i++){const x=(s.mano+i)%s.n;if(tqFlor(s.orig[x])){const v=tqFlorVal(s.orig[x]);if(v>best){best=v;bs=x}}}
-    const w=bs%2;s.pend=p.susp||null;tqFlorFin(s,w,bs,a.t==="resto"?tqFalta(s,w):6,a.t,best);return true}
+    let best=-1,bs=-1;for(const x of d.seats){if(tqFlor(s.orig[x])){const v=tqFlorVal(s.orig[x]);if(v>best){best=v;bs=x}}}
+    const w=bs%2;d.pend=p.susp||null;tqFlorFin(s,d,w,bs,a.t==="resto"?tqFalta(s,w):6,a.t,best);return true}
   case "achico":{if(!L.floresp.includes("achico"))return false;s.bub={s:seat,k:"achico"};tqEv(s,{t:"canto",s:seat,k:"achico"});
-    s.pend=p.susp||null;tqFlorFin(s,p.por,p.s,4,"achico",0);return true}
+    d.pend=p.susp||null;tqFlorFin(s,d,p.por,p.s,4,"achico",0);return true}
   case "quiero":{if(!L.quiero)return false;s.bub={s:seat,k:"quiero"};tqEv(s,{t:"quiero",s:seat});
-    if(p.k==="truco"){s.truco.nivel=p.to;s.truco.quiero=team;s.pend=null;return true}
-    tqEnvido(s,p);return true}
+    if(p.k==="truco"){d.truco.nivel=p.to;d.truco.quiero=team;d.pend=null;return true}
+    tqEnvido(s,d,p);return true}
   case "noquiero":{if(!L.quiero)return false;s.bub={s:seat,k:"noquiero"};tqEv(s,{t:"noquiero",s:seat});
-    if(p.k==="truco"){tqFin(s,p.por,"noquiero",s.truco.nivel);return true}
-    const pts=tqEnvNoQ(p.cadena);s.env={estado:"cerrado",noq:1,gana:p.por,pts};s.pend=p.susp||null;tqSuma(s,p.por,pts);return true}
-  case "mazo":{if(!L.mazo)return false;let pts=s.truco.nivel;
+    if(p.k==="truco"){tqFin(s,d,p.por,"noquiero",d.truco.nivel);return true}
+    const pts=tqEnvNoQ(p.cadena);d.env={estado:"cerrado",noq:1,gana:p.por,pts};d.pend=p.susp||null;tqSuma(s,p.por,pts);return true}
+  case "mazo":{if(!L.mazo)return false;let pts=d.truco.nivel;
     if(p&&p.k==="flor")pts+=3;
-    else if(p&&p.k==="envido"){const e=tqEnvNoQ(p.cadena);s.env={estado:"cerrado",noq:1,gana:otro,pts:e};pts+=e}
-    else if(s.baza===0&&s.env.estado==="libre")pts+=1; // irse al mazo en la primera sin envido cantado: 1 más
-    s.bub={s:seat,k:"mazo"};tqEv(s,{t:"mazo",s:seat});tqFin(s,otro,"mazo",pts);return true}
+    else if(p&&p.k==="envido"){const e=tqEnvNoQ(p.cadena);d.env={estado:"cerrado",noq:1,gana:otro,pts:e};pts+=e}
+    else if(d.baza===0&&d.env.estado==="libre")pts+=1; // irse al mazo en la primera sin envido cantado: 1 más
+    s.bub={s:seat,k:"mazo"};tqEv(s,{t:"mazo",s:seat});tqFin(s,d,otro,"mazo",pts);return true}
   }
   return false}
 function tqPub(s){const {hands,orig,...r}=s;return r}
-// Juance: jugador del celu (simple, con algo de picardía y mentira)
-function tqBot(s,seat){const L=tqLegal(s,seat),h=s.hands[seat],team=seat%2,p=s.pend,tanto=tqTanto(s.orig[seat]),r=Math.random();
-  const rk=h.map(tqRank).sort((a,b)=>b-a),max=rk[0]||0,gan=s.bazas.filter(x=>x===team).length,per=s.bazas.filter(x=>x===1-team).length;
+// Juance y los paisanos del celu (simple, con algo de picardía y mentira)
+function tqBot(s,seat){const L=tqLegal(s,seat),h=s.hands[seat],team=seat%2,d=tqDuelo(s,seat),p=d.pend,tanto=tqTanto(s.orig[seat]),r=Math.random();
+  const rk=h.map(tqRank).sort((a,b)=>b-a),max=rk[0]||0,gan=d.bazas.filter(x=>x===team).length,per=d.bazas.filter(x=>x===1-team).length;
   const fuerza=max+(rk[1]||0)*.5+gan*6-per*6;
   if(p&&p.resp===team){
     if(p.k==="flor"){const v=tqFlor(s.orig[seat])?tqFlorVal(s.orig[seat]):0;return{t:v>=33&&r<.35?"resto":v>=29?"contraflor":"achico"}}
@@ -116,10 +126,10 @@ function tqBot(s,seat){const L=tqLegal(s,seat),h=s.hands[seat],team=seat%2,p=s.p
   if(L.flor)return{t:"flor"};
   if(L.envido.length){if(tanto>=27&&r<.8)return{t:"envido",k:tanto>=31&&r<.4?"real":"envido"};if(tanto<=5&&r<.05)return{t:"envido",k:"envido"}}
   const pt=fuerza>=20?.55:fuerza>=16?.28:.05;
-  if(L.truco&&Math.random()<pt*(s.truco.nivel===1?1:.6))return{t:"truco"};
+  if(L.truco&&Math.random()<pt*(d.truco.nivel===1?1:.6))return{t:"truco"};
   const asc=[...h].sort((a,b)=>tqRank(a)-tqRank(b));
-  if(!s.played.length)return{t:"jugar",c:s.baza===0&&asc.length===3?asc[1]:asc[asc.length-1]};
-  const mejor=s.played.reduce((a,x)=>tqRank(x.c)>tqRank(a.c)?x:a);
+  if(!d.played.length)return{t:"jugar",c:d.baza===0&&asc.length===3?asc[1]:asc[asc.length-1]};
+  const mejor=d.played.reduce((a,x)=>tqRank(x.c)>tqRank(a.c)?x:a);
   if(mejor.s%2===team)return{t:"jugar",c:asc[0]};
   return{t:"jugar",c:asc.find(c=>tqRank(c)>tqRank(mejor.c))||asc[0]}}
 // </LOGICA>
@@ -150,6 +160,7 @@ const TQ_FRASES={
   truco_partida:"¡Se terminó el partido! ¡Aplausos para los ganadores!",
   truco_juance_gana:["¡Le gané, paisano! Vaya a practicar al galpón y vuelva.","¡Partido para Juance! ¿Quiere la revancha?"],
   truco_juance_pierde:["Me ganó, compadre... pero quiero la revancha, eh.","¡Pah, qué paliza! Se nota que tiene calle."],
+  truco_pica:["¡Pica pica, señores! Cada uno contra el de enfrente.","¡Se viene el pica pica! Mano a mano con el de enfrente."],
   truco_sala:"¡Mesa de truco abierta! Arrimen las sillas, que se viene lindo.",
   truco_arranca:"¡Se reparte! Que gane el que mejor miente."};
 [0,1,2,3,4,5,6,7,20,21,22,23,24,25,26,27,28,29,30,31,32,33].forEach(n=>TQ_FRASES["truco_t_"+n]=n>=20?`¡Tengo ${n}!`:`Tengo ${n}.`);
@@ -312,6 +323,9 @@ body.tq-on .input.code{font-family:${RYE};font-weight:400}
 .tq-trofeo{font-size:54px}
 .tq-spin{width:64px;margin:0 auto 10px;animation:spin 1.3s linear infinite}.tq-spin .naipe{display:block;width:100%;height:auto}
 .tq-dice p b{color:#9b1c1c}
+.tq-pica{text-align:center;background:linear-gradient(#9b1c1c,#6b0f12);color:#fff3d6;border:1.5px solid #c9a24a;border-radius:12px;padding:8px 10px;font-size:13.5px;box-shadow:0 10px 20px -12px #000;animation:pop .35s}
+.tq-pica b{font-family:'Rye',Georgia,serif;font-weight:400;color:#f6d77a}
+.tq-row.otro{opacity:.5}
 .role2 b .tagvivo{font-size:10.5px;grid-row:auto}
 body.tq-on .cta{background:linear-gradient(rgba(36,21,11,0),#24150b 45%)}
 body.tq-on .top{gap:6px}body.tq-on .top .pill{padding:7px 10px;font-size:15px;min-width:auto}
@@ -401,41 +415,46 @@ function tqView(st,c){
   const nm=i=>i===me?"Vos":esc(s.seats[i].nombre);
   const tn=t=>n===2?(me>=0?(t===myT?"Vos":nm(1-me)):nm(t)):(me>=0?(t===myT?"Nosotros":"Ellos"):"Equipo "+"AB"[t]);
   const ord=me>=0?Array.from({length:n},(_,k)=>(me+1+k)%n):Array.from({length:n},(_,k)=>k);
-  const teams=me>=0?[myT,1-myT]:[0,1],fin=s.fase==="fin",over=s.fase==="partida",p=s.pend,pendMe=!!(p&&me>=0&&p.resp===myT&&s.fase==="mano");
-  const cell=(seat,b)=>{const x=s.mesa[seat].find(m=>m.b===b);return x?tqCard(x.c,"sm"+(s.bazasS[b]===seat?" won":"")):`<div class="tslot"></div>`};
-  const bz=b=>{if(b>=s.bazas.length)return"<span></span>";const w=s.bazas[b];
+  const d=me>=0?tqDuelo(s,me):s.duelos[0],pica=!!s.picaMano,rival=pica&&me>=0?d.seats.find(x=>x!==me):-1;
+  const teams=me>=0?[myT,1-myT]:[0,1],fin=s.fase==="fin",over=s.fase==="partida",p=d.pend,pendMe=!!(p&&me>=0&&p.resp===myT&&s.fase==="mano"&&d.fase==="mano");
+  const quien=pk=>pica&&me>=0?nm(rival):tn(pk);
+  const cell=(seat,b)=>{const x=s.mesa[seat].find(m=>m.b===b);return x?tqCard(x.c,"sm"+(tqDuelo(s,seat).bazasS[b]===seat?" won":"")):`<div class="tslot"></div>`};
+  const bz=b=>{if(b>=d.bazas.length)return"<span></span>";const w=d.bazas[b];
     return`<span class="tq-bz ${w<0||me<0?"":w===myT?"ok":"ko"}">${w<0?"parda":me<0?tn(w):w===myT?(n===2?"✔ tuya":"✔ nuestra"):(n===2?"✖ suya":"✖ de ellos")}</span>`};
   let status;
   if(over)status="";
+  else if(fin&&s.res&&s.res.pica){const a=s.res.pts[teams[0]],b=s.res.pts[teams[1]];status=`🗡️ Pica pica: <b>${tn(teams[0])} +${a}</b> · ${tn(teams[1])} +${b}`}
   else if(fin){const r=s.res;status=`🏆 Mano para <b>${tn(r.w)}</b> · +${r.pts}${r.why==="noquiero"?" (no quisieron)":r.why==="mazo"?" (al mazo)":""}`}
-  else if(p)status=pendMe?"":`⏳ Esperando la respuesta de <b>${tn(p.resp)}</b>…`;
-  else status=s.turn===me?(c.sel?"Tocala de nuevo para tirarla 👇":`👉 <b>Te toca</b>: tocá una carta${TQO.e?" o cantá con tu voz 🎤":""}`):`Juega <b>${nm(s.turn)}</b>…`;
-  const fr=s.env.florR;
-  const envTxt=fr?`🌼 Flor: ${nm(fr.s)}${fr.why==="achico"?" (se achicaron)":fr.why!=="flor"?` con ${fr.val}`:""} (+${fr.pts})`:s.env.estado==="cerrado"&&!s.env.flor?(s.env.noq?`Envido no querido: +${s.env.pts} ${tn(s.env.gana)}`:`🎯 Envido: ${nm(s.env.s)} con ${s.env.tanto} (+${s.env.pts})`):"";
-  const nivTxt=s.truco.nivel>1?`${TQ_NOM[s.truco.nivel]} querido: la mano vale ${s.truco.nivel}`:"";
+  else if(d.fase==="fin"){const r=d.res;status=`${r.w===myT?"✔":"✖"} Tu duelo: +${r.pts} ${tn(r.w)}. Esperando que terminen los otros…`}
+  else if(p)status=pendMe?"":`⏳ Esperando la respuesta de <b>${pica?nm(d.seats.find(x=>x%2===p.resp)):tn(p.resp)}</b>…`;
+  else status=d.turn===me?(c.sel?"Tocala de nuevo para tirarla 👇":`👉 <b>Te toca</b>: tocá una carta${TQO.e?" o cantá con tu voz 🎤":""}`):`Juega <b>${nm(d.turn)}</b>…`;
+  const fr=d.env.florR;
+  const envTxt=fr?`🌼 Flor: ${nm(fr.s)}${fr.why==="achico"?" (se achicaron)":fr.why!=="flor"?` con ${fr.val}`:""} (+${fr.pts})`:d.env.estado==="cerrado"&&!d.env.flor?(d.env.noq?`Envido no querido: +${d.env.pts} ${tn(d.env.gana)}`:`🎯 Envido: ${nm(d.env.s)} con ${d.env.tanto} (+${d.env.pts})`):"";
+  const nivTxt=d.truco.nivel>1?`${TQ_NOM[d.truco.nivel]} querido: la mano vale ${d.truco.nivel}`:"";
   const voz=TQO.e?`<p class="tq-vozh">🎤 Podés responder con tu voz</p>`:"";
   let pendH="";
-  if(pendMe&&p.k==="flor")pendH=`<div class="tq-pend"><small>${tn(p.por)} ${n===2?"cantó":"cantaron"}</small><h3>¡Flor!</h3><p>Ustedes también tienen flor. ¿Qué hacen?</p>${tqFlor(o)?`<p class="tq-mio">Tu flor: <b>${tqFlorVal(o)}</b></p>`:""}
+  if(pendMe&&p.k==="flor")pendH=`<div class="tq-pend"><small>${quien(p.por)} ${n===2||pica?"cantó":"cantaron"}</small><h3>¡Flor!</h3><p>Ustedes también tienen flor. ¿Qué hacen?</p>${tqFlor(o)?`<p class="tq-mio">Tu flor: <b>${tqFlorVal(o)}</b></p>`:""}
       <div class="tq-sube"><button data-a="contraflor">¡Contra flor! (6)</button><button data-a="resto">¡Al resto!</button><button data-a="achico">Me achico (+4 ellos)</button></div>${voz}</div>`;
   else if(pendMe){const tit=p.k==="truco"?TQ_TXT[TQ_CANTO[p.to]]:p.cadena.map(k=>TQ_TXT[k]).join(" ");
     const si=p.k==="truco"?`se juegan ${p.to}`:p.cadena.includes("falta")?"se juega la falta":`se juegan ${p.cadena.reduce((a,k)=>a+(k==="real"?3:2),0)}`;
-    const no=p.k==="truco"?s.truco.nivel:tqEnvNoQ(p.cadena);
-    pendH=`<div class="tq-pend"><small>${tn(p.por)} ${n===2&&me>=0?"cantó":"cantaron"}</small><h3>${tit}</h3><p>Si querés, ${si}. Si no, ${n===2?"se lleva":"se llevan"} ${no}.</p>
+    const no=p.k==="truco"?d.truco.nivel:tqEnvNoQ(p.cadena);
+    pendH=`<div class="tq-pend"><small>${quien(p.por)} ${n===2||pica?"cantó":"cantaron"}</small><h3>${tit}</h3><p>Si querés, ${si}. Si no, ${n===2||pica?"se lleva":"se llevan"} ${no}.</p>
       ${p.k==="envido"||L.envido.length?`<p class="tq-mio">Tu envido: <b>${tqTanto(o)}</b>${tqFlor(o)&&s.conFlor?` · ¡tenés <b>flor</b>!`:""}</p>`:""}
       ${L.flor?`<button class="btn tq-florb" data-a="flor">🌼 ¡FLOR!</button>`:""}
       <div class="tq-resp"><button class="btn" data-a="quiero">¡Quiero!</button><button class="btn ghost" data-a="noquiero">No quiero</button></div>
       ${L.truco||L.envido.length?`<div class="tq-sube">${L.truco?`<button data-a="truco">${TQ_TXT[TQ_CANTO[L.truco]]}</button>`:""}${L.envido.map(k=>`<button data-a="envido" data-k="${k}">${p.k==="truco"&&k==="envido"?"El envido está primero":TQ_TXT[k]}</button>`).join("")}</div>`:""}
       ${voz}<button class="tq-mazo" data-a="mazo">Irme al mazo</button></div>`}
-  const bar=me>=0&&!p&&!fin&&!over?`${L.flor?`<button class="btn tq-florb" data-a="flor">🌼 ¡Tengo FLOR!</button>`:""}<div class="tq-bar"><button class="btn ghost sm" data-a="env" ${L.envido.length?"":"disabled"}>Envido ▾</button><button class="btn sm" data-a="truco" ${L.truco?"":"disabled"}>${L.truco?{2:"¡Truco!",3:"¡Retruco!",4:"¡Vale 4!"}[L.truco]:"Truco"}</button><button class="btn ghost sm" data-a="mazo" ${L.mazo?"":"disabled"}>Mazo</button></div>
+  const bar=me>=0&&!p&&!fin&&!over&&d.fase==="mano"?`${L.flor?`<button class="btn tq-florb" data-a="flor">🌼 ¡Tengo FLOR!</button>`:""}<div class="tq-bar"><button class="btn ghost sm" data-a="env" ${L.envido.length?"":"disabled"}>Envido ▾</button><button class="btn sm" data-a="truco" ${L.truco?"":"disabled"}>${L.truco?{2:"¡Truco!",3:"¡Retruco!",4:"¡Vale 4!"}[L.truco]:"Truco"}</button><button class="btn ghost sm" data-a="mazo" ${L.mazo?"":"disabled"}>Mazo</button></div>
     <div class="tq-envm" hidden>${L.envido.map(k=>`<button data-a="envido" data-k="${k}">${TQ_TXT[k].replace(/[¡!]/g,"")}</button>`).join("")}</div>`:"";
   const overH=over?`<div class="tq-over"><div class="tq-trofeo">🏆</div><h3>${me<0?`¡Ganó ${n===2?"":"el "}${tn(s.ganador)}!`:s.ganador===myT?(n===2?"¡Ganaste!":"¡Ganamos!"):(n===2?`¡Ganó ${nm(1-me)}!`:"¡Ganaron ellos!")}</h3><p>${s.pts[teams[0]]} a ${s.pts[teams[1]]}</p>${c.onRevancha?`<button class="btn" data-a="revancha">🔁 Revancha</button>`:`<p class="hint">Esperando la revancha de ${esc(s.seats[0].nombre)}…</p>`}</div>`:"";
   st.innerHTML=`<div class="top">${c.code?`<div class="pill live">Mesa ${c.code}</div>`:`<div class="pill">vs Juance</div>`}${tqOidoBtn()}${tqMusBtn()}<div class="pill">Mano ${s.manoN}</div></div>
     <div class="tq-score">${teams.map((t,i)=>`<div class="tq-team ${me>=0&&t===myT?"me":""}"><small>${tn(t)}</small><b>${s.pts[t]}</b>${tqFos(s.pts[t],s.meta)}</div>`+(i===0?`<div class="tq-meta"><span>a<br><b>${s.meta}</b>${s.conFlor?"<br>🌼":""}</span></div>`:"")).join("")}</div>
-    <div class="tq-mesa n${n}">${ord.map(seat=>`<div class="tq-row ${me>=0&&seat%2===myT?"amigo":""}"><div class="tq-who ${!p&&s.fase==="mano"&&s.turn===seat?"turn":""}"><i>${tqAvHTML(s.seats[seat].emoji,s.seats[seat].av)}</i><span><b>${nm(seat)}</b><small>${s.dealer===seat?"🃏 reparte":s.mano===seat?"✋ es mano":n>=4&&me>=0&&seat%2===myT&&seat!==me?"🤝 compañero":""}</small>${seat!==me&&s.fase==="mano"?`<span class="tq-backs">${"<i></i>".repeat(3-s.mesa[seat].length)}</span>`:""}</span>${s.bub&&s.bub.s===seat?`<em class="tq-bub">${TQ_TXT[s.bub.k]}</em>`:""}</div>${[0,1,2].map(b=>cell(seat,b)).join("")}</div>`).join("")}
+    ${pica?`<div class="tq-pica">🗡️ <b>¡Pica pica!</b> Cada uno mano a mano con el de enfrente${me>=0?` · vos contra <b>${nm(rival)}</b>`:""}</div>`:""}
+    <div class="tq-mesa n${n}">${ord.map(seat=>{const dd=tqDuelo(s,seat);return`<div class="tq-row ${me>=0&&seat%2===myT?"amigo":""} ${pica&&me>=0&&!d.seats.includes(seat)?"otro":""}"><div class="tq-who ${!dd.pend&&dd.fase==="mano"&&s.fase==="mano"&&dd.turn===seat?"turn":""}"><i>${tqAvHTML(s.seats[seat].emoji,s.seats[seat].av)}</i><span><b>${nm(seat)}</b><small>${pica&&me>=0&&seat===rival?"🗡️ tu rival":s.dealer===seat?"🃏 reparte":dd.mano===seat?"✋ es mano":n>=4&&me>=0&&seat%2===myT&&seat!==me?"🤝 compañero":""}</small>${seat!==me&&s.fase==="mano"?`<span class="tq-backs">${"<i></i>".repeat(3-s.mesa[seat].length)}</span>`:""}</span>${s.bub&&s.bub.s===seat?`<em class="tq-bub">${TQ_TXT[s.bub.k]}</em>`:""}</div>${[0,1,2].map(b=>cell(seat,b)).join("")}</div>`}).join("")}
       <div class="tq-row tq-foot"><span></span>${[0,1,2].map(bz).join("")}</div></div>
     ${status?`<div class="tq-status">${status}</div>`:""}${envTxt||nivTxt?`<div class="tq-info">${[nivTxt,envTxt].filter(Boolean).join(" · ")}</div>`:""}
     ${overH}${pendH}
-    ${me>=0&&!over?`<div class="tq-hand">${h.map(cd=>tqCard(cd,(cd===c.sel&&L.jugar?"sel ":"")+(L.jugar?"":"dis"))).join("")}</div>${s.baza===0&&s.env.estado==="libre"&&!fin&&o.length?`<div class="tq-tanto">Tu envido: <b>${tqTanto(o)}</b>${s.conFlor&&tqFlor(o)?` · 🌼 <b>¡tenés flor!</b>`:""}</div>`:""}`:me<0?`<p class="hint">👀 Estás mirando la mesa</p>`:""}
+    ${me>=0&&!over?`<div class="tq-hand">${h.map(cd=>tqCard(cd,(cd===c.sel&&L.jugar?"sel ":"")+(L.jugar?"":"dis"))).join("")}</div>${d.baza===0&&d.env.estado==="libre"&&!fin&&o.length?`<div class="tq-tanto">Tu envido: <b>${tqTanto(o)}</b>${s.conFlor&&tqFlor(o)?` · 🌼 <b>¡tenés flor!</b>`:""}</div>`:""}`:me<0?`<p class="hint">👀 Estás mirando la mesa</p>`:""}
     ${bar}`;
   tqMusBind(st);tqOidoBind(st);
   st.querySelectorAll(".tq-hand .tcard").forEach(el=>el.onclick=()=>{if(!L.jugar)return;const cd=el.dataset.c;if(c.sel===cd)c.send({t:"jugar",c:cd});else{click();c.setSel(cd)}});
@@ -459,10 +478,10 @@ function tqSonidos(s,seen,me,{local=false,host=false}={}){
       case "envido":bigNotice("🎯",`Envido para ${esc(nm(e.s))}`,`${e.tanto} de envido · +${e.pts}`,3200);
         if(local){if(e.s!==me)J("truco_t_"+e.tanto,e.s);else if(e.ls>=0)J("truco_buenas",e.ls)}break;
       case "florres":bigNotice("🌼",`Flor para ${esc(nm(e.s))}`,e.why==="achico"?"Se achicaron · +4":e.why==="flor"?`+${e.pts}`:`${e.val} de flor · +${e.pts}`,3200);break;
-      case "fin":if(local&&juance>=0){if(e.w===juance%2&&Math.random()<.6)J("truco_mano_gana",juance);else if(e.w!==juance%2&&Math.random()<.5)J("truco_mano_pierde",juance)}else ding();break;
+      case "fin":if(local&&juance>=0&&(!e.seats||e.seats.includes(juance))){if(e.w===juance%2&&Math.random()<.6)J("truco_mano_gana",juance);else if(e.w!==juance%2&&Math.random()<.5)J("truco_mano_pierde",juance)}else ding();break;
       case "buenas":if(local||host)N("truco_buenas15");break;
       case "partida":fanfare();confetti(160);if(local&&juance>=0)J(e.w===me%2?"truco_juance_pierde":"truco_juance_gana",juance);else if(host)N("truco_partida");break;
-      case "reparte":noise(.22,.1);break}});
+      case "reparte":noise(.22,.1);if(e.pica){bigNotice("🗡️","¡Pica pica!","Cada uno mano a mano con el de enfrente",3200);if(local||host)N("truco_pica")}break}});
   voces.forEach((v,i)=>{const f=()=>{const txt=tqVoz(v.k);if(v.seat!=null)tqDice(txt,s.seats[v.seat])};i?later(f,i*1500):f()});
   return last}
 
@@ -470,15 +489,17 @@ function tqSonidos(s,seen,me,{local=false,host=false}={}){
 function trucoStart(st){tqAmbiente();const r=G.trucoRole||"local";if(r==="host")return tqHostSetup(st);if(r==="join")return tqJoin(st);return tqLocalSetup(st)}
 function tqOpcionesHTML(cfg){return`<div class="box"><div class="h3" style="margin:0 0 8px">¿De a cuántos?</div><div class="seg" id="tqN">${[2,4,6].map(v=>`<button data-v="${v}" class="${cfg.n===v?"on":""}">${v===2?"Mano a mano":"De a "+v}</button>`).join("")}</div>
     <div class="h3" style="margin:14px 0 8px">¿Se juega con flor?</div><div class="seg" id="tqF"><button data-v="0" class="${cfg.flor?"":"on"}">Sin flor</button><button data-v="1" class="${cfg.flor?"on":""}">🌼 Con flor</button></div>
-    <p class="hint" style="text-align:left;margin-top:8px">${cfg.flor?"Flor: 3 cartas del mismo palo. Vale 3, y si el otro también tiene: contra flor, al resto o «con flor me achico».":"Sin flor: solo envido y truco."}</p></div>`}
-function tqOpcionesBind(cfg,redraw){$$("#tqN button").forEach(b=>b.onclick=()=>{cfg.n=+b.dataset.v;click();redraw()});$$("#tqF button").forEach(b=>b.onclick=()=>{cfg.flor=b.dataset.v==="1";click();redraw()})}
+    <p class="hint" style="text-align:left;margin-top:8px">${cfg.flor?"Flor: 3 cartas del mismo palo. Vale 3, y si el otro también tiene: contra flor, al resto o «con flor me achico».":"Sin flor: solo envido y truco."}</p>
+    ${cfg.n===6?`<div class="h3" style="margin:14px 0 8px">¿Con pica pica?</div><div class="seg" id="tqP"><button data-v="0" class="${cfg.pica?"":"on"}">Sin pica pica</button><button data-v="1" class="${cfg.pica?"on":""}">🗡️ Con pica pica</button></div>
+    <p class="hint" style="text-align:left;margin-top:8px">${cfg.pica?"Desde los 5 puntos hasta faltando 5, se alterna: una mano redonda (los 6) y una de pica pica, donde cada uno juega mano a mano con el de enfrente y los puntos van al equipo.":"Todas las manos se juegan redondas, los 6 juntos."}</p>`:""}</div>`}
+function tqOpcionesBind(cfg,redraw){$$("#tqN button").forEach(b=>b.onclick=()=>{cfg.n=+b.dataset.v;click();redraw()});$$("#tqF button").forEach(b=>b.onclick=()=>{cfg.flor=b.dataset.v==="1";click();redraw()});$$("#tqP button").forEach(b=>b.onclick=()=>{cfg.pica=b.dataset.v==="1";click();redraw()})}
 
 /* ---------- Contra Juance, el gaucho del celu (sin internet) ---------- */
 const TQ_BOTS=[{nombre:"Doña Rosa",emoji:"g4"},{nombre:"El Tano",emoji:"g2"},{nombre:"La Negra",emoji:"g6"},{nombre:"Don Ramón",emoji:"g5"}];
 function tqLocalSetup(st){
   if(G.tqNew){G.tqNew=false;return tqLocal(st,store.get("truco.localcfg",{n:2,meta:15,flor:false}))}
-  const cfg=Object.assign({n:2,flor:false},store.get("truco.localcfg",{}));let av=tqMiAv();
-  const sv=store.get("truco.local",null),seguir=sv&&sv.fase&&sv.fase!=="partida"&&sv.hands;
+  const cfg=Object.assign({n:2,flor:false,pica:true},store.get("truco.localcfg",{}));let av=tqMiAv();
+  const sv=store.get("truco.local",null),seguir=sv&&sv.fase&&sv.fase!=="partida"&&sv.hands&&sv.duelos;
   const draw=()=>{st.innerHTML=`<div class="top">${tqMusBtn()}</div><div class="jhead"><div class="k">🃏 Truco · sin internet</div><h2>Vos contra Juance</h2></div>
     <div class="tq-juance">${TQ_JUANCE}<p>${cfg.n===2?"¡Siéntese, paisano! ¿Cómo lo jugamos?":`¡Arrimen las sillas! Jugás con ${cfg.n===4?"Doña Rosa":"Doña Rosa y La Negra"} contra mi gente.`}</p></div>
     ${tqOpcionesHTML(cfg)}
@@ -487,26 +508,29 @@ function tqLocalSetup(st){
     <div class="row2"><button class="btn" id="tq15">A 15</button><button class="btn ghost" id="tq30">A 30</button></div>
     <p class="hint">A 30 se juega con malas y buenas.</p>`;
     tqMusBind(st);tqOpcionesBind(cfg,draw);tqPaisanoBind(v=>{av=v;store.set("truco.av",v)});
-    if(seguir)$("#tqSeg").onclick=()=>{click();tqLocal(st,{n:sv.n,meta:sv.meta,flor:sv.conFlor},sv)};
-    const go=meta=>()=>{click();store.set("truco.av",av);const c={n:cfg.n,meta,flor:cfg.flor};store.set("truco.localcfg",c);tqLocal(st,c)};
+    if(seguir)$("#tqSeg").onclick=()=>{click();tqLocal(st,{n:sv.n,meta:sv.meta,flor:sv.conFlor,pica:sv.pica},sv)};
+    const go=meta=>()=>{click();store.set("truco.av",av);const c={n:cfg.n,meta,flor:cfg.flor,pica:cfg.n===6&&cfg.pica};store.set("truco.localcfg",c);tqLocal(st,c)};
     $("#tq15").onclick=go(15);$("#tq30").onclick=go(30)};
   draw();
 }
 function tqLocal(st,cfg,resume){
   const run=RUN,JU={nombre:"Juance",emoji:"🤠",av:"juance"},n=cfg.n||2;
   const seats=[{nombre:"Vos",emoji:tqMiAv()},JU,...TQ_BOTS].slice(0,n);
-  let s=resume||tqNueva(n,cfg.meta,seats,0,cfg.flor);s.seats=seats;
+  let s=resume||tqNueva(n,cfg.meta,seats,0,cfg.flor,cfg.pica);s.seats=seats;
   let seen=resume?s.evId:Math.max(0,s.evId-1),sel=null,tok=0;
   if(!resume)later(()=>{if(run===RUN)tqDice(tqVoz("truco_hola"),JU)},500);
   const save=()=>store.set("truco.local",s);
   // ¿quién del celu tiene que jugar o responder ahora? (si le cantan a tu equipo, respondés vos)
-  const actor=()=>{if(s.fase!=="mano")return-1;const p=s.pend;
-    if(p){if(p.resp===0)return-1;const cs=[...Array(s.n).keys()].filter(i=>i%2===p.resp);
-      if(p.k==="flor"){const f=cs.find(i=>tqFlor(s.orig[i]));if(f!=null)return f}
-      const fl=cs.find(i=>tqLegal(s,i).flor);return fl!=null?fl:cs[0]}
-    return s.turn!==0?s.turn:-1};
+  const actor=()=>{if(s.fase!=="mano")return-1;
+    for(const d of s.duelos){if(d.fase!=="mano")continue;const p=d.pend;
+      if(p){if(p.resp===0&&d.seats.includes(0))continue; // si le cantan a tu equipo y estás en ese duelo, respondés vos
+        const cs=d.seats.filter(i=>i%2===p.resp&&i!==0);if(!cs.length)continue;
+        if(p.k==="flor"){const f=cs.find(i=>tqFlor(s.orig[i]));if(f!=null)return f}
+        const fl=cs.find(i=>tqLegal(s,i).flor);return fl!=null?fl:cs[0]}
+      if(d.turn!==0)return d.turn}
+    return-1};
   const render=()=>{if(run!==RUN||!st.isConnected)return;tqView(st,{pub:s,me:0,hand:{h:s.hands[0],o:s.orig[0]},sel,send:a=>act(0,a),setSel:cd=>{sel=cd;render()},
-    onRevancha:()=>{s=tqNueva(n,cfg.meta,seats,s.evId,cfg.flor);seen=s.evId-1;sel=null;flow()}})};
+    onRevancha:()=>{s=tqNueva(n,cfg.meta,seats,s.evId,cfg.flor,cfg.pica);seen=s.evId-1;sel=null;flow()}})};
   const flow=()=>{seen=tqSonidos(s,seen,0,{local:true});save();render();const t=++tok;
     if(s.fase==="mano"){const a=actor();if(a>0)later(()=>{if(t!==tok||run!==RUN)return;const x=tqBot(s,a);if(x&&tqAccion(s,a,x))flow()},800+Math.random()*700)}
     else if(s.fase==="fin")later(()=>{if(t!==tok||run!==RUN)return;tqRepartir(s);sel=null;flow()},3400)};
@@ -524,8 +548,8 @@ function tqError(st,e){const msg=String(e&&(e.code||e.message)||e);
 
 /* ---------- En vivo: el que arma la mesa (árbitro) ---------- */
 function tqHostSetup(st){
-  const cfg=Object.assign({n:2,meta:15,flor:false},store.get("truco.cfg",{}));let av=tqMiAv();
-  const sv=store.get("truco.host",null),seguir=sv&&sv.s&&Date.now()-sv.t<6*3600e3&&sv.s.fase!=="partida";
+  const cfg=Object.assign({n:2,meta:15,flor:false,pica:true},store.get("truco.cfg",{}));let av=tqMiAv();
+  const sv=store.get("truco.host",null),seguir=sv&&sv.s&&sv.s.duelos&&Date.now()-sv.t<6*3600e3&&sv.s.fase!=="partida";
   const draw=()=>{const nom=$("#jn")?$("#jn").value:null;st.innerHTML=`<div class="top">${tqMusBtn()}</div><div class="jhead"><div class="k">🃏 Truco en vivo</div><h2>Armá la mesa</h2><p>Cada uno juega desde su celu, con sus cartas</p></div>
     ${seguir?`<button class="btn light" id="tqSeg">▶ Seguir la mesa ${sv.code} (${sv.s.pts[0]} a ${sv.s.pts[1]})</button>`:""}
     ${tqOpcionesHTML(cfg)}
@@ -537,7 +561,7 @@ function tqHostSetup(st){
     tqPaisanoBind(v=>{av=v});
     if(seguir)$("#tqSeg").onclick=()=>{click();tqHost(st,sv.cfg,sv.nombre,sv.emoji,sv)};
     $("#tqGo").onclick=()=>{const nom=$("#jn").value.trim();if(!nom){toast("Poné tu nombre 🙂");$("#jn").focus();return}
-      store.set("bingo.nombre",nom);store.set("truco.av",av);store.set("truco.cfg",cfg);click();tqHost(st,{n:cfg.n,meta:cfg.meta,flor:!!cfg.flor},nom,av)}};
+      store.set("bingo.nombre",nom);store.set("truco.av",av);store.set("truco.cfg",cfg);click();tqHost(st,{n:cfg.n,meta:cfg.meta,flor:!!cfg.flor,pica:cfg.n===6&&!!cfg.pica},nom,av)}};
   draw();
 }
 async function tqHost(st,cfg,nombre,emoji,resume){
@@ -559,13 +583,13 @@ async function tqHost(st,cfg,nombre,emoji,resume){
     update(room,upd).catch(()=>toast("⚠️ Se cortó internet: la mesa no se actualizó"));store.set("truco.host",{code,cfg,nombre,emoji,s,t:Date.now()})};
   let lastAcc=s&&s.lastAcc||"";
   const render=()=>{if(run!==RUN||!st.isConnected)return;if(!s)return lobby();
-    tqView(st,{pub:s,me:0,hand:{h:s.hands[0],o:s.orig[0]},sel,code,send:a=>apply(0,a),setSel:cd=>{sel=cd;render()},onRevancha:()=>{s=tqNueva(cfg.n,cfg.meta,s.seats,s.evId,cfg.flor);s.lastAcc=lastAcc;sel=null;say("truco_arranca");after()}})};
+    tqView(st,{pub:s,me:0,hand:{h:s.hands[0],o:s.orig[0]},sel,code,send:a=>apply(0,a),setSel:cd=>{sel=cd;render()},onRevancha:()=>{s=tqNueva(cfg.n,cfg.meta,s.seats,s.evId,cfg.flor,cfg.pica);s.lastAcc=lastAcc;sel=null;say("truco_arranca");after()}})};
   const after=()=>{publish();seen=tqSonidos(s,seen,0,{host:true});render();const t=++tok;
     if(s.fase==="fin")later(()=>{if(t!==tok||run!==RUN||s.fase!=="fin")return;tqRepartir(s);sel=null;after()},4200)};
   const apply=(seat,a)=>{if(!s||!tqAccion(s,seat,a))return;if(seat===0&&a.t==="jugar")sel=null;after()};
   const lobby=()=>{const ord=order(),pl=ord.map(u=>players[u]).filter(Boolean),n=cfg.n;
     st.innerHTML=`<div class="top">${tqMusBtn()}<div class="pill live">Mesa en vivo</div></div>
-      <div class="jhead"><div class="k">🃏 Truco ${TQ_NJ[n]} · a ${cfg.meta} · ${cfg.flor?"con flor 🌼":"sin flor"}</div><h2>¡Arrimen las sillas!</h2><p>Abran La Juntada → Truco → <b>Unirme a una mesa</b></p></div>
+      <div class="jhead"><div class="k">🃏 Truco ${TQ_NJ[n]} · a ${cfg.meta} · ${cfg.flor?"con flor 🌼":"sin flor"}${cfg.pica?" · pica pica 🗡️":""}</div><h2>¡Arrimen las sillas!</h2><p>Abran La Juntada → Truco → <b>Unirme a una mesa</b></p></div>
       <div class="qrbox"><div id="qr"></div><div><div class="k2">Código de la mesa</div><div class="bigcode" style="font-size:44px">${code}</div></div></div>
       <div class="sech"><b>${n===2?"Jugadores":"Equipos"}</b><span>${Math.min(pl.length,n)}/${n}</span></div>
       <div class="tq-seats">${Array.from({length:n},(_,i)=>{const u=ord[i],x=u&&players[u];return`<div class="tq-seat ${x?"":"libre"} ${n>2?(i%2?"eqB":"eqA"):""}"><i>${x?tqAvHTML(x.emoji):"🪑"}</i><b>${x?esc(x.nombre)+(u===F.uid?" (vos)":""):"Silla libre"}</b><small>${n>2?(i%2?"Equipo B":"Equipo A"):""}</small></div>`}).join("")}</div>
@@ -574,7 +598,7 @@ async function tqHost(st,cfg,nombre,emoji,resume){
       <div class="spacer"></div><div class="cta"><button class="btn" id="tqStart" ${pl.length>=n?"":"disabled"}>${pl.length>=n?"🃏 ¡A repartir!":`Faltan ${n-pl.length}`}</button></div>`;
     tqMusBind(st);if($("#tqRot"))$("#tqRot").onclick=()=>{rot++;click();lobby()};
     $("#tqStart").onclick=()=>{const o=order().slice(0,n);if(o.length<n)return;
-      s=tqNueva(n,cfg.meta,o.map(u=>({uid:u,nombre:players[u].nombre,emoji:players[u].emoji})),0,cfg.flor);s.lastAcc=lastAcc;seen=s.evId-1;say("truco_arranca");after();tqOido(true)};
+      s=tqNueva(n,cfg.meta,o.map(u=>({uid:u,nombre:players[u].nombre,emoji:players[u].emoji})),0,cfg.flor,cfg.pica);s.lastAcc=lastAcc;seen=s.evId-1;say("truco_arranca");after();tqOido(true)};
     loadQR().then(()=>{if(!$("#qr"))return;const q=qrcode(0,"M");q.addData(`https://jvsystems.com.ar/juegos/?truco=${code}`);q.make();$("#qr").innerHTML=q.createSvgTag({cellSize:5,margin:2,scalable:true})}).catch(()=>{if($("#qr"))$("#qr").innerHTML=`<div class="hint">QR no disponible: usen el código</div>`})};
   const known=new Set();
   LIVE.push(onValue(R("jugadores"),snap=>{players=snap.val()||{};Object.keys(players).forEach(u=>{if(!known.has(u)){known.add(u);if(!s&&u!==F.uid){tone(880,.1,"triangle",.12);vib(20)}}});if(!s)lobby()}));
