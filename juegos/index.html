@@ -54,13 +54,16 @@ button{font-family:inherit;touch-action:manipulation;cursor:pointer;color:inheri
 .iconbtn{margin-left:auto;width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:var(--glass);font-size:18px;backdrop-filter:blur(8px)}
 
 /* ---------- Hero con ruleta ---------- */
-.hero{position:relative;border:1px solid var(--line);background:linear-gradient(160deg,rgba(22,42,80,.85),rgba(7,16,29,.55));border-radius:30px;padding:20px 18px 16px;overflow:hidden;box-shadow:0 30px 60px -40px #000}
+.hero{position:relative;border:1px solid var(--line);background:linear-gradient(160deg,rgba(22,42,80,.85),rgba(7,16,29,.55));border-radius:26px;padding:12px 14px 12px;overflow:hidden;box-shadow:0 30px 60px -40px #000}
 .hero h1{font:800 clamp(28px,8.4vw,38px)/1.02 var(--disp);margin:0;letter-spacing:-.025em}
 .hero h1 em{font-style:normal;color:#ffa31a;text-shadow:0 0 24px rgba(255,140,0,.45)}
 .hero p{color:var(--muted);margin:8px 0 0;font-size:15px;line-height:1.4}
 .stats{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 .stat{font-size:12px;font-weight:700;border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:99px;padding:6px 10px;color:#c9d6ea}
-.wheelWrap{position:relative;width:min(300px,76vw);aspect-ratio:1;margin:20px auto 6px}
+.wheelWrap{position:relative;width:clamp(200px,min(72vw,calc(100dvh - 420px)),300px);aspect-ratio:1;margin:10px auto 2px}
+.hhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.hhead b{font:800 20px/1.1 var(--disp);letter-spacing:-.02em}.hhead b em{font-style:normal;color:#ffa31a}
+.hhead span{font-size:12.5px;color:var(--muted)}
 #wheel{width:100%;height:100%;touch-action:none;cursor:grab;filter:drop-shadow(0 20px 30px rgba(0,0,0,.55));display:block}
 #wheel:active{cursor:grabbing}
 .pointer{position:absolute;left:50%;top:-10px;width:28px;height:34px;margin-left:-14px;z-index:3;transform-origin:50% 6px}
@@ -398,16 +401,16 @@ body.gated .app{visibility:hidden}
 .ffan .naipe:nth-child(1){transform:rotate(-22deg) translateX(-6px)}.ffan .naipe:nth-child(3){transform:rotate(22deg) translateX(6px)}
 /* los dos destacados, uno al lado del otro y compactos */
 .feats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.feats .feat{padding:12px 10px;border-radius:22px;gap:6px;align-items:center;text-align:center;margin:0}
+.feats .feat{padding:10px 9px;border-radius:20px;gap:5px;align-items:center;text-align:center;margin:0}
 .feats .fbadge{align-self:center;font-size:9.5px;padding:4px 8px;letter-spacing:.08em}
-.feats .ficon{height:60px;display:grid;place-items:center}
-.feats .fball{width:56px;height:56px}.feats .fball span{font-size:17px}
-.feats .ffan{width:66px;height:60px}.feats .ffan .naipe{width:31px;left:17px;top:4px}
-.feats .ftit{display:block;font:800 19px/1.05 var(--disp);letter-spacing:-.02em}
-.featT .ftit{font:400 23px/1 'Rye',Georgia,serif;color:#f6d77a;text-shadow:0 2px 0 #2a1608}
-.feats .fsub{display:block;font-size:12px;line-height:1.3;color:#3b2500;min-height:31px}.featT .fsub{color:#f0d9b0}
-.feats .fcta{grid-template-columns:1fr;gap:6px;width:100%}
-.feats .fgo{font-size:13.5px;padding:9px 4px;border-radius:12px}
+.feats .ficon{height:46px;display:grid;place-items:center}
+.feats .fball{width:44px;height:44px}.feats .fball span{font-size:14px}
+.feats .ffan{width:54px;height:46px}.feats .ffan .naipe{width:25px;left:14px;top:2px}
+.feats .ftit{display:block;font:800 17px/1.05 var(--disp);letter-spacing:-.02em}
+.featT .ftit{font:400 20px/1 'Rye',Georgia,serif;color:#f6d77a;text-shadow:0 2px 0 #2a1608}
+.feats .fsub{display:block;font-size:11px;line-height:1.25;color:#3b2500}.featT .fsub{color:#f0d9b0}
+.feats .fcta{grid-template-columns:1fr;gap:5px;width:100%}
+.feats .fgo{font-size:12.5px;padding:7px 4px;border-radius:11px}
 .ayuda-intro #iRules{order:1}.ayuda-intro .spacer,.ayuda-intro .cta{order:2}
 .ayuda{border:1px dashed var(--line);border-radius:18px;padding:12px 14px}
 .ayuda summary{cursor:pointer;font-weight:800;color:var(--muted);list-style:none;text-align:center}
@@ -497,27 +500,25 @@ body.tq-on .ayuda{border-color:#8a6238;background:rgba(20,10,4,.45)}body.tq-on .
         <span class="fbadge">⭐ Destacado</span>
         <div class="ficon"><div class="fball"><span>47</span></div></div>
         <b class="ftit">Bingo en vivo</b>
-        <small class="fsub">Mateo canta y cada uno marca en su celu</small>
+        <small class="fsub">Cada uno marca en su celu</small>
         <div class="fcta"><span class="fgo" data-r="host">🎤 Crear sala</span><span class="fgo alt" data-r="join">🎟️ Unirme</span></div>
       </button>
       <button class="feat featT" id="featT">
         <span class="fbadge">⭐ Destacado</span>
         <div class="ficon"><div class="ffan" id="ffan"></div></div>
         <b class="ftit">Truco</b>
-        <small class="fsub">Con flor, pica pica y cantás con tu voz</small>
+        <small class="fsub">Con flor y cantás con tu voz</small>
         <div class="fcta"><span class="fgo" data-r="local">🤠 Contra Juance</span><span class="fgo alt" data-r="vivo">🎤 En vivo</span></div>
       </button>
     </div>
     <div class="hero">
-      <h1>¿A qué jugamos <em>hoy?</em></h1>
-      <p>Juegos de siempre y de ahora en un solo celu. Girá la ruleta o elegí abajo.</p>
-      <div class="stats"><span class="stat" id="nJuegos">🎲 15 juegos</span><span class="stat">👥 1 a 20</span><span class="stat">🎤 Jurado por voz</span><span class="stat">📴 Sin internet</span></div>
+      <div class="hhead"><b>¿A qué jugamos <em>hoy?</em></b><span>Girá la ruleta o elegí abajo 👇</span></div>
       <div class="wheelWrap">
         <svg class="pointer" id="pointer" viewBox="0 0 28 34"><path d="M14 34 L2 8 Q0 2 6 2 L22 2 Q28 2 26 8 Z" fill="url(#pg)"/><defs><linearGradient id="pg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffb800"/><stop offset="1" stop-color="#ff8c00"/></linearGradient></defs></svg>
         <svg id="wheel" viewBox="0 0 300 300"></svg>
         <button class="hub" id="hub" aria-label="Girar la ruleta"><img src="../jvs-icon.png" alt=""><span>GIRAR</span></button>
       </div>
-      <div class="whint">Tocá el centro o deslizá la ruleta con el dedo 👆</div>
+
     </div>
 
     <div class="install" id="install" hidden>
@@ -777,7 +778,7 @@ function renderGrid(){
 $$("#fPlayers button").forEach(b=>b.onclick=()=>{F.players=b.dataset.v;$$("#fPlayers button").forEach(x=>x.classList.toggle("on",x===b));click();renderGrid()});
 $$("#fType .chip").forEach(b=>b.onclick=()=>{F.type=b.dataset.v;$$("#fType .chip").forEach(x=>x.classList.toggle("on",x===b));click();renderGrid()});
 renderGrid();
-$("#nJuegos").textContent=`🎲 ${IDS.length} juegos`;$("#nMas").textContent=IDS.length-2;
+if($("#nJuegos"))$("#nJuegos").textContent=`🎲 ${IDS.length} juegos`;$("#nMas").textContent=IDS.length-2;
 
 /* ======================= INTRO ======================= */
 function openGame(id){
