@@ -396,6 +396,12 @@ body.gated .app{visibility:hidden}
 .ffan{position:relative;width:86px;height:80px;flex:none}
 .ffan .naipe{position:absolute;width:42px;height:auto;left:22px;top:6px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5));transform-origin:50% 100%}
 .ffan .naipe:nth-child(1){transform:rotate(-22deg) translateX(-6px)}.ffan .naipe:nth-child(3){transform:rotate(22deg) translateX(6px)}
+.ayuda-intro #iRules{order:1}.ayuda-intro .spacer,.ayuda-intro .cta{order:2}
+.ayuda{border:1px dashed var(--line);border-radius:18px;padding:12px 14px}
+.ayuda summary{cursor:pointer;font-weight:800;color:var(--muted);list-style:none;text-align:center}
+.ayuda summary::-webkit-details-marker{display:none}
+.ayuda[open] summary{margin-bottom:12px;color:var(--text)}
+body.tq-on .ayuda{border-color:#8a6238;background:rgba(20,10,4,.45)}body.tq-on .ayuda summary{color:#f6d77a;font-family:'Rye',Georgia,serif;font-weight:400;font-size:17px}
 .gcard.star{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;column-gap:14px;row-gap:6px;align-items:center;background:linear-gradient(135deg,rgba(255,184,0,.22),rgba(255,140,0,.06));border-color:rgba(255,184,0,.55)}
 .gcard.star .gicon{width:64px;height:64px;font-size:36px;flex:none}
 .gcard.star .gicon{grid-row:1/3}
@@ -521,7 +527,7 @@ body.gated .app{visibility:hidden}
       <h1 id="iN"></h1><div class="tagl" id="iT"></div>
       <div class="ipills" id="iP"></div>
     </div>
-    <div class="h3">Cómo se juega</div>
+    <div class="h3" id="iRulesH">Cómo se juega</div>
     <div class="steps" id="iRules"></div>
     <div id="iJury"></div>
     <div id="iOpts"></div>
@@ -764,7 +770,9 @@ function openGame(id){
   stopAll();keepAwake(false);G.id=id;const g=GAMES[id];setColor(g.color);
   $("#iE").textContent=g.e;$("#iN").textContent=g.n;$("#iT").textContent=g.tag;
   $("#iP").innerHTML=`<span>${g.era==="siempre"?"👵 De siempre":"📱 De ahora"}</span>`+pills(g)+(g.top?`<span>🔥 Top #${g.top}</span>`:"");
-  $("#iRules").innerHTML=g.rules.map(r=>`<div class="stepi"><span>${r}</span></div>`).join("");
+  const pasos=g.rules.map(r=>`<div class="stepi"><span>${r}</span></div>`).join("");
+  $("#intro").classList.toggle("ayuda-intro",!!g.dest);$("#iRulesH").hidden=!!g.dest;
+  $("#iRules").innerHTML=g.dest?`<details class="ayuda"><summary>❓ Cómo se juega</summary><div class="steps">${pasos}</div></details>`:pasos;
   const j=$("#iJury");j.innerHTML="";
   if(g.jury){
     if(SR){j.innerHTML=`<div class="jury"><div class="je">🧑‍⚖️</div><div><b>Jurado por voz</b><small>El celu escucha y corrige. La primera vez te pide permiso para usar el micrófono.</small></div><button class="sw ${S.jury?"on":""}" id="jsw" aria-label="Jurado por voz"></button></div>`;
