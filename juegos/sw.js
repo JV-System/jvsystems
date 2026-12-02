@@ -1,9 +1,9 @@
 /* La Juntada · service worker: guarda la app en el celu para jugar sin internet.
    Cuando cambies index.html, contenido.js o diccionario.js, subí el número de VERSION
    para que los celus que ya la tienen descarguen la versión nueva. */
-const VERSION = "juntada-v31";
+const VERSION = "juntada-v32";
 importScripts("voz/lista.js"); // define self.VOZ con los audios de la voz uruguaya
-const CORE = ["./", "./index.html", "./contenido.js", "./diccionario.js", "./bingo-vivo.js", "./truco-arte.js", "./truco.js", "./voz/lista.js", "./manifest.webmanifest", "../jvs-icon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png", "./icons/favicon-64.png", "./icons/icono.svg"]
+const CORE = ["./", "./index.html", "./contenido.js", "./diccionario.js", "./bingo-vivo.js", "./truco-arte.js", "./truco.js", "./contrabando.js", "./voz/lista.js", "./manifest.webmanifest", "../jvs-icon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png", "./icons/favicon-64.png", "./icons/icono.svg"]
   .concat(Object.values(self.VOZ || {}).map(f => "./voz/" + f));
 
 self.addEventListener("install", e => {

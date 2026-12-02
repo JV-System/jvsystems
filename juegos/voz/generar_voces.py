@@ -151,6 +151,12 @@ for k, v in TQJ["yo"].items():
 for k, v in TQF.items():
     frase(k, *(v if isinstance(v, list) else [v]))
 
+# ---------- Contrabando (frases en contrabando.js, entre // <FRASES> y // </FRASES>) ----------
+cb = open(os.path.join(JUEGOS, "contrabando.js"), encoding="utf-8").read().split("// <FRASES>")[1].split("// </FRASES>")[0]
+cb = cb.split(chr(10), 1)[1]
+for k, v in json.loads(subprocess.check_output(["node", "-e", cb + ";process.stdout.write(JSON.stringify(CB_FRASES))"], text=True, encoding="utf-8")).items():
+    frase(k, *(v if isinstance(v, list) else [v]))
+
 async def una(sem, clave, texto):
     destino = os.path.join(AQUI, clave + ".mp3")
     async with sem:
