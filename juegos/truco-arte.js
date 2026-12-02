@@ -166,9 +166,12 @@ function tqPaso(i,t){const bar=(i>>3)%16,st=i%8,ch=TQ_COMP[bar];
   if(st===2||st===5||st===7)TQ_ACORDE[ch].forEach((f,k)=>tqNota(f,t+k*.014,st===7?.07:.12,.5));
   const m=TQ_MELO[bar].find(x=>x[0]===st);if(m&&(i>>7)%2===0||m&&bar>=8)tqNota(m[1],t+.004,.34,.7)}
 const tqMusOn=()=>TQM.on&&S.sound;
+// Volumen de la milonga: bajita de fondo, y más bajita todavía mientras el micrófono escucha (así entiende mejor lo que cantás)
+const tqMusVol=()=>typeof TQO!=="undefined"&&TQO.e?.045:.09;
+function tqMusAjustar(){if(!TQM.out)return;try{const a=ac();TQM.out.gain.setTargetAtTime(tqMusVol(),a.currentTime,.25)}catch(e){}}
 function tqMusStop(){if(TQM.tid){clearInterval(TQM.tid);TQM.tid=null}}
 function tqMusica(on){if(!on){tqMusStop();return}if(!tqMusOn()||TQM.tid)return;const a=ac();
-  if(!TQM.out){const g=a.createGain(),lp=a.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3200;g.gain.value=.17;g.connect(lp);lp.connect(a.destination);TQM.out=g}
+  if(!TQM.out){const g=a.createGain(),lp=a.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3200;g.gain.value=tqMusVol();g.connect(lp);lp.connect(a.destination);TQM.out=g}
   const sem=60/94/4;TQM.next=a.currentTime+.15;TQM.step=0;
   TQM.tid=setInterval(()=>{if(!tqMusOn()){tqMusStop();return}if(TQM.next<a.currentTime)TQM.next=a.currentTime+.05;while(TQM.next<a.currentTime+.35){tqPaso(TQM.step,TQM.next);TQM.next+=sem;TQM.step++}},90)}
 // al salir del juego: se apaga la música y vuelve el fondo normal

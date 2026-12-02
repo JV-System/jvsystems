@@ -426,7 +426,7 @@ function tqOidoAplica(best,txt){const c=TQO.ctx;if(!c||!c.L)return false;
   const act=best.a.t==="truco"?{t:"truco"}:best.a;
   const k=JSON.stringify(act);if(k===TQO.ult&&Date.now()-TQO.ultT<2500)return true;TQO.ult=k;TQO.ultT=Date.now();TQO.dudoso=null;
   tqEco(`🎤 «${esc(txt.trim())}» → <b>${TQ_NOMBRE[best.k]}</b>`,2400);vib(25);c.send(act);return true}
-function tqOidoPill(){$$(".tq-oido").forEach(b=>{b.classList.toggle("vivo",!!TQO.e);b.classList.toggle("apag",!TQO.on)});const el=$("#tqEco");if(el&&!el.classList.contains("vivo"))el.innerHTML=tqEcoBase()}
+function tqOidoPill(){if(typeof tqMusAjustar==="function")tqMusAjustar();$$(".tq-oido").forEach(b=>{b.classList.toggle("vivo",!!TQO.e);b.classList.toggle("apag",!TQO.on)});const el=$("#tqEco");if(el&&!el.classList.contains("vivo"))el.innerHTML=tqEcoBase()}
 function tqOido(on){if(!SR)return;
   if(!on){if(TQO.e){TQO.e.stop();TQO.e=null}tqOidoPill();return}
   if(TQO.e||!TQO.on){tqOidoPill();return}
