@@ -168,7 +168,7 @@ const TQ_FRASES={
 let tqUlt="";
 function tqVoz(key){const v=TQ_FRASES[key];if(v==null)return"";let k=key,txt=v;
   if(Array.isArray(v)){let i;do{i=Math.random()*v.length|0}while(v.length>1&&key+"__"+(i+1)===tqUlt);k=key+"__"+(i+1);txt=v[i]}
-  tqUlt=k;say(k);const a=typeof tqParse==="function"?tqParse(txt):null;if(a)TQO.bot={a,t:Date.now()};
+  tqUlt=k;say(k);const a=typeof tqEntender==="function"?tqParse(txt):null;if(a)TQO.bot={a,t:Date.now()};
   try{if(VOICE_A)VOICE_A.addEventListener("ended",()=>{if(TQO.bot)TQO.bot.t=Date.now()})}catch(e){}return txt}
 function tqDice(txt,quien,ms=2900){if(!txt)return;quien=quien||{av:"juance"};$$(".tq-dice").forEach(x=>x.remove());const d=document.createElement("div");d.className="tq-dice";
   d.innerHTML=`<p>${quien.av==="juance"?"":`<b>${esc(quien.nombre)}:</b> `}${esc(txt)}</p>${tqAvHTML(quien.emoji,quien.av)}`;document.body.appendChild(d);setTimeout(()=>d.classList.add("out"),ms);setTimeout(()=>d.remove(),ms+450)}
@@ -371,39 +371,61 @@ const TQ_NJ={2:"mano a mano",4:"de a 4 (parejas)",6:"de a 6 (tríos)"};
 // El celu escucha todo el tiempo y reacciona al toque (no espera a que termines la frase):
 // «truco», «quiero retruco», «vale cuatro», «envido», «real envido», «falta envido», «flor», «quiero», «no quiero», «me voy al mazo».
 // Para no confundirse con Juance: si lo que escucha es justo lo que Juance acaba de cantar, lo ignora.
-const TQO={on:store.get("truco.oido",true),e:null,ctx:null,ult:"",ultT:0,bot:null,err:""};
+const TQO={on:store.get("truco.oido",true),e:null,ctx:null,ult:"",ultT:0,bot:null,err:"",dudoso:null};
 const tqOidoOK=()=>!!SR&&navigator.onLine!==false;
-function tqParse(t){t=" "+norm(t)+" ";
-  if(/ no quier/.test(t))return{t:"noquiero"};
-  if(/flor/.test(t)&&/resto/.test(t))return{t:"resto"};
-  if(/contra ?flor/.test(t))return{t:"contraflor"};
-  if(/achic/.test(t))return{t:"achico"};
-  if(/ flor /.test(t))return{t:"flor"};
-  if(/falta (en|em|e)?vido|falta (en|em) ?bido/.test(t))return{t:"envido",k:"falta"};
-  if(/real (en|em|e)?vido|real (en|em) ?bido/.test(t))return{t:"envido",k:"real"};
-  if(/vale (cuatro|4)/.test(t))return{t:"truco",to:4};
-  if(/re ?truco/.test(t))return{t:"truco",to:3};
-  if(/ truco| truko| trucco/.test(t))return{t:"truco",to:2};
-  if(/(en|em)vido|en vido|embido|envidio/.test(t))return{t:"envido",k:"envido"};
-  if(/ quiero | kiero /.test(t))return{t:"quiero"};
-  if(/ al mazo | mazo /.test(t))return{t:"mazo"};
-  return null}
 const tqMismo=(a,b)=>a&&b&&a.t===b.t&&(a.k||"")===(b.k||"")&&(a.to||0)===(b.to||0);
 function tqEco(txt,ms=1800){const el=$("#tqEco");if(!el)return;el.innerHTML=txt;el.classList.add("vivo");clearTimeout(TQO.ecoT);TQO.ecoT=setTimeout(()=>{if($("#tqEco"))$("#tqEco").innerHTML=tqEcoBase();el.classList.remove("vivo")},ms)}
 const tqEcoBase=()=>!SR?"":!TQO.on?"🎤 Micrófono apagado: cantás con los botones":TQO.err?TQO.err:TQO.e?"🎤 Te escucho: decí «envido», «truco», «quiero»…":"🎤 Tocá acá para cantar con tu voz";
-function tqOidoAplica(a,txt){const c=TQO.ctx;if(!c||!c.L)return false;const L=c.L;let act=null;
+// ---- El "entendedor": relaciona lo que escuchó con el canto más parecido ----
+// 1) Pasa todo a cómo SUENA (v=b, z=s, qu=k, sin h…), así «el vino», «en vivo» o «embido» quedan cerca de «envido».
+// 2) Compara con frases típicas de cada canto, tolerando letras de más o de menos.
+// 3) Solo considera lo que se puede cantar en ese momento (si te cantaron truco, «quiero» es lo esperable).
+// 4) Aprende: si no te entendió y enseguida tocás el botón, la próxima vez esa frase ya vale.
+const TQ_CMD={
+  noquiero:{a:{t:"noquiero"},f:["no quiero","no kiero","no quiero nada","ni a palos","no quieres","no quiere","no te quiero"]},
+  quiero:{a:{t:"quiero"},f:["quiero","kiero","quiero nomas","dale quiero","quiere","quieres","acepto","si quiero"]},
+  truco:{a:{t:"truco",to:2},f:["truco","trucos","truko","te canto truco","truca","trucho"]},
+  retruco:{a:{t:"truco",to:3},f:["retruco","re truco","red truco","quiero retruco","retrucos","de truco"]},
+  vale4:{a:{t:"truco",to:4},f:["vale cuatro","quiero vale cuatro","vale cuarto","bale cuatro","vale 4"]},
+  envido:{a:{t:"envido",k:"envido"},f:["envido","en vivo","el vino","invito","bendito","envidio","envio","embido","en bido","te canto envido","envidia"]},
+  real:{a:{t:"envido",k:"real"},f:["real envido","real en vivo","real el vino","real"]},
+  falta:{a:{t:"envido",k:"falta"},f:["falta envido","falta en vivo","la falta","falta"]},
+  flor:{a:{t:"flor"},f:["flor","tengo flor","flora","flores","flo"]},
+  contraflor:{a:{t:"contraflor"},f:["contra flor","contraflor","contra flora","contra flores"]},
+  resto:{a:{t:"resto"},f:["contra flor al resto","al resto"]},
+  achico:{a:{t:"achico"},f:["con flor me achico","me achico","achico"]},
+  mazo:{a:{t:"mazo"},f:["me voy al mazo","al mazo","me voy al maso"],min:.86}};
+const TQ_DUDOSOS=new Set(["quiero","envido"]); // pueden seguir («quiero retruco», «envido… real envido»): esperan el final de la frase
+function tqFon(s){return norm(String(s).replace(/4/g," cuatro ")).replace(/qu/g,"k").replace(/c([ei])/g,"s$1").replace(/z/g,"s").replace(/c/g,"k").replace(/v/g,"b").replace(/w/g,"u").replace(/h/g,"").replace(/ll/g,"y").replace(/x/g,"ks").replace(/(.)\1+/g,"$1").replace(/\s+/g," ").trim()}
+function tqLev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const tqSim=(a,b)=>a&&b?1-tqLev(a,b)/Math.max(a.length,b.length):0;
+function tqPuntaje(f,fr){const w=f.split(" "),fw=fr.split(" ").length,fj=fr.replace(/ /g,"");let best=0;
+  for(let n=Math.max(1,fw-1);n<=fw+1;n++)for(let i=0;i+n<=w.length;i++)best=Math.max(best,tqSim(w.slice(i,i+n).join(""),fj));return best}
+const TQ_FON={};Object.entries(TQ_CMD).forEach(([k,c])=>TQ_FON[k]=c.f.map(tqFon));
+const tqAprendido=()=>store.get("truco.aprendido",{});
+// Devuelve el canto más parecido {k,a,sc} o null. "permitido" filtra por lo que se puede cantar ahora.
+function tqEntender(txt,permitido){const f=tqFon(txt);if(!f)return null;const apr=tqAprendido();let best=null;
+  for(const [k,c] of Object.entries(TQ_CMD)){if(permitido&&!permitido(c.a))continue;
+    const frases=TQ_FON[k].concat(Object.keys(apr).filter(x=>apr[x]===k));
+    for(const fr of frases){const sc=tqPuntaje(f,fr),len=fr.replace(/ /g,"").length,min=c.min||(len<=4?.75:.68);
+      if(sc<min)continue;
+      if(!best||sc>best.sc+.001||(Math.abs(sc-best.sc)<=.001&&len>best.len))best={k,a:c.a,sc,len}}}
+  return best}
+const tqPermite=L=>a=>a.t==="truco"?L.truco===a.to:a.t==="envido"?(L.envido||[]).includes(a.k):a.t==="quiero"||a.t==="noquiero"?!!L.quiero:a.t==="flor"?!!L.flor:a.t==="mazo"?!!L.mazo:(L.floresp||[]).includes(a.t);
+const tqParse=t=>{const b=tqEntender(t,null);return b?b.a:null}; // sin contexto (para reconocer lo que canta Juance)
+const TQ_NOMBRE={noquiero:"No quiero",quiero:"¡Quiero!",truco:"¡Truco!",retruco:"¡Retruco!",vale4:"¡Vale cuatro!",envido:"¡Envido!",real:"¡Real envido!",falta:"¡Falta envido!",flor:"¡Flor!",contraflor:"¡Contra flor!",resto:"¡Al resto!",achico:"Me achico",mazo:"Al mazo"};
+// clave del canto que hizo alguien con los botones (para aprender)
+function tqClaveDe(a,L){if(a.t==="truco")return{2:"truco",3:"retruco",4:"vale4"}[L.truco]||null;if(a.t==="envido")return a.k;return TQ_CMD[a.t]?a.t:null}
+function tqAprender(a,L){const d=TQO.dudoso;if(!d||Date.now()-d.t>6000)return;TQO.dudoso=null;const k=tqClaveDe(a,L);if(!k||d.fon.length<3||d.fon.split(" ").length>4)return;
+  const apr=tqAprendido();apr[d.fon]=k;const ks=Object.keys(apr);if(ks.length>60)delete apr[ks[0]];store.set("truco.aprendido",apr);
+  toast(`🧠 Aprendí: cuando decís «${d.txt}» es ${TQ_NOMBRE[k]}`)}
+function tqOidoAplica(best,txt){const c=TQO.ctx;if(!c||!c.L)return false;
   // eco de Juance: lo que él acaba de cantar no cuenta como tuyo
-  if(TQO.bot&&Date.now()-TQO.bot.t<3500&&tqMismo(a,TQO.bot.a))return false;
-  if(a.t==="truco"&&L.truco&&(!a.to||a.to===L.truco||(a.to===2&&L.truco)))act={t:"truco"};
-  else if(a.t==="envido"&&(L.envido||[]).includes(a.k))act=a;
-  else if(a.t==="envido"&&a.k==="envido"&&(L.envido||[]).length)act={t:"envido",k:L.envido[0]};
-  else if((a.t==="quiero"||a.t==="noquiero")&&L.quiero)act={t:a.t};
-  else if(a.t==="flor"&&L.flor)act=a;
-  else if((L.floresp||[]).includes(a.t))act={t:a.t};
-  else if(a.t==="mazo"&&L.mazo)act=a;
-  if(!act){tqEco(`🎤 «${esc(txt.trim())}» · ahora no se puede`);return false}
-  const k=JSON.stringify(act);if(k===TQO.ult&&Date.now()-TQO.ultT<2500)return true;TQO.ult=k;TQO.ultT=Date.now();
-  tqEco(`🎤 <b>«${esc(txt.trim())}»</b>`,2200);vib(25);c.send(act);return true}
+  if(TQO.bot&&Date.now()-TQO.bot.t<3500&&tqMismo(best.a,TQO.bot.a))return false;
+  const act=best.a.t==="truco"?{t:"truco"}:best.a;
+  const k=JSON.stringify(act);if(k===TQO.ult&&Date.now()-TQO.ultT<2500)return true;TQO.ult=k;TQO.ultT=Date.now();TQO.dudoso=null;
+  tqEco(`🎤 «${esc(txt.trim())}» → <b>${TQ_NOMBRE[best.k]}</b>`,2400);vib(25);c.send(act);return true}
 function tqOidoPill(){$$(".tq-oido").forEach(b=>{b.classList.toggle("vivo",!!TQO.e);b.classList.toggle("apag",!TQO.on)});const el=$("#tqEco");if(el&&!el.classList.contains("vivo"))el.innerHTML=tqEcoBase()}
 function tqOido(on){if(!SR)return;
   if(!on){if(TQO.e){TQO.e.stop();TQO.e=null}tqOidoPill();return}
@@ -411,11 +433,16 @@ function tqOido(on){if(!SR)return;
   if(!tqOidoOK()){TQO.err="📴 Para cantar con la voz hace falta internet";tqOidoPill();return}
   noNet=false;TQO.err="";
   const e=ear({continuous:true,onText:ev=>{
-      for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i];
-        for(let j=0;j<r.length;j++){const tx=r[j].transcript,a=tqParse(tx);
-          // «quiero» y «envido» solos esperan el final de la frase (puede venir «quiero retruco» o «envido, real envido»)
-          if(a&&!r.isFinal&&(a.t==="quiero"||(a.t==="envido"&&a.k==="envido")))continue;
-          if(a){if(tqOidoAplica(a,tx))return}else if(j===0&&tx.trim())tqEco(`🎤 «${esc(tx.trim())}»`,1200)}}},
+      const c=TQO.ctx,perm=c&&c.L?tqPermite(c.L):()=>false;
+      for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i];let best=null,btx="";
+        for(let j=0;j<r.length;j++){const tx=r[j].transcript,b=tqEntender(tx,perm);if(b&&(!best||b.sc>best.sc)){best=b;btx=tx}}
+        const tx0=(r[0]&&r[0].transcript||"").trim();
+        if(!r.isFinal){ // mientras habla: solo si está muy claro y no puede seguir la frase
+          if(best&&best.sc>=.9&&!TQ_DUDOSOS.has(best.k)){if(tqOidoAplica(best,btx))return}else if(tx0)tqEco(`🎤 «${esc(tx0)}»…`,1200);continue}
+        if(best){if(tqOidoAplica(best,btx))return}
+        else if(tx0){const sinCtx=tqEntender(tx0,null);
+          if(sinCtx)tqEco(`🎤 «${esc(tx0)}» → ${TQ_NOMBRE[sinCtx.k]}, pero ahora no se puede`,2200);
+          else{TQO.dudoso={fon:tqFon(tx0),txt:tx0,t:Date.now()};tqEco(`🎤 «${esc(tx0)}» · no te entendí: tocá el botón y aprendo`,2600)}}}},
     onEnd:()=>{TQO.e=null;
       if(S.jury===false){TQO.err="🎤 Sin permiso de micrófono: activalo en el navegador";S.jury=true}
       else if(noNet)TQO.err="📴 Para cantar con la voz hace falta internet";
@@ -485,7 +512,8 @@ function tqView(st,c){
     if(a==="env"){const m=st.querySelector(".tq-envm");m.hidden=!m.hidden;click();return}
     if(a==="revancha"){click();c.onRevancha();return}
     if(a==="mazo"&&!confirm("¿Te vas al mazo? Pierden esta mano."))return;
-    click();c.send(a==="envido"?{t:"envido",k:b.dataset.k}:{t:a})});
+    const act=a==="envido"?{t:"envido",k:b.dataset.k}:{t:a};tqAprender(act,L);
+    click();c.send(act)});
 }
 // Sonidos, voces y avisos. Contra el celu hablan Juance y los paisanos (voz + globito); en vivo cada uno canta con su propia voz.
 function tqSonidos(s,seen,me,{local=false,host=false}={}){
