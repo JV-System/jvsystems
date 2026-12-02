@@ -164,6 +164,9 @@ const TQ_FRASES={
   truco_sala:"¡Mesa de truco abierta! Arrimen las sillas, que se viene lindo.",
   truco_arranca:"¡Se reparte! Que gane el que mejor miente."};
 [0,1,2,3,4,5,6,7,20,21,22,23,24,25,26,27,28,29,30,31,32,33].forEach(n=>TQ_FRASES["truco_t_"+n]=n>=20?`¡Tengo ${n}!`:`Tengo ${n}.`);
+// Tu cantor: canta TUS cantos cuando tocás el botón (si no grabaste los tuyos). Otra voz, para no confundirlo con Juance.
+const TQ_FRASES_YO={yo_truco:"¡Truco!",yo_retruco:"¡Quiero retruco!",yo_vale4:"¡Quiero vale cuatro!",yo_envido:"¡Envido!",yo_real:"¡Real envido!",yo_falta:"¡Falta envido!",
+  yo_quiero:"¡Quiero!",yo_noquiero:"¡No quiero!",yo_flor:"¡Flor!",yo_contraflor:"¡Contra flor!",yo_resto:"¡Contra flor al resto!",yo_achico:"Con flor me achico.",yo_mazo:"Me voy al mazo."};
 // </FRASES>
 let tqUlt="";
 function tqVoz(key){const v=TQ_FRASES[key];if(v==null)return"";let k=key,txt=v;
@@ -327,6 +330,25 @@ body.tq-on .input.code{font-family:${RYE};font-weight:400}
 .tq-trofeo{font-size:54px}
 .tq-spin{width:64px;margin:0 auto 10px;animation:spin 1.3s linear infinite}.tq-spin .naipe{display:block;width:100%;height:auto}
 .tq-dice p b{color:#9b1c1c}
+.tq-hand .tcard{touch-action:none;cursor:grab}
+.tq-hand .tcard.drag{transition:none;z-index:5;box-shadow:0 0 0 3px #f6c431,0 24px 34px -10px #000}
+.tq-hand .tcard.tira{box-shadow:0 0 0 4px #22c55e,0 24px 34px -10px #000}
+.tcard.sm.nueva{animation:tirada .5s cubic-bezier(.2,1.3,.4,1)}
+.tcard.sm.nueva.mia{animation:tiradaMia .45s cubic-bezier(.2,1.3,.4,1)}
+@keyframes tirada{from{transform:translateY(-70px) rotate(-30deg) scale(1.7);opacity:0}}
+@keyframes tiradaMia{from{transform:translateY(90px) rotate(20deg) scale(1.6);opacity:0}}
+.tq-grito{position:fixed;left:50%;top:40%;z-index:95;pointer-events:none;text-align:center;transform:translate(-50%,-50%) rotate(-6deg);animation:grito 1.5s cubic-bezier(.2,1.5,.4,1) forwards}
+.tq-grito b{display:block;font:400 clamp(40px,13vw,64px)/1 'Rye',Georgia,serif;color:#f6d77a;-webkit-text-stroke:2px #3a1608;text-shadow:0 6px 0 #3a1608,0 0 40px rgba(246,196,49,.6);white-space:nowrap}
+.tq-grito small{display:inline-block;font:800 14px var(--disp);color:#3a2414;background:#f5ead0;border:2px solid #c9a24a;border-radius:99px;padding:3px 12px;margin-bottom:6px}
+.tq-grito.chico b{font-size:clamp(32px,10vw,48px)}
+@keyframes grito{0%{transform:translate(-50%,-50%) rotate(-6deg) scale(2.4);opacity:0}14%{transform:translate(-50%,-50%) rotate(-6deg) scale(.92);opacity:1}22%{transform:translate(-50%,-50%) rotate(-3deg) scale(1.04)}30%,78%{transform:translate(-50%,-50%) rotate(-6deg) scale(1)}100%{transform:translate(-50%,-62%) rotate(-6deg) scale(1);opacity:0}}
+.tq-grtit{font:400 24px 'Rye',Georgia,serif;color:#f6d77a}
+body.tq-on .panel{background:linear-gradient(170deg,#5d3b22,#2e1c0f);border:1.5px solid #c9a24a;color:#f3e2bf}
+.tq-grs{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow:auto;width:100%}
+.tq-gr{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;align-items:center;background:rgba(20,10,4,.45);border:1px solid #8a6238;border-radius:12px;padding:6px 8px}
+.tq-gr.ok{border-color:#22c55e}.tq-gr b{font-size:14px;color:#f6d77a}
+.tq-gr button{border:1px solid #c9a24a;background:rgba(0,0,0,.3);color:#f3e2bf;border-radius:10px;padding:7px 9px;font-weight:800;font-size:12.5px}
+.tq-gr button:disabled{opacity:.3}.tq-gr .grb{background:linear-gradient(#b3191e,#6b0f12);color:#fff3d6}
 .tq-pica{text-align:center;background:linear-gradient(#9b1c1c,#6b0f12);color:#fff3d6;border:1.5px solid #c9a24a;border-radius:12px;padding:8px 10px;font-size:13.5px;box-shadow:0 10px 20px -12px #000;animation:pop .35s}
 .tq-pica b{font-family:'Rye',Georgia,serif;font-weight:400;color:#f6d77a}
 .tq-row.otro{opacity:.5}
@@ -425,7 +447,7 @@ function tqOidoAplica(best,txt){const c=TQO.ctx;if(!c||!c.L)return false;
   if(TQO.bot&&Date.now()-TQO.bot.t<3500&&tqMismo(best.a,TQO.bot.a))return false;
   const act=best.a.t==="truco"?{t:"truco"}:best.a;
   const k=JSON.stringify(act);if(k===TQO.ult&&Date.now()-TQO.ultT<2500)return true;TQO.ult=k;TQO.ultT=Date.now();TQO.dudoso=null;
-  tqEco(`🎤 «${esc(txt.trim())}» → <b>${TQ_NOMBRE[best.k]}</b>`,2400);vib(25);c.send(act);return true}
+  tqEco(`🎤 «${esc(txt.trim())}» → <b>${TQ_NOMBRE[best.k]}</b>`,2400);vib(25);TQO.porVoz=true;c.send(act);return true}
 function tqOidoPill(){if(typeof tqMusAjustar==="function")tqMusAjustar();$$(".tq-oido").forEach(b=>{b.classList.toggle("vivo",!!TQO.e);b.classList.toggle("apag",!TQO.on)});const el=$("#tqEco");if(el&&!el.classList.contains("vivo"))el.innerHTML=tqEcoBase()}
 function tqOido(on){if(!SR)return;
   if(!on){if(TQO.e){TQO.e.stop();TQO.e=null}tqOidoPill();return}
@@ -467,7 +489,8 @@ function tqView(st,c){
   const d=me>=0?tqDuelo(s,me):s.duelos[0],pica=!!s.picaMano,rival=pica&&me>=0?d.seats.find(x=>x!==me):-1;
   const teams=me>=0?[myT,1-myT]:[0,1],fin=s.fase==="fin",over=s.fase==="partida",p=d.pend,pendMe=!!(p&&me>=0&&p.resp===myT&&s.fase==="mano"&&d.fase==="mano");
   const quien=pk=>pica&&me>=0?nm(rival):tn(pk);
-  const cell=(seat,b)=>{const x=s.mesa[seat].find(m=>m.b===b);return x?tqCard(x.c,"sm"+(tqDuelo(s,seat).bazasS[b]===seat?" won":"")):`<div class="tslot"></div>`};
+  const ultJ=[...(s.hist||[])].reverse().find(e=>e.t==="jugar"),animC=ultJ&&ultJ.id>(TQO.anim||0)?ultJ.c:null;if(ultJ)TQO.anim=Math.max(TQO.anim||0,ultJ.id);
+  const cell=(seat,b)=>{const x=s.mesa[seat].find(m=>m.b===b);return x?tqCard(x.c,"sm"+(tqDuelo(s,seat).bazasS[b]===seat?" won":"")+(x.c===animC?(seat===me?" nueva mia":" nueva"):"")):`<div class="tslot"></div>`};
   const bz=b=>{if(b>=d.bazas.length)return"<span></span>";const w=d.bazas[b];
     return`<span class="tq-bz ${w<0||me<0?"":w===myT?"ok":"ko"}">${w<0?"parda":me<0?tn(w):w===myT?(n===2?"✔ tuya":"✔ nuestra"):(n===2?"✖ suya":"✖ de ellos")}</span>`};
   let status;
@@ -476,7 +499,7 @@ function tqView(st,c){
   else if(fin){const r=s.res;status=`🏆 Mano para <b>${tn(r.w)}</b> · +${r.pts}${r.why==="noquiero"?" (no quisieron)":r.why==="mazo"?" (al mazo)":""}`}
   else if(d.fase==="fin"){const r=d.res;status=`${r.w===myT?"✔":"✖"} Tu duelo: +${r.pts} ${tn(r.w)}. Esperando que terminen los otros…`}
   else if(p)status=pendMe?"":`⏳ Esperando la respuesta de <b>${pica?nm(d.seats.find(x=>x%2===p.resp)):tn(p.resp)}</b>…`;
-  else status=d.turn===me?(c.sel?"Tocala de nuevo para tirarla 👇":`👉 <b>Te toca</b>: tocá una carta${TQO.e?" o cantá con tu voz 🎤":""}`):`Juega <b>${nm(d.turn)}</b>…`;
+  else status=d.turn===me?(c.sel?"Tocala de nuevo o deslizala para arriba 👆":`👉 <b>Te toca</b>: deslizá una carta para arriba${TQO.e?" o cantá con tu voz 🎤":""}`):`Juega <b>${nm(d.turn)}</b>…`;
   const fr=d.env.florR;
   const envTxt=fr?`🌼 Flor: ${nm(fr.s)}${fr.why==="achico"?" (se achicaron)":fr.why!=="flor"?` con ${fr.val}`:""} (+${fr.pts})`:d.env.estado==="cerrado"&&!d.env.flor?(d.env.noq?`Envido no querido: +${d.env.pts} ${tn(d.env.gana)}`:`🎯 Envido: ${nm(d.env.s)} con ${d.env.tanto} (+${d.env.pts})`):"";
   const nivTxt=d.truco.nivel>1?`${TQ_NOM[d.truco.nivel]} querido: la mano vale ${d.truco.nivel}`:"";
@@ -507,7 +530,13 @@ function tqView(st,c){
     ${bar}
     ${me>=0&&!over&&SR?`<div class="tq-eco" id="tqEco">${tqEcoBase()}</div>`:""}`;
   tqMusBind(st);tqOidoBind(st);
-  st.querySelectorAll(".tq-hand .tcard").forEach(el=>el.onclick=()=>{if(!L.jugar)return;const cd=el.dataset.c;if(c.sel===cd)c.send({t:"jugar",c:cd});else{click();c.setSel(cd)}});
+  st.querySelectorAll(".tq-hand .tcard").forEach(el=>{const cd=el.dataset.c;
+    el.onpointerdown=e=>{if(!L.jugar)return;try{el.setPointerCapture(e.pointerId)}catch(_){}const x0=e.clientX,y0=e.clientY;let dx=0,dy=0,mov=false;el.classList.add("drag");
+      el.onpointermove=ev=>{dx=ev.clientX-x0;dy=ev.clientY-y0;if(Math.abs(dx)>6||Math.abs(dy)>6)mov=true;if(mov)el.style.transform=`translate(${dx}px,${Math.min(dy,24)}px) rotate(${dx/10}deg)`;el.classList.toggle("tira",dy<-60)};
+      const fin=ev=>{el.onpointermove=el.onpointerup=el.onpointercancel=null;el.classList.remove("drag","tira");
+        if(ev.type==="pointerup"&&mov&&dy<-60){tqVuela(el);el.style.visibility="hidden";c.send({t:"jugar",c:cd});return}
+        el.style.transform="";if(ev.type==="pointerup"&&!mov){if(c.sel===cd){tqVuela(el);el.style.visibility="hidden";c.send({t:"jugar",c:cd})}else{click();c.setSel(cd)}}};
+      el.onpointerup=fin;el.onpointercancel=fin}});
   st.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const a=b.dataset.a;
     if(a==="env"){const m=st.querySelector(".tq-envm");m.hidden=!m.hidden;click();return}
     if(a==="revancha"){click();c.onRevancha();return}
@@ -522,8 +551,8 @@ function tqSonidos(s,seen,me,{local=false,host=false}={}){
   const juance=s.seats.findIndex(x=>x.av==="juance");
   evs.forEach(e=>{last=Math.max(last,e.id);const bot=local&&e.s>=0&&e.s!==me;
     switch(e.t){
-      case "canto":if(bot)J("truco_"+e.k,e.s);else{tone(700,.12,"square",.06);tone(940,.14,"square",.05,.1)}vib([60,40,60]);break;
-      case "quiero":case "noquiero":case "mazo":if(bot)J("truco_"+e.t,e.s);else tone(600,.1,"triangle",.08);break;
+      case "canto":tqGrito(TQ_TXT[e.k],nm(e.s));if(bot)J("truco_"+e.k,e.s);else if(e.s===me){if(TQO.porVoz)TQO.porVoz=false;else tqCantoMio(e.k)}else{tone(700,.12,"square",.06);tone(940,.14,"square",.05,.1)}vib([60,40,60]);break;
+      case "quiero":case "noquiero":case "mazo":tqGrito(TQ_TXT[e.t],nm(e.s),1);if(bot)J("truco_"+e.t,e.s);else if(e.s===me){if(TQO.porVoz)TQO.porVoz=false;else tqCantoMio(e.t)}else tone(600,.1,"triangle",.08);break;
       case "jugar":tone(420,.06,"triangle",.1);vib(8);break;
       case "baza":if(e.w<0&&(local||host))N("truco_parda");break;
       case "envido":bigNotice("🎯",`Envido para ${esc(nm(e.s))}`,`${e.tanto} de envido · +${e.pts}`,3200);
@@ -535,6 +564,45 @@ function tqSonidos(s,seen,me,{local=false,host=false}={}){
       case "reparte":noise(.22,.1);if(e.pica){bigNotice("🗡️","¡Pica pica!","Cada uno mano a mano con el de enfrente",3200);if(local||host)N("truco_pica")}break}});
   voces.forEach((v,i)=>{const f=()=>{const txt=tqVoz(v.k);if(v.seat!=null)tqDice(txt,s.seats[v.seat])};i?later(f,i*1500):f()});
   return last}
+
+/* ======================= Más vida: tus cantos suenan, gritos en pantalla, cartas que vuelan ======================= */
+const TQ_MIS=[["envido","¡Envido!"],["real","¡Real envido!"],["falta","¡Falta envido!"],["truco","¡Truco!"],["retruco","¡Quiero retruco!"],["vale4","¡Quiero vale cuatro!"],
+  ["quiero","¡Quiero!"],["noquiero","¡No quiero!"],["flor","¡Flor!"],["contraflor","¡Contra flor!"],["resto","¡Contra flor al resto!"],["achico","Con flor me achico"],["mazo","Me voy al mazo"]];
+const tqMiVozKey=k=>"juntada.truco.voz."+k;
+const tqMiGrab=k=>{try{return localStorage.getItem(tqMiVozKey(k))}catch(e){return null}};
+// Suena tu canto: tu propia grabación si la hiciste, si no «tu cantor». (Si lo cantaste con la voz, no repite.)
+function tqCantoMio(k){if(!S.sound)return;const cmd=TQ_CMD[k];if(cmd)TQO.bot={a:cmd.a,t:Date.now()};const d=tqMiGrab(k);
+  try{if(d){if(VOICE_A)VOICE_A.pause();VOICE_A=new Audio(d);VOICE_A.play().catch(()=>{})}else say("yo_"+k);
+    if(VOICE_A)VOICE_A.addEventListener("ended",()=>{if(TQO.bot)TQO.bot.t=Date.now()})}catch(e){}}
+// Grito grande en el medio de la pantalla
+function tqGrito(txt,quien,chico){$$(".tq-grito").forEach(x=>x.remove());const d=document.createElement("div");d.className="tq-grito"+(chico?" chico":"");
+  d.innerHTML=`${quien?`<small>${esc(quien)}</small>`:""}<b>${txt}</b>`;document.body.appendChild(d);setTimeout(()=>d.remove(),1500)}
+// La carta vuela de tu mano a la mesa
+function tqVuela(el){try{const r=el.getBoundingClientRect(),m=$(".tq-mesa"),mr=m?m.getBoundingClientRect():{left:r.left,top:r.top-220,width:r.width,height:0};
+  const cl=el.cloneNode(true);cl.classList.remove("sel","drag","dis");cl.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;z-index:90;pointer-events:none;transform:none`;
+  document.body.appendChild(cl);const tx=mr.left+mr.width/2-(r.left+r.width/2),ty=mr.top+mr.height*.72-(r.top+r.height/2);
+  cl.animate([{transform:"translate(0,0) rotate(0) scale(1)"},{transform:`translate(${tx}px,${ty}px) rotate(${Math.random()*40-20}deg) scale(.5)`,opacity:.15}],{duration:380,easing:"cubic-bezier(.3,.7,.4,1)"}).onfinish=()=>cl.remove();
+  noise(.18,.12);vib(15)}catch(e){}}
+// Grabar tus cantos con tu propia voz (quedan guardados en el celu)
+function tqGrabar(){let grabando=null;
+  const draw=()=>{$("#sheetPanel").innerHTML=`<div class="grab"></div><div class="tq-grtit">🎙️ Tus cantos con tu voz</div>
+    <p class="hint">Tocá ● y cantá cada uno (tenés 2 segundos). Cuando lo toques en el juego, suena tu voz. Si no grabás alguno, lo canta «tu cantor».</p>
+    <div class="tq-grs">${TQ_MIS.map(([k,tx])=>{const tiene=!!tqMiGrab(k);return`<div class="tq-gr ${tiene?"ok":""}"><b>${tx}</b><button data-g="${k}" class="grb">${grabando===k?"■ Grabando…":tiene?"● Otra vez":"● Grabar"}</button><button data-p="${k}" ${tiene?"":"disabled"} aria-label="Escuchar">▶</button><button data-d="${k}" ${tiene?"":"disabled"} aria-label="Borrar">✕</button></div>`}).join("")}</div>
+    <button class="btn" id="grOk">Listo</button>`;
+    $$("#sheetPanel [data-g]").forEach(b=>b.onclick=()=>rec(b.dataset.g));
+    $$("#sheetPanel [data-p]").forEach(b=>b.onclick=()=>{const d=tqMiGrab(b.dataset.p);if(d)new Audio(d).play().catch(()=>{})});
+    $$("#sheetPanel [data-d]").forEach(b=>b.onclick=()=>{try{localStorage.removeItem(tqMiVozKey(b.dataset.d))}catch(e){}draw()});
+    $("#grOk").onclick=()=>closeSheet()};
+  const rec=async k=>{if(grabando){if(grabando.mr&&grabando.mr.state==="recording")grabando.mr.stop();return}
+    if(!navigator.mediaDevices||!window.MediaRecorder){toast("Este celu no deja grabar audio");return}
+    let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast("🎤 Sin permiso de micrófono");return}
+    const mr=new MediaRecorder(st),ch=[];grabando={k,mr};mr.ondataavailable=e=>ch.push(e.data);
+    mr.onstop=()=>{st.getTracks().forEach(x=>x.stop());const b=new Blob(ch,{type:mr.mimeType||"audio/webm"}),fr=new FileReader();
+      fr.onload=()=>{try{localStorage.setItem(tqMiVozKey(k),fr.result);toast("✔ ¡Grabado!");new Audio(fr.result).play().catch(()=>{})}catch(e){toast("No hay lugar para guardar la grabación")}grabando=null;draw()};fr.readAsDataURL(b)};
+    mr.start();vib(30);draw();setTimeout(()=>{if(mr.state==="recording")mr.stop()},2200)};
+  draw();$("#sheet").classList.add("show")}
+const tqGrabarBtn=()=>`<button class="btn ghost sm" id="tqGrabar">🎙️ Grabá tus cantos con tu voz</button>`;
+function tqGrabarBind(){const b=$("#tqGrabar");if(b)b.onclick=()=>{click();tqGrabar()}}
 
 /* ======================= Arranque según lo que eligió en la intro ======================= */
 function trucoStart(st){tqAmbiente();const r=G.trucoRole||"local";if(r==="host")return tqHostSetup(st);if(r==="join")return tqJoin(st);return tqLocalSetup(st)}
@@ -557,8 +625,8 @@ function tqLocalSetup(st){
     <div class="box"><div class="h3" style="margin:0 0 8px">Elegí tu paisano</div><div class="tq-avs" id="tqAvs">${TQ_AVS.map((_,i)=>`<button class="${"g"+i===av?"on":""}" data-v="g${i}">${tqAvatar(i)}</button>`).join("")}</div></div>
     ${seguir?`<button class="btn light" id="tqSeg">▶ Seguir la partida (${sv.pts[0]} a ${sv.pts[1]})</button>`:""}
     <div class="row2"><button class="btn" id="tq15">A 15</button><button class="btn ghost" id="tq30">A 30</button></div>
-    <p class="hint">A 30 se juega con malas y buenas.</p>`;
-    tqMusBind(st);tqOpcionesBind(cfg,draw);tqPaisanoBind(v=>{av=v;store.set("truco.av",v)});
+    <p class="hint">A 30 se juega con malas y buenas.</p>${tqGrabarBtn()}`;
+    tqMusBind(st);tqGrabarBind();tqOpcionesBind(cfg,draw);tqPaisanoBind(v=>{av=v;store.set("truco.av",v)});
     if(seguir)$("#tqSeg").onclick=()=>{click();tqLocal(st,{n:sv.n,meta:sv.meta,flor:sv.conFlor,pica:sv.pica},sv)};
     const go=meta=>()=>{click();store.set("truco.av",av);const c={n:cfg.n,meta,flor:cfg.flor,pica:cfg.n===6&&cfg.pica};store.set("truco.localcfg",c);tqLocal(st,c)};
     $("#tq15").onclick=go(15);$("#tq30").onclick=go(30)};
@@ -605,11 +673,11 @@ function tqHostSetup(st){
     ${seguir?`<button class="btn light" id="tqSeg">▶ Seguir la mesa ${sv.code} (${sv.s.pts[0]} a ${sv.s.pts[1]})</button>`:""}
     ${tqOpcionesHTML(cfg)}
     <div class="box"><div class="h3" style="margin:0 0 8px">¿A cuánto?</div><div class="seg" id="tqM"><button data-v="15" class="${cfg.meta===15?"on":""}">A 15</button><button data-v="30" class="${cfg.meta===30?"on":""}">A 30</button></div></div>
-    ${tqPaisanoHTML(av)}
+    ${tqPaisanoHTML(av)}${tqGrabarBtn()}
     <div class="spacer"></div><div class="cta"><button class="btn" id="tqGo">Abrir la mesa →</button></div>`;
     if(nom!==null)$("#jn").value=nom;
     tqMusBind(st);tqOpcionesBind(cfg,draw);$$("#tqM button").forEach(b=>b.onclick=()=>{cfg.meta=+b.dataset.v;click();draw()});
-    tqPaisanoBind(v=>{av=v});
+    tqPaisanoBind(v=>{av=v});tqGrabarBind();
     if(seguir)$("#tqSeg").onclick=()=>{click();tqHost(st,sv.cfg,sv.nombre,sv.emoji,sv)};
     $("#tqGo").onclick=()=>{const nom=$("#jn").value.trim();if(!nom){toast("Poné tu nombre 🙂");$("#jn").focus();return}
       store.set("bingo.nombre",nom);store.set("truco.av",av);store.set("truco.cfg",cfg);click();tqHost(st,{n:cfg.n,meta:cfg.meta,flor:!!cfg.flor,pica:cfg.n===6&&!!cfg.pica},nom,av)}};
@@ -664,9 +732,9 @@ function tqJoin(st){
   st.innerHTML=`<div class="top">${tqMusBtn()}</div><div class="jhead"><div class="k">🎟️ Truco en vivo</div><h2>Sentarme a la mesa</h2><p>Pedile el código al que la armó</p></div>
     <input class="input code" id="jc" inputmode="numeric" maxlength="4" placeholder="0000" value="${esc(pre)}" autocomplete="off">
     ${"BarcodeDetector"in window?`<button class="btn ghost sm" id="jscan">📷 Escanear el QR</button>`:""}
-    ${tqPaisanoHTML(av)}
+    ${tqPaisanoHTML(av)}${tqGrabarBtn()}
     <div class="spacer"></div><div class="cta"><button class="btn" id="jgo">Sentarme a la mesa</button></div>`;
-  tqMusBind(st);tqPaisanoBind(v=>{av=v});
+  tqMusBind(st);tqPaisanoBind(v=>{av=v});tqGrabarBind();
   if($("#jscan"))$("#jscan").onclick=()=>scanQR(c=>{$("#jc").value=c;toast("📷 Mesa "+c)});
   $("#jgo").onclick=()=>{const c=$("#jc").value.trim(),n=$("#jn").value.trim();
     if(!/^\d{4}$/.test(c)){toast("El código son 4 números");return}if(!n){toast("Poné tu nombre 🙂");$("#jn").focus();return}

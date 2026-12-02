@@ -141,7 +141,13 @@ frase("ciudad_gana", "¡Tenemos dueño de la ciudad! ¡Aplausos para el más ric
 # ---------- Truco (las frases de Juance viven en truco.js, entre // <FRASES> y // </FRASES>) ----------
 tq = open(os.path.join(JUEGOS, "truco.js"), encoding="utf-8").read().split("// <FRASES>")[1].split("// </FRASES>")[0]
 tq = tq.split(chr(10), 1)[1]
-TQF = json.loads(subprocess.check_output(["node", "-e", tq + ";process.stdout.write(JSON.stringify(TQ_FRASES))"], text=True, encoding="utf-8"))
+TQJ = json.loads(subprocess.check_output(["node", "-e", tq + ";process.stdout.write(JSON.stringify({f:TQ_FRASES,yo:TQ_FRASES_YO}))"], text=True, encoding="utf-8"))
+TQF = TQJ["f"]
+# "tu cantor": tus cantos cuando tocás el botón, con otra voz (argentina) para no confundirlo con Juance
+VOZ_DE = {}
+for k, v in TQJ["yo"].items():
+    frase(k, v)
+    VOZ_DE[k] = ("es-AR-TomasNeural", "+8%", "+2Hz")
 for k, v in TQF.items():
     frase(k, *(v if isinstance(v, list) else [v]))
 
@@ -150,7 +156,8 @@ async def una(sem, clave, texto):
     async with sem:
         for intento in range(3):
             try:
-                await edge_tts.Communicate(texto, VOZ, rate=RATE, pitch=PITCH).save(destino)
+                voz, rate, pitch = VOZ_DE.get(clave, (VOZ, RATE, PITCH))
+                await edge_tts.Communicate(texto, voz, rate=rate, pitch=pitch).save(destino)
                 return
             except Exception as ex:
                 if intento == 2:
