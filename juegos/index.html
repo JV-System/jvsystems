@@ -427,6 +427,8 @@ body.gated .app{visibility:hidden}
 .ayuda[open] summary{margin-bottom:12px;color:var(--text)}
 body.tq-on .ayuda{border-color:#8a6238;background:rgba(20,10,4,.45)}body.tq-on .ayuda summary{color:#f6d77a;font-family:'Rye',Georgia,serif;font-weight:400;font-size:17px}
 .gcard.star{padding-top:30px}
+.gcard.fila{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:6px;align-items:center;padding:12px 14px}
+.gcard.fila .gicon{grid-row:1/3}.gcard.fila .gname{padding-right:70px}.gcard.fila .gmeta{grid-column:2;margin-top:0}
 .ribbon.orig{background:linear-gradient(90deg,#74b9e8,#fff 50%,#74b9e8)!important;color:#1a2a44!important;border:1px solid #f2b705}
 .gcard.star{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;column-gap:14px;row-gap:6px;align-items:center;background:linear-gradient(135deg,rgba(255,184,0,.22),rgba(255,140,0,.06));border-color:rgba(255,184,0,.55)}
 .gcard.star .gicon{width:64px;height:64px;font-size:36px;flex:none}
@@ -790,8 +792,10 @@ function renderGrid(){
     if(F.type==="top"&&!g.top)return false;if(F.type==="jury"&&!g.jury)return false;if(CATS.some(c=>c[0]===F.type)&&g.cat!==F.type)return false;return true})
     .sort((a,b)=>(GAMES[b].star?1:0)-(GAMES[a].star?1:0)||(GAMES[a].top||99)-(GAMES[b].top||99));
   $("#countTxt").textContent=`${list.length} juego${list.length===1?"":"s"}`;
-  const card=(id,i)=>{const g=GAMES[id];return`<button class="gcard" data-id="${id}" style="--gc:${g.color};animation-delay:${i*40}ms">${g.original?`<span class="ribbon orig">🇦🇷 PROPIO</span>`:g.star?`<span class="ribbon">⭐</span>`:g.nuevo?`<span class="ribbon">🆕 NUEVO</span>`:g.top?`<span class="ribbon">🔥 #${g.top}</span>`:""}<div class="gicon">${g.e}</div><div><div class="gname">${g.n}</div><div class="gtag">${g.tag}</div></div><div class="gmeta">${pills(g)}</div></button>`};
-  let k=0;const html=F.type==="all"?CATS.map(([c,t,sub])=>{const ids=list.filter(id=>GAMES[id].cat===c);return ids.length?`<div class="cath"><b>${t}</b><small>${sub}</small><span>${ids.length}</span></div>`+ids.map(id=>card(id,k++)).join(""):""}).join(""):list.map(id=>card(id,k++)).join("");
+  const card=(id,i,ancha)=>{const g=GAMES[id];return`<button class="gcard${ancha?" fila":""}" data-id="${id}" style="--gc:${g.color};animation-delay:${i*40}ms">${g.original?`<span class="ribbon orig">🇦🇷 PROPIO</span>`:g.star?`<span class="ribbon">⭐</span>`:g.nuevo?`<span class="ribbon">🆕 NUEVO</span>`:g.top?`<span class="ribbon">🔥 #${g.top}</span>`:""}<div class="gicon">${g.e}</div><div><div class="gname">${g.n}</div><div class="gtag">${g.tag}</div></div><div class="gmeta">${pills(g)}</div></button>`};
+  // si en una categoría (o al final de la lista) queda un juego solo, va a lo ancho: así no queda media fila vacía
+  const tarjetas=ids=>ids.map((id,j)=>card(id,k++,ids.length%2===1&&j===ids.length-1)).join("");
+  let k=0;const html=F.type==="all"?CATS.map(([c,t,sub])=>{const ids=list.filter(id=>GAMES[id].cat===c);return ids.length?`<div class="cath"><b>${t}</b><small>${sub}</small><span>${ids.length}</span></div>`+tarjetas(ids):""}).join(""):tarjetas(list);
   $("#grid").innerHTML=list.length?html:`<div class="empty">No hay juegos con ese filtro 🤷</div>`;
   $$("#grid .gcard").forEach(b=>b.onclick=()=>{ac();click();openGame(b.dataset.id)});
 }
