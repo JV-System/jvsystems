@@ -397,15 +397,15 @@ const TQO={on:store.get("truco.oido",true),e:null,ctx:null,ult:"",ultT:0,bot:nul
 const tqOidoOK=()=>!!SR&&navigator.onLine!==false;
 const tqMismo=(a,b)=>a&&b&&a.t===b.t&&(a.k||"")===(b.k||"")&&(a.to||0)===(b.to||0);
 function tqEco(txt,ms=1800){const el=$("#tqEco");if(!el)return;el.innerHTML=txt;el.classList.add("vivo");clearTimeout(TQO.ecoT);TQO.ecoT=setTimeout(()=>{if($("#tqEco"))$("#tqEco").innerHTML=tqEcoBase();el.classList.remove("vivo")},ms)}
-const tqEcoBase=()=>!SR?"":!TQO.on?"🎤 Micrófono apagado: cantás con los botones":TQO.err?TQO.err:TQO.e?"🎤 Te escucho: decí «envido», «truco», «quiero»…":"🎤 Tocá acá para cantar con tu voz";
+const tqEcoBase=()=>!SR?"":!TQO.on?"🎤 Micrófono apagado: cantás con los botones":TQO.err?TQO.err:TQO.e?(TQO.ctx&&TQO.ctx.L&&TQO.ctx.L.quiero?"🎤 Te cantaron: decí «quiero» o «no quiero»":"🎤 Te escucho: decí «envido», «truco», «quiero»…"):"🎤 Tocá acá para cantar con tu voz";
 // ---- El "entendedor": relaciona lo que escuchó con el canto más parecido ----
 // 1) Pasa todo a cómo SUENA (v=b, z=s, qu=k, sin h…), así «el vino», «en vivo» o «embido» quedan cerca de «envido».
 // 2) Compara con frases típicas de cada canto, tolerando letras de más o de menos.
 // 3) Solo considera lo que se puede cantar en ese momento (si te cantaron truco, «quiero» es lo esperable).
 // 4) Aprende: si no te entendió y enseguida tocás el botón, la próxima vez esa frase ya vale.
 const TQ_CMD={
-  noquiero:{a:{t:"noquiero"},f:["no quiero","no kiero","no quiero nada","ni a palos","no quieres","no quiere","no te quiero"]},
-  quiero:{a:{t:"quiero"},f:["quiero","kiero","quiero nomas","dale quiero","quiere","quieres","acepto","si quiero"]},
+  noquiero:{a:{t:"noquiero"},f:["no quiero","no kiero","no quiero nada","ni a palos","no quieres","no quiere","no te quiero","ni loco","paso","no no","nah"]},
+  quiero:{a:{t:"quiero"},f:["quiero","kiero","quiero nomas","dale quiero","quiere","quieres","acepto","si quiero","dale","si","va","de una","obvio","bueno dale","quiero quiero"]},
   truco:{a:{t:"truco",to:2},f:["truco","trucos","truko","te canto truco","truca","trucho"]},
   retruco:{a:{t:"truco",to:3},f:["retruco","re truco","red truco","quiero retruco","retrucos","de truco"]},
   vale4:{a:{t:"truco",to:4},f:["vale cuatro","quiero vale cuatro","vale cuarto","bale cuatro","vale 4"]},
@@ -459,9 +459,14 @@ function tqOido(on){if(!SR)return;
       for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i];let best=null,btx="";
         for(let j=0;j<r.length;j++){const tx=r[j].transcript,b=tqEntender(tx,perm);if(b&&(!best||b.sc>best.sc)){best=b;btx=tx}}
         const tx0=(r[0]&&r[0].transcript||"").trim();
-        if(!r.isFinal){ // mientras habla: solo si está muy claro y no puede seguir la frase
-          if(best&&best.sc>=.9&&!TQ_DUDOSOS.has(best.k)){if(tqOidoAplica(best,btx))return}else if(tx0)tqEco(`🎤 «${esc(tx0)}»…`,1200);continue}
+        if(!r.isFinal){ // mientras habla
+          if(best&&best.sc>=.85&&!TQ_DUDOSOS.has(best.k)){clearTimeout(TQO.espera);if(tqOidoAplica(best,btx))return}
+          else if(best&&best.sc>=.8){ // «quiero» / «envido»: espera medio segundo por si sigue la frase, y canta
+            clearTimeout(TQO.espera);const b=best,tb=btx;tqEco(`🎤 «${esc(tx0)}»…`,1200);TQO.espera=setTimeout(()=>tqOidoAplica(b,tb),550)}
+          else if(tx0)tqEco(`🎤 «${esc(tx0)}»…`,1200);continue}
+        clearTimeout(TQO.espera);
         if(best){if(tqOidoAplica(best,btx))return}
+        else if(tx0&&Date.now()-TQO.ultT<2500){} // ya respondiste hace un toque: no molesta con avisos
         else if(tx0){const sinCtx=tqEntender(tx0,null);
           if(sinCtx)tqEco(`🎤 «${esc(tx0)}» → ${TQ_NOMBRE[sinCtx.k]}, pero ahora no se puede`,2200);
           else{TQO.dudoso={fon:tqFon(tx0),txt:tx0,t:Date.now()};tqEco(`🎤 «${esc(tx0)}» · no te entendí: tocá el botón y aprendo`,2600)}}}},
