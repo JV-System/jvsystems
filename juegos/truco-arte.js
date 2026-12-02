@@ -1,55 +1,81 @@
 /* La Juntada · arte del Truco (todo dibujado acá, original, sin imágenes de terceros):
    naipes españoles con figuras gauchas, dorso, fósforos, Juance, la pulpería y la milonga de fondo. */
 
-/* ======================= Naipes españoles ======================= */
-const NP_COL={o:"#b7791f",c:"#b91c1c",e:"#1e4d8c",b:"#6b4220"};
-const NP_PONCHO={o:"#c2410c",c:"#9f1239",e:"#1e3a8a",b:"#3f6212"};
+/* ======================= Naipes españoles (estilo baraja clásica, dibujo propio) ======================= */
+const NP_COL={o:"#c2410c",c:"#b91c1c",e:"#1d4ed8",b:"#15803d"};
 const NP_PAUSAS={o:0,c:1,e:2,b:3}; // las "pausas" del marco: así se reconoce el palo en la baraja española
+const NP_TRAJE={o:{t:"#d62828",c:"#1e40af",k:"#f6c431"},b:{t:"#2e7d32",c:"#d62828",k:"#f6c431"},e:{t:"#1e40af",c:"#d62828",k:"#f6c431"},c:{t:"#2e7d32",c:"#c2410c",k:"#d62828"}};
+const NP_DEFS=`<defs><linearGradient id="npBas" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86cf4a"/><stop offset=".45" stop-color="#3f8f1f"/><stop offset=".78" stop-color="#c9701f"/><stop offset="1" stop-color="#ef7d2a"/></linearGradient>
+  <linearGradient id="npHoja" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfe9ff"/><stop offset=".5" stop-color="#6fb2ee"/><stop offset="1" stop-color="#2b6cb0"/></linearGradient>
+  <radialGradient id="npOro" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff1a8"/><stop offset=".6" stop-color="#f6c431"/><stop offset="1" stop-color="#d98c0b"/></radialGradient></defs>`;
 const NP_PIP={
-  o:`<circle r="9.5" fill="#f6c431" stroke="#8a5a00" stroke-width="1.3"/><circle r="6.3" fill="#e9a91c" stroke="#8a5a00" stroke-width="1"/><circle r="2.6" fill="#b91c1c" stroke="#8a5a00" stroke-width=".6"/>`,
-  c:`<path d="M-8.5-9.5h17c0 7.5-3.2 11-6.8 11.8V5.5h4.2v3.8H-5.9V5.5h4.2V2.3C-5.3 1.5-8.5-2-8.5-9.5z" fill="#c81e1e" stroke="#6b0f0f" stroke-width="1.1" stroke-linejoin="round"/><path d="M-7.8-7.6h15.6" stroke="#f6c431" stroke-width="1.8"/><circle cy="-1.5" r="1.6" fill="#f6c431"/>`,
-  e:`<path d="M0-15l2.4 3.8V5.6h-4.8V-11.2z" fill="#dbe9f6" stroke="#1e3a5f" stroke-width=".9" stroke-linejoin="round"/><path d="M0-12V5" stroke="#9db7d3" stroke-width=".8"/><path d="M-6.5 5.4q6.5 2.8 13 0v2.4q-6.5 2.8-13 0z" fill="#f6c431" stroke="#8a5a00" stroke-width=".7"/><rect x="-1.4" y="8" width="2.8" height="4.6" rx=".6" fill="#b91c1c"/><circle cy="14" r="1.8" fill="#f6c431" stroke="#8a5a00" stroke-width=".6"/>`,
-  b:`<path d="M-2.4 15c-.9-6.5-.5-16 .5-24-1.1-2.8.4-5.8 2.3-5.8S4.1-11.8 2.8-9c.7 8.4.9 17.4-.4 24z" fill="#a8743a" stroke="#4a2e12" stroke-width=".9"/><path d="M-.4-11.5c-.3 6-.1 16 .2 25" stroke="#d4a066" stroke-width=".9" fill="none"/><circle cx="-.9" cy="-3" r="1.1" fill="#4a2e12"/><circle cx="1.1" cy="3.4" r="1.1" fill="#4a2e12"/><circle cx="-.5" cy="9.6" r="1.1" fill="#4a2e12"/><path d="M1.6-12.5q3-2.5 5-1.5-2 2.6-5 2.3" fill="#4d7c0f"/>`};
-const NP_LAY={2:[[30,27],[30,63]],3:[[30,22],[30,45],[30,68]],4:[[20,26],[40,26],[20,64],[40,64]],5:[[20,24],[40,24],[30,45],[20,66],[40,66]],
+  // oro: moneda dorada con carita, como en la baraja
+  o:`<circle r="9.6" fill="url(#npOro)" stroke="#a35200" stroke-width="1.1"/><circle r="7.2" fill="none" stroke="#c46a05" stroke-width=".7" stroke-dasharray="1.2 1"/><circle r="4.6" fill="#ffd54a" stroke="#a35200" stroke-width=".7"/>
+    <circle cx="-1.6" cy="-.9" r=".55" fill="#7a3a00"/><circle cx="1.6" cy="-.9" r=".55" fill="#7a3a00"/><path d="M-1.7 1.4q1.7 1.3 3.4 0" stroke="#7a3a00" stroke-width=".6" fill="none"/>`,
+  // copa: dorada con banda roja
+  c:`<path d="M-8.6-10.2h17.2c0 7.4-3.4 10.8-6.8 11.6V4.6h4.4v4.4H-6.2V4.6h4.4V1.4C-5.2.6-8.6-2.8-8.6-10.2z" fill="url(#npOro)" stroke="#a35200" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M-8.1-6.8h16.2" stroke="#c81e1e" stroke-width="2.4"/><ellipse cy="-10.2" rx="8.6" ry="1.6" fill="#fde68a" stroke="#a35200" stroke-width=".7"/><path d="M-6.2 7.2h12.4" stroke="#c81e1e" stroke-width="1.4"/><circle cy="3" r="1.1" fill="#c81e1e"/>`,
+  // espada: hoja celeste, cruz dorada con rojo
+  e:`<path d="M0-16l2.6 4.2V5.4h-5.2V-11.8z" fill="url(#npHoja)" stroke="#1e3a8a" stroke-width=".8" stroke-linejoin="round"/>
+    <path d="M-7.2 5.2q7.2 3.2 14.4 0l.6 2.2q-7.8 3.4-15.6 0z" fill="#f6c431" stroke="#a35200" stroke-width=".6"/><circle cx="-7.4" cy="6.4" r="1.2" fill="#c81e1e"/><circle cx="7.4" cy="6.4" r="1.2" fill="#c81e1e"/>
+    <rect x="-1.5" y="8" width="3" height="5.4" rx=".8" fill="#c81e1e" stroke="#7f1d1d" stroke-width=".4"/><circle cy="14.6" r="2" fill="#f6c431" stroke="#a35200" stroke-width=".6"/>`,
+  // basto: garrote verde que termina en naranja, con nudos
+  b:`<path d="M-2.8 15.5c-1.7-7-1.6-16 .1-24.4-2.3-3.4-.7-7.4 2.9-7.4s5.2 4 2.9 7.4c1.7 8.4 1.8 17.4.1 24.4z" fill="url(#npBas)" stroke="#1f4d10" stroke-width=".8"/>
+    <path d="M-1-12.5c-.5 6.6-.3 17 .1 26.6" stroke="rgba(255,255,255,.5)" stroke-width="1.1" fill="none"/>
+    <ellipse cx="-2.6" cy="-5" rx="1.6" ry="1" fill="#1f4d10"/><ellipse cx="2.6" cy="1.5" rx="1.6" ry="1" fill="#1f4d10"/><ellipse cx="-2.2" cy="8" rx="1.6" ry="1" fill="#7c2d12"/>
+    <path d="M2-13q3.4-2.6 5.6-1.4-2.2 2.8-5.6 2.5z" fill="#4d7c0f"/>`};
+const NP_LAY={2:[[30,25],[30,65]],3:[[30,21],[30,45],[30,69]],4:[[20,26],[40,26],[20,64],[40,64]],5:[[20,24],[40,24],[30,45],[20,66],[40,66]],
   6:[[20,23],[40,23],[20,45],[40,45],[20,67],[40,67]],7:[[20,21],[40,21],[30,34],[20,49],[40,49],[20,70],[40,70]]};
-const NP_ESC={o:{2:.95,3:.85,4:.85,5:.8,6:.72,7:.66},c:{2:.95,3:.85,4:.85,5:.8,6:.72,7:.66},e:{2:1,3:.74,4:.8,5:.7,6:.6,7:.52},b:{2:1,3:.74,4:.8,5:.7,6:.6,7:.52}};
+const NP_ESC={o:{2:.95,3:.85,4:.85,5:.8,6:.72,7:.66},c:{2:.95,3:.85,4:.85,5:.8,6:.72,7:.66},e:{2:1.05,3:.9,4:.8,5:.72,6:.62,7:.55},b:{2:1.05,3:.9,4:.88,5:.8,6:.68,7:.6}};
 const npPip=(p,x,y,k,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})">${NP_PIP[p]}</g>`;
 function npMarco(p){const n=NP_PAUSAS[p],gw=3.2,gs=2.6;let segs=[[5,55]];
   if(n){const tot=n*gw+(n-1)*gs,g0=30-tot/2;segs=[];let x=5;for(let i=0;i<n;i++){const a=g0+i*(gw+gs);segs.push([x,a]);x=a+gw}segs.push([x,55])}
   const h=y=>segs.map(([a,b])=>`M${a} ${y}H${b}`).join("");
   return`<path d="${h(5)}${h(85)}M5 5V85M55 5V85" stroke="${NP_COL[p]}" stroke-width="1.1" fill="none"/>`}
-// Figuras gauchas: 10 = sota (paisanito), 11 = caballo (gaucho a caballo), 12 = rey (el patrón, con corona)
-function npFig(n,p){const sk="#eab68c",ln="#3a2414",po=NP_PONCHO[p],co=NP_COL[p];
-  const cara=(cx,cy,r)=>`<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*1.12}" fill="${sk}" stroke="${ln}" stroke-width=".7"/><circle cx="${cx-2.1}" cy="${cy-.6}" r=".8" fill="${ln}"/><circle cx="${cx+2.1}" cy="${cy-.6}" r=".8" fill="${ln}"/>`;
-  const sombrero=(cx,cy,w)=>`<ellipse cx="${cx}" cy="${cy}" rx="${w}" ry="${w*.2}" fill="#2a1a10"/><path d="M${cx-w*.5} ${cy+.1}q0-${w*.6} ${w*.5}-${w*.6}t${w*.5} ${w*.6}z" fill="#2a1a10"/><path d="M${cx-w*.48} ${cy-w*.18}h${w*.96}" stroke="${co}" stroke-width="1"/>`;
-  if(n===10)return`<path d="M23 64h14l1.5 13h-5.2L30 69l-3.3 8h-5.2z" fill="#3b2a1e" stroke="${ln}" stroke-width=".6"/><path d="M21.5 76.8h6M32.5 76.8h6" stroke="#111" stroke-width="2.4" stroke-linecap="round"/>
-    <path d="M18 42q12-5 24 0l3 23H15z" fill="${po}" stroke="${ln}" stroke-width=".8"/><path d="M16.2 57.5h27.6" stroke="#f5efe0" stroke-width="1.6" stroke-dasharray="2.2 1.6"/><path d="M15.6 61.5h28.8" stroke="#f6c431" stroke-width="1.2"/>
-    <path d="M26 40l4 5 4-5z" fill="#f5efe0" stroke="${ln}" stroke-width=".5"/>${cara(30,33.5,6)}<path d="M28 37q2 1.4 4 0" stroke="${ln}" stroke-width=".6" fill="none"/>${sombrero(30,27.4,10)}
-    <path d="M41 46l4.5 4.5" stroke="${po}" stroke-width="3.4" stroke-linecap="round"/>${npPip(p,46,53,.55,p==="e"||p==="b"?20:0)}`;
-  if(n===11)return`<path d="M14 54q-5 4-3 12" stroke="${ln}" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M18 61v16M23 61v16M38 61v16M42 60v17" stroke="#6b4220" stroke-width="2.5" stroke-linecap="round"/><path d="M18 76.5v1.2M23 76.5v1.2M38 76.5v1.2M42 76.5v1.2" stroke="#111" stroke-width="2.6"/>
-    <path d="M14.5 58q1-7 11-7h12q5-9 9.5-9.5l3.5 2.2-1.6 4.2-4 1.2q-1.2 6-3.4 9.2.9 1.8.6 3.7H17q-3.2 0-2.5-4z" fill="#8b5a2b" stroke="${ln}" stroke-width=".8"/><path d="M45 42.5q-4 4-6.5 9.5" stroke="${ln}" stroke-width="2" fill="none"/><circle cx="47.6" cy="45.3" r=".75" fill="${ln}"/>
-    <path d="M24 40q6-4 12 0l2.2 15H21.8z" fill="${po}" stroke="${ln}" stroke-width=".8"/><path d="M22.4 51h15.2" stroke="#f5efe0" stroke-width="1.3" stroke-dasharray="2 1.4"/><path d="M28 55l-1 8" stroke="#3b2a1e" stroke-width="3"/><path d="M26.4 63.5h2.4" stroke="#111" stroke-width="2.2" stroke-linecap="round"/>
-    ${cara(30,33.5,5.2)}<path d="M27.6 36.2q2.4-1.5 4.8 0" stroke="${ln}" stroke-width="1.1" fill="none"/>${sombrero(30,28.6,8.6)}<path d="M24.5 43l-5-5" stroke="${po}" stroke-width="3" stroke-linecap="round"/>${npPip(p,17,35,.5,p==="e"||p==="b"?-25:0)}`;
-  let guarda="";for(let x=16.5;x<44;x+=4)guarda+=`<path d="M${x} 71.2l1.5-1.5 1.5 1.5-1.5 1.5z" fill="#111"/>`;
-  return`<path d="M17 45q13-6 26 0l3 33H14z" fill="${po}" stroke="${ln}" stroke-width=".8"/><path d="M14.6 71.2h30.8" stroke="#f5efe0" stroke-width="3.2"/>${guarda}<path d="M22 45q8 6 16 0" stroke="#f6c431" stroke-width="1.6" fill="none"/>
-    ${cara(30,34.5,6.2)}<path d="M24.2 36q0 9 5.8 10 5.8-1 5.8-10-2.8 3-5.8 3t-5.8-3z" fill="#7a6656" stroke="${ln}" stroke-width=".5"/><path d="M27 37.4q3-1.6 6 0" stroke="#4a3a2e" stroke-width="1.3" fill="none"/>
-    <path d="M23.4 29.2l-.5-7.2 3.4 3.3L30 19.4l3.7 5.9 3.4-3.3-.5 7.2z" fill="#f6c431" stroke="#8a5a00" stroke-width=".7"/><circle cx="30" cy="26.4" r="1" fill="#b91c1c"/><circle cx="25.6" cy="27" r=".7" fill="#1e4d8c"/><circle cx="34.4" cy="27" r=".7" fill="#1e4d8c"/>
-    <path d="M41 49l4 4" stroke="${po}" stroke-width="3.4" stroke-linecap="round"/>${npPip(p,45.5,56,.55,p==="e"||p==="b"?15:0)}`}
+// Los números bajos: como en la baraja, los bastos y las espadas del 2 y del 3 van cruzados
+function npNumeros(n,p){const tall=p==="e"||p==="b",k=NP_ESC[p][n];
+  const g=p==="b"?1.45:1.3;
+  if(tall&&n===2)return npPip(p,30,45,k*g,-28)+npPip(p,30,45,k*g,28);
+  if(tall&&n===3)return npPip(p,30,45,k*g,-30)+npPip(p,30,45,k*g,30)+npPip(p,30,45,k*g*.95,0);
+  const lay=n===3&&p==="o"?[[19,23],[30,45],[41,67]]:NP_LAY[n];
+  return lay.map(([x,y])=>npPip(p,x,y,k,tall?(x<30?-10:x>30?10:0):0)).join("")}
+// Figuras clásicas: 10 sota (paje de pie), 11 caballo (jinete), 12 rey (con corona y capa)
+function npFig(n,p){const sk="#f2c9a0",ln="#3a2414",T=NP_TRAJE[p];
+  const cara=(cx,cy,r,barba)=>`<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*1.12}" fill="${sk}" stroke="${ln}" stroke-width=".6"/>${barba?`<path d="M${cx-r} ${cy+.5}q0 ${r*1.6} ${r} ${r*1.7} ${r}-.1 ${r}-${r*1.7}-${r*.5} ${r*.6}-${r} ${r*.6}t-${r}-${r*.6}z" fill="#8a5a2b"/>`:""}<circle cx="${cx-r*.38}" cy="${cy-r*.15}" r=".6" fill="${ln}"/><circle cx="${cx+r*.38}" cy="${cy-r*.15}" r=".6" fill="${ln}"/><path d="M${cx-r*.3} ${cy+r*.5}q${r*.3} ${r*.25} ${r*.6} 0" stroke="#a33" stroke-width=".55" fill="none"/>`;
+  const pelo=(cx,cy)=>`<path d="M${cx-6} ${cy-1}q-1 8 1.5 10M${cx+6} ${cy-1}q1 8-1.5 10" stroke="#e0a32a" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  const gorro=(cx,cy)=>`<path d="M${cx-6.5} ${cy}q6.5-6.5 13 0q-6.5 1.8-13 0z" fill="${T.c}" stroke="${ln}" stroke-width=".5"/><path d="M${cx+4} ${cy-3}q6-5.5 9.5-2.2-4 .2-8.6 3.6z" fill="#fff" stroke="#9aa" stroke-width=".4"/>`;
+  const corona=(cx,cy)=>`<path d="M${cx-6.4} ${cy}l-.5-6.6 3.2 3.1L${cx} ${cy-9.6}l3.7 6.1 3.2-3.1-.5 6.6z" fill="#f6c431" stroke="#a35200" stroke-width=".6"/><circle cx="${cx}" cy="${cy-2.6}" r="1" fill="#c81e1e"/><path d="M${cx-6.4} ${cy}h12.8" stroke="#a35200" stroke-width="1.2"/>`;
+  const sostiene={o:[44,42,.55,0],c:[44,46,.55,0],e:[44,40,.78,0],b:[43,40,.8,25]}[p];
+  if(n===10)return`<path d="M25.6 62h3.6l-.4 17h-3.4zM30.8 62h3.6l.2 17h-3.4z" fill="${T.k}" stroke="${ln}" stroke-width=".5"/><path d="M24.2 79h5.2v2.2h-5.8zM30.8 79h5.6v2.2h-5.2z" fill="#3a2414"/>
+    <path d="M20.6 40.5q9.4-4.5 18.8 0l2.6 22.5H18z" fill="${T.t}" stroke="${ln}" stroke-width=".7"/><path d="M19.6 52.5h20.8" stroke="#f6c431" stroke-width="1.8"/><path d="M18.4 61.6h23.2" stroke="${T.c}" stroke-width="2"/>
+    <path d="M26 40l4 4.2 4-4.2" stroke="#fff" stroke-width="1.6" fill="none"/><path d="M21.5 44l-3.5 12" stroke="${T.t}" stroke-width="3.4" stroke-linecap="round"/><circle cx="17.8" cy="56.6" r="1.6" fill="${sk}"/>
+    ${pelo(30,32)}${cara(30,33,5.2)}${gorro(30,28)}<path d="M38.5 44l4 ${p==="o"?-1:3}" stroke="${T.t}" stroke-width="3.4" stroke-linecap="round"/>${npPip(p,...sostiene)}`;
+  if(n===11){const caballo=p==="o"||p==="c"?"#f3ead8":"#9a6233";
+    return`<path d="M14 54q-5 4-3 12" stroke="${ln}" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M18 61v16M23 61v16M38 61v16M42 60v17" stroke="${caballo}" stroke-width="2.6" stroke-linecap="round"/><path d="M18 76.6v1.3M23 76.6v1.3M38 76.6v1.3M42 76.6v1.3" stroke="#111" stroke-width="2.8"/>
+    <path d="M14.5 58q1-7 11-7h12q5-9 9.5-9.5l3.5 2.2-1.6 4.2-4 1.2q-1.2 6-3.4 9.2.9 1.8.6 3.7H17q-3.2 0-2.5-4z" fill="${caballo}" stroke="${ln}" stroke-width=".8"/><path d="M45 42.5q-4 4-6.5 9.5" stroke="${ln}" stroke-width="2" fill="none"/><circle cx="47.6" cy="45.3" r=".75" fill="${ln}"/>
+    <path d="M20 53h18l-1.5 4.5H21.5z" fill="${T.c}" stroke="${ln}" stroke-width=".5"/><path d="M20.3 55.3h17.4" stroke="#f6c431" stroke-width="1"/>
+    <path d="M24 40q6-4 12 0l2 13H22z" fill="${T.t}" stroke="${ln}" stroke-width=".7"/><path d="M23 48.5h14" stroke="#f6c431" stroke-width="1.4"/><path d="M28 53l-1 9" stroke="${T.k}" stroke-width="3"/><path d="M26.2 63h2.8" stroke="#111" stroke-width="2.2" stroke-linecap="round"/>
+    ${cara(30,33.5,4.8)}${gorro(30,29.4)}<path d="M24.5 43l-5-5" stroke="${T.t}" stroke-width="3" stroke-linecap="round"/>${npPip(p,17,33,p==="e"||p==="b"?.62:.5,p==="e"||p==="b"?-20:0)}`}
+  let armiño="";for(let x=17;x<44;x+=4.4)armiño+=`<circle cx="${x}" cy="76.4" r=".7" fill="#111"/>`;
+  return`<path d="M16.5 45q13.5-8 27 0l3 33.5H13.5z" fill="${T.c}" stroke="${ln}" stroke-width=".7"/><path d="M24 46.5h12l2.4 32H21.6z" fill="${T.t}"/><path d="M14 75h32.2v3.4H13.6z" fill="#fff" stroke="#bbb" stroke-width=".3"/>${armiño}
+    <path d="M22 45.2q8 5.8 16 0" stroke="#fff" stroke-width="2.4" fill="none"/><path d="M28.6 50v22" stroke="#f6c431" stroke-width="1"/>
+    ${cara(30,35,5.6,1)}${corona(30,30.2)}<path d="M38.6 49l5 ${p==="e"?-4:2}" stroke="${T.c}" stroke-width="3.4" stroke-linecap="round"/>${npPip(p,p==="e"?45:45,p==="e"?40:52,p==="e"||p==="b"?.75:.55,p==="b"?20:0)}`}
 function npAncho(p){
   if(p==="o"){let r="";for(let i=0;i<16;i++){const a=i*Math.PI/8,a1=a-.13,a2=a+.13,R1=15,R2=i%2?20:23;
-      r+=`<path d="M${30+R1*Math.cos(a1)} ${45+R1*Math.sin(a1)}L${30+R2*Math.cos(a)} ${45+R2*Math.sin(a)}L${30+R1*Math.cos(a2)} ${45+R1*Math.sin(a2)}z" fill="#f6c431" stroke="#8a5a00" stroke-width=".5"/>`}
-    return r+`<circle cx="30" cy="45" r="14.5" fill="#f6c431" stroke="#8a5a00" stroke-width="1.2"/><circle cx="30" cy="45" r="11.5" fill="#efb52a" stroke="#c48a10" stroke-width=".6"/>
-      <path d="M24.5 41.5q2-1.6 4 0M31.5 41.5q2-1.6 4 0" stroke="#7a4a00" stroke-width="1" fill="none"/><circle cx="26.5" cy="43" r=".9" fill="#7a4a00"/><circle cx="33.5" cy="43" r=".9" fill="#7a4a00"/><path d="M30 43v4.5l-1.3.6" stroke="#7a4a00" stroke-width=".9" fill="none"/><path d="M26 50q4 3 8 0" stroke="#7a4a00" stroke-width="1" fill="none"/>`}
-  if(p==="c")return`${npPip(p,30,45,2.3)}<circle cx="22" cy="31" r="1.2" fill="#f6c431"/><circle cx="38" cy="31" r="1.2" fill="#f6c431"/><path d="M18 70q12 5 24 0" stroke="#b91c1c" stroke-width="1.2" fill="none"/>`;
-  if(p==="e")return`<path d="M23 25q14 6 0 13q14 6 0 13q14 6 0 13" stroke="#b91c1c" stroke-width="1.8" fill="none" opacity=".85"/>${npPip(p,30,44,2.55)}`;
-  return`<ellipse cx="22.5" cy="25" rx="4" ry="1.8" transform="rotate(-35 22.5 25)" fill="#4d7c0f"/><ellipse cx="38" cy="30" rx="4" ry="1.8" transform="rotate(30 38 30)" fill="#65a30d"/><ellipse cx="23" cy="45" rx="3.6" ry="1.7" transform="rotate(-25 23 45)" fill="#65a30d"/><ellipse cx="37.5" cy="57" rx="3.6" ry="1.7" transform="rotate(25 37.5 57)" fill="#4d7c0f"/>${npPip(p,30,45,2.45)}`}
+      r+=`<path d="M${30+R1*Math.cos(a1)} ${45+R1*Math.sin(a1)}L${30+R2*Math.cos(a)} ${45+R2*Math.sin(a)}L${30+R1*Math.cos(a2)} ${45+R1*Math.sin(a2)}z" fill="#f6c431" stroke="#a35200" stroke-width=".5"/>`}
+    return r+`<circle cx="30" cy="45" r="14.5" fill="url(#npOro)" stroke="#a35200" stroke-width="1.2"/><circle cx="30" cy="45" r="11.5" fill="#ffd54a" stroke="#c46a05" stroke-width=".6"/>
+      <path d="M24.5 41.5q2-1.6 4 0M31.5 41.5q2-1.6 4 0" stroke="#7a3a00" stroke-width="1" fill="none"/><circle cx="26.5" cy="43" r=".9" fill="#7a3a00"/><circle cx="33.5" cy="43" r=".9" fill="#7a3a00"/><path d="M30 43v4.5l-1.3.6" stroke="#7a3a00" stroke-width=".9" fill="none"/><path d="M26 50q4 3 8 0" stroke="#7a3a00" stroke-width="1" fill="none"/>`}
+  if(p==="c")return`${npPip(p,30,45,2.3)}<circle cx="21" cy="30" r="1.3" fill="#c81e1e"/><circle cx="39" cy="30" r="1.3" fill="#c81e1e"/><path d="M17 72q13 5 26 0" stroke="#c81e1e" stroke-width="1.2" fill="none"/>`;
+  if(p==="e")return`<path d="M22 24q16 7 0 14q16 7 0 14q16 7 0 14" stroke="#c81e1e" stroke-width="2" fill="none" opacity=".9"/>${npPip(p,30,44,2.55)}`;
+  return`<ellipse cx="22.5" cy="24" rx="4.2" ry="1.9" transform="rotate(-35 22.5 24)" fill="#4d7c0f"/><ellipse cx="38" cy="29" rx="4.2" ry="1.9" transform="rotate(30 38 29)" fill="#65a30d"/><ellipse cx="22.5" cy="44" rx="3.8" ry="1.8" transform="rotate(-25 22.5 44)" fill="#65a30d"/><ellipse cx="37.5" cy="57" rx="3.8" ry="1.8" transform="rotate(25 37.5 57)" fill="#4d7c0f"/>${npPip(p,30,46,2.1,-12)}`}
+// Los degradés de las cartas viven en un solo SVG siempre presente (si quedan en una pantalla oculta, Chrome no los pinta)
+(function(){const d=document.createElementNS("http://www.w3.org/2000/svg","svg");d.setAttribute("width","0");d.setAttribute("height","0");d.setAttribute("aria-hidden","true");
+  d.style.cssText="position:absolute;width:0;height:0;overflow:hidden";d.innerHTML=NP_DEFS;document.body.appendChild(d)})();
 const NP_CACHE={};
 function tqNaipe(cd){if(NP_CACHE[cd])return NP_CACHE[cd];const n=parseInt(cd,10),p=cd.slice(-1),col=NP_COL[p];
-  let mid;if(n===1)mid=npAncho(p);else if(n>=10)mid=npFig(n,p);
-  else{const lay=n===3&&p==="o"?[[19,23],[30,45],[41,67]]:NP_LAY[n],k=NP_ESC[p][n],tall=p==="e"||p==="b";
-    mid=lay.map(([x,y])=>npPip(p,x,y,k,tall&&n>3?(x<30?-14:x>30?14:0):0)).join("")}
+  const mid=n===1?npAncho(p):n>=10?npFig(n,p):npNumeros(n,p);
   const num=`<text x="7.6" y="14.6" font-size="9.5" font-weight="800" font-family="Georgia,'Times New Roman',serif" fill="${col}">${n}</text>`;
-  return NP_CACHE[cd]=`<svg viewBox="0 0 60 90" class="naipe"><rect x=".5" y=".5" width="59" height="89" rx="5" fill="#fbf6e9" stroke="#d6c9ab" stroke-width=".8"/>${npMarco(p)}${num}<g transform="rotate(180 30 45)">${num}</g>${mid}</svg>`}
+  return NP_CACHE[cd]=`<svg viewBox="0 0 60 90" class="naipe"><rect x=".5" y=".5" width="59" height="89" rx="5" fill="#fffdf8" stroke="#d6c9ab" stroke-width=".8"/>${npMarco(p)}${num}<g transform="rotate(180 30 45)">${num}</g>${mid}</svg>`}
 function tqCard(cd,cls=""){return`<div class="tcard ${cls}" data-c="${cd}">${tqNaipe(cd)}</div>`}
 const TQ_DORSO=`<svg viewBox="0 0 60 90" class="naipe"><defs><pattern id="npDor" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M4 0L8 4 4 8 0 4z" fill="#9b1c1c"/><circle cx="4" cy="4" r="1" fill="#f6c431"/></pattern></defs><rect x=".5" y=".5" width="59" height="89" rx="5" fill="#6b1111" stroke="#3a0a0a"/><rect x="4" y="4" width="52" height="82" rx="3" fill="url(#npDor)" stroke="#f6c431" stroke-width="1"/><circle cx="30" cy="45" r="9" fill="#6b1111" stroke="#f6c431" stroke-width="1.2"/><text x="30" y="48.5" text-anchor="middle" font-size="8" font-weight="800" font-family="Georgia,serif" fill="#f6c431">JV</text></svg>`;
 
@@ -151,3 +177,6 @@ function tqAmbiente(){document.body.classList.add("tq-on");tqMusica(true)}
 function tqMusBtn(){return`<button class="pill tq-mus" aria-label="Música">${TQM.on?"🎵":"🔇"}</button>`}
 function tqMusBind(root){root.querySelectorAll(".tq-mus").forEach(b=>b.onclick=()=>{TQM.on=!TQM.on;store.set("truco.musica",TQM.on);b.textContent=TQM.on?"🎵":"🔇";
   if(TQM.on){if(!S.sound)toast("🔇 Prendé el sonido (arriba en el inicio) para escuchar la milonga");tqMusica(true)}else tqMusStop()})}
+
+/* ---------- Abanico de cartas en el destacado del inicio ---------- */
+(function(){const f=document.getElementById("ffan");if(f)f.innerHTML=["7o","1e","1b"].map(c=>tqNaipe(c)).join("")})();

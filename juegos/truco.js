@@ -168,7 +168,8 @@ const TQ_FRASES={
 let tqUlt="";
 function tqVoz(key){const v=TQ_FRASES[key];if(v==null)return"";let k=key,txt=v;
   if(Array.isArray(v)){let i;do{i=Math.random()*v.length|0}while(v.length>1&&key+"__"+(i+1)===tqUlt);k=key+"__"+(i+1);txt=v[i]}
-  tqUlt=k;say(k);try{if(VOICE_A)VOICE_A.addEventListener("ended",()=>TQO.fin=Date.now())}catch(e){}return txt}
+  tqUlt=k;say(k);const a=typeof tqParse==="function"?tqParse(txt):null;if(a)TQO.bot={a,t:Date.now()};
+  try{if(VOICE_A)VOICE_A.addEventListener("ended",()=>{if(TQO.bot)TQO.bot.t=Date.now()})}catch(e){}return txt}
 function tqDice(txt,quien,ms=2900){if(!txt)return;quien=quien||{av:"juance"};$$(".tq-dice").forEach(x=>x.remove());const d=document.createElement("div");d.className="tq-dice";
   d.innerHTML=`<p>${quien.av==="juance"?"":`<b>${esc(quien.nombre)}:</b> `}${esc(txt)}</p>${tqAvHTML(quien.emoji,quien.av)}`;document.body.appendChild(d);setTimeout(()=>d.classList.add("out"),ms);setTimeout(()=>d.remove(),ms+450)}
 // Pantalla de entrada (intro) con la pulpería
@@ -319,6 +320,9 @@ body.tq-on .input.code{font-family:${RYE};font-weight:400}
 .tq-oido.vivo{box-shadow:0 0 0 2px #22c55e;animation:beat 1.6s infinite}
 .tq-oido.apag{opacity:.45;filter:grayscale(1)}
 .tq-vozh{font-size:12.5px!important;color:#bff7c4!important}
+.tq-eco{text-align:center;font-size:13.5px;color:#d9c39b;background:rgba(20,10,4,.55);border:1px dashed #8a6238;border-radius:12px;padding:8px 10px;cursor:pointer;transition:background .2s}
+.tq-eco.vivo{background:rgba(34,197,94,.18);border-style:solid;border-color:#22c55e;color:#e8ffe9}
+.tq-eco b{color:#fff}
 .btn.tq-florb{font:400 21px ${RYE};background:linear-gradient(#f6c431,#c98a10)!important;color:#3a2414!important;border:2px solid #fff3d6!important;animation:beat 1.4s infinite}
 .tq-trofeo{font-size:54px}
 .tq-spin{width:64px;margin:0 auto 10px;animation:spin 1.3s linear infinite}.tq-spin .naipe{display:block;width:100%;height:auto}
@@ -364,46 +368,64 @@ function tqPaisanoBind(set){$$("#tqAvs button").forEach(b=>b.onclick=()=>{set(b.
 const TQ_NJ={2:"mano a mano",4:"de a 4 (parejas)",6:"de a 6 (tríos)"};
 
 /* ======================= Cantar con tu propia voz ======================= */
-// El celu escucha y entiende «truco», «quiero retruco», «envido», «flor», «no quiero», «me voy al mazo»…
-// Mientras habla Juance no escucha, así no se confunde con su voz.
-const TQO={on:store.get("truco.oido",true),e:null,ctx:null,ult:"",ultT:0,fin:0};
-const tqOidoOK=()=>!!SR&&!noNet&&navigator.onLine!==false;
-function tqHablando(){try{return(VOICE_A&&!VOICE_A.paused&&!VOICE_A.ended)||Date.now()-TQO.fin<1300}catch(e){return false}}
+// El celu escucha todo el tiempo y reacciona al toque (no espera a que termines la frase):
+// «truco», «quiero retruco», «vale cuatro», «envido», «real envido», «falta envido», «flor», «quiero», «no quiero», «me voy al mazo».
+// Para no confundirse con Juance: si lo que escucha es justo lo que Juance acaba de cantar, lo ignora.
+const TQO={on:store.get("truco.oido",true),e:null,ctx:null,ult:"",ultT:0,bot:null,err:""};
+const tqOidoOK=()=>!!SR&&navigator.onLine!==false;
 function tqParse(t){t=" "+norm(t)+" ";
   if(/ no quier/.test(t))return{t:"noquiero"};
   if(/flor/.test(t)&&/resto/.test(t))return{t:"resto"};
   if(/contra ?flor/.test(t))return{t:"contraflor"};
   if(/achic/.test(t))return{t:"achico"};
   if(/ flor /.test(t))return{t:"flor"};
-  if(/falta (en|em|e)?vido|falta envido/.test(t))return{t:"envido",k:"falta"};
-  if(/real (en|em|e)?vido/.test(t))return{t:"envido",k:"real"};
+  if(/falta (en|em|e)?vido|falta (en|em) ?bido/.test(t))return{t:"envido",k:"falta"};
+  if(/real (en|em|e)?vido|real (en|em) ?bido/.test(t))return{t:"envido",k:"real"};
   if(/vale (cuatro|4)/.test(t))return{t:"truco",to:4};
   if(/re ?truco/.test(t))return{t:"truco",to:3};
-  if(/ truco /.test(t))return{t:"truco",to:2};
-  if(/(en|em)vido|en vido/.test(t))return{t:"envido",k:"envido"};
-  if(/ quiero /.test(t))return{t:"quiero"};
-  if(/ al mazo /.test(t))return{t:"mazo"};
+  if(/ truco| truko| trucco/.test(t))return{t:"truco",to:2};
+  if(/(en|em)vido|en vido|embido|envidio/.test(t))return{t:"envido",k:"envido"};
+  if(/ quiero | kiero /.test(t))return{t:"quiero"};
+  if(/ al mazo | mazo /.test(t))return{t:"mazo"};
   return null}
+const tqMismo=(a,b)=>a&&b&&a.t===b.t&&(a.k||"")===(b.k||"")&&(a.to||0)===(b.to||0);
+function tqEco(txt,ms=1800){const el=$("#tqEco");if(!el)return;el.innerHTML=txt;el.classList.add("vivo");clearTimeout(TQO.ecoT);TQO.ecoT=setTimeout(()=>{if($("#tqEco"))$("#tqEco").innerHTML=tqEcoBase();el.classList.remove("vivo")},ms)}
+const tqEcoBase=()=>!SR?"":!TQO.on?"🎤 Micrófono apagado: cantás con los botones":TQO.err?TQO.err:TQO.e?"🎤 Te escucho: decí «envido», «truco», «quiero»…":"🎤 Tocá acá para cantar con tu voz";
 function tqOidoAplica(a,txt){const c=TQO.ctx;if(!c||!c.L)return false;const L=c.L;let act=null;
-  if(a.t==="truco"&&L.truco&&(!a.to||a.to===L.truco))act={t:"truco"};
+  // eco de Juance: lo que él acaba de cantar no cuenta como tuyo
+  if(TQO.bot&&Date.now()-TQO.bot.t<3500&&tqMismo(a,TQO.bot.a))return false;
+  if(a.t==="truco"&&L.truco&&(!a.to||a.to===L.truco||(a.to===2&&L.truco)))act={t:"truco"};
   else if(a.t==="envido"&&(L.envido||[]).includes(a.k))act=a;
+  else if(a.t==="envido"&&a.k==="envido"&&(L.envido||[]).length)act={t:"envido",k:L.envido[0]};
   else if((a.t==="quiero"||a.t==="noquiero")&&L.quiero)act={t:a.t};
   else if(a.t==="flor"&&L.flor)act=a;
   else if((L.floresp||[]).includes(a.t))act={t:a.t};
   else if(a.t==="mazo"&&L.mazo)act=a;
-  if(!act)return false;const k=JSON.stringify(act);if(k===TQO.ult&&Date.now()-TQO.ultT<2500)return true;TQO.ult=k;TQO.ultT=Date.now();
-  toast(`🎤 «${txt.trim()}»`);vib(25);c.send(act);return true}
-function tqOidoPill(){$$(".tq-oido").forEach(b=>{b.classList.toggle("vivo",!!TQO.e);b.classList.toggle("apag",!TQO.on)})}
+  if(!act){tqEco(`🎤 «${esc(txt.trim())}» · ahora no se puede`);return false}
+  const k=JSON.stringify(act);if(k===TQO.ult&&Date.now()-TQO.ultT<2500)return true;TQO.ult=k;TQO.ultT=Date.now();
+  tqEco(`🎤 <b>«${esc(txt.trim())}»</b>`,2200);vib(25);c.send(act);return true}
+function tqOidoPill(){$$(".tq-oido").forEach(b=>{b.classList.toggle("vivo",!!TQO.e);b.classList.toggle("apag",!TQO.on)});const el=$("#tqEco");if(el&&!el.classList.contains("vivo"))el.innerHTML=tqEcoBase()}
 function tqOido(on){if(!SR)return;
   if(!on){if(TQO.e){TQO.e.stop();TQO.e=null}tqOidoPill();return}
-  if(TQO.e||!TQO.on||!tqOidoOK()){tqOidoPill();return}
-  TQO.e=ear({continuous:true,onText:ev=>{for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i];if(!r.isFinal||tqHablando())continue;
-      for(let j=0;j<r.length;j++){const tx=r[j].transcript,a=tqParse(tx);if(a&&tqOidoAplica(a,tx))return}}},onEnd:()=>{TQO.e=null;tqOidoPill()}});
-  tqOidoPill()}
+  if(TQO.e||!TQO.on){tqOidoPill();return}
+  if(!tqOidoOK()){TQO.err="📴 Para cantar con la voz hace falta internet";tqOidoPill();return}
+  noNet=false;TQO.err="";
+  const e=ear({continuous:true,onText:ev=>{
+      for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i];
+        for(let j=0;j<r.length;j++){const tx=r[j].transcript,a=tqParse(tx);
+          // «quiero» y «envido» solos esperan el final de la frase (puede venir «quiero retruco» o «envido, real envido»)
+          if(a&&!r.isFinal&&(a.t==="quiero"||(a.t==="envido"&&a.k==="envido")))continue;
+          if(a){if(tqOidoAplica(a,tx))return}else if(j===0&&tx.trim())tqEco(`🎤 «${esc(tx.trim())}»`,1200)}}},
+    onEnd:()=>{TQO.e=null;
+      if(S.jury===false){TQO.err="🎤 Sin permiso de micrófono: activalo en el navegador";S.jury=true}
+      else if(noNet)TQO.err="📴 Para cantar con la voz hace falta internet";
+      tqOidoPill();
+      if(TQO.on&&!TQO.err)later(()=>tqOido(true),1200)}}); // si se cortó solo, vuelve a escuchar
+  TQO.e=e;tqOidoPill()}
 function tqOidoBtn(){return SR?`<button class="pill tq-oido ${TQO.e?"vivo":""} ${TQO.on?"":"apag"}" aria-label="Cantar con tu voz">🎤</button>`:""}
-function tqOidoBind(root){root.querySelectorAll(".tq-oido").forEach(b=>b.onclick=()=>{TQO.on=!TQO.on;store.set("truco.oido",TQO.on);
-  if(TQO.on){if(!tqOidoOK())toast("📴 Para cantar con la voz hace falta internet: usá los botones");else toast("🎤 Cantá nomás: «truco», «quiero», «envido», «flor»…");tqOido(true)}
-  else{tqOido(false);toast("🎤 Micrófono apagado: cantás con los botones")}})}
+function tqOidoBind(root){root.querySelectorAll(".tq-oido").forEach(b=>b.onclick=()=>{TQO.on=!TQO.on;store.set("truco.oido",TQO.on);TQO.err="";
+  if(TQO.on){tqOido(true);toast("🎤 Cantá nomás: «truco», «quiero», «envido», «flor»…")}else{tqOido(false);toast("🎤 Micrófono apagado: cantás con los botones")}});
+  const eco=root.querySelector("#tqEco");if(eco)eco.onclick=()=>{if(!TQO.on){TQO.on=true;store.set("truco.oido",true)}TQO.err="";if(TQO.e){TQO.e.stop();TQO.e=null}tqOido(true)}}
 
 const _stopAllOido=stopAll;stopAll=function(){TQO.e=null;TQO.ctx=null;_stopAllOido()};
 
@@ -455,7 +477,8 @@ function tqView(st,c){
     ${status?`<div class="tq-status">${status}</div>`:""}${envTxt||nivTxt?`<div class="tq-info">${[nivTxt,envTxt].filter(Boolean).join(" · ")}</div>`:""}
     ${overH}${pendH}
     ${me>=0&&!over?`<div class="tq-hand">${h.map(cd=>tqCard(cd,(cd===c.sel&&L.jugar?"sel ":"")+(L.jugar?"":"dis"))).join("")}</div>${d.baza===0&&d.env.estado==="libre"&&!fin&&o.length?`<div class="tq-tanto">Tu envido: <b>${tqTanto(o)}</b>${s.conFlor&&tqFlor(o)?` · 🌼 <b>¡tenés flor!</b>`:""}</div>`:""}`:me<0?`<p class="hint">👀 Estás mirando la mesa</p>`:""}
-    ${bar}`;
+    ${bar}
+    ${me>=0&&!over&&SR?`<div class="tq-eco" id="tqEco">${tqEcoBase()}</div>`:""}`;
   tqMusBind(st);tqOidoBind(st);
   st.querySelectorAll(".tq-hand .tcard").forEach(el=>el.onclick=()=>{if(!L.jugar)return;const cd=el.dataset.c;if(c.sel===cd)c.send({t:"jugar",c:cd});else{click();c.setSel(cd)}});
   st.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const a=b.dataset.a;
