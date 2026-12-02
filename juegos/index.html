@@ -689,7 +689,7 @@ function ear({continuous=false,onText,onEnd,onStart,maxMs}){
   const e={active:true,r:null,stop(){this.active=false;try{this.r&&this.r.abort()}catch(_){}EARS.delete(this)}};
   const startOne=()=>{const r=new SR();e.r=r;r.lang="es-AR";r.continuous=continuous;r.interimResults=true;r.maxAlternatives=4;
     r.onresult=ev=>{if(e.active&&onText)onText(ev)};
-    r.onerror=ev=>{if(ev.error==="not-allowed"||ev.error==="service-not-allowed"){e.active=false;S.jury=false;toast("🎤 Sin permiso de micrófono: el jurado se corrige a mano")}
+    r.onerror=ev=>{if(ev.error==="not-allowed"||ev.error==="service-not-allowed"){e.active=false;S.jury=false;toast("🎤 Sin permiso de micrófono: se sigue con los botones")}
       else if(ev.error==="network"){e.active=false;noNet=true;toast("📴 Sin internet: el jurado por voz descansa, se corrige a mano")}};
     r.onend=()=>{if(e.active&&continuous){try{startOne()}catch(_){}}else{EARS.delete(e);onEnd&&onEnd()}};
     onStart&&onStart();try{r.start()}catch(_){}};
