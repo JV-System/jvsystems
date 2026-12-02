@@ -396,6 +396,18 @@ body.gated .app{visibility:hidden}
 .ffan{position:relative;width:86px;height:80px;flex:none}
 .ffan .naipe{position:absolute;width:42px;height:auto;left:22px;top:6px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5));transform-origin:50% 100%}
 .ffan .naipe:nth-child(1){transform:rotate(-22deg) translateX(-6px)}.ffan .naipe:nth-child(3){transform:rotate(22deg) translateX(6px)}
+/* los dos destacados, uno al lado del otro y compactos */
+.feats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.feats .feat{padding:12px 10px;border-radius:22px;gap:6px;align-items:center;text-align:center;margin:0}
+.feats .fbadge{align-self:center;font-size:9.5px;padding:4px 8px;letter-spacing:.08em}
+.feats .ficon{height:60px;display:grid;place-items:center}
+.feats .fball{width:56px;height:56px}.feats .fball span{font-size:17px}
+.feats .ffan{width:66px;height:60px}.feats .ffan .naipe{width:31px;left:17px;top:4px}
+.feats .ftit{display:block;font:800 19px/1.05 var(--disp);letter-spacing:-.02em}
+.featT .ftit{font:400 23px/1 'Rye',Georgia,serif;color:#f6d77a;text-shadow:0 2px 0 #2a1608}
+.feats .fsub{display:block;font-size:12px;line-height:1.3;color:#3b2500;min-height:31px}.featT .fsub{color:#f0d9b0}
+.feats .fcta{grid-template-columns:1fr;gap:6px;width:100%}
+.feats .fgo{font-size:13.5px;padding:9px 4px;border-radius:12px}
 .ayuda-intro #iRules{order:1}.ayuda-intro .spacer,.ayuda-intro .cta{order:2}
 .ayuda{border:1px dashed var(--line);border-radius:18px;padding:12px 14px}
 .ayuda summary{cursor:pointer;font-weight:800;color:var(--muted);list-style:none;text-align:center}
@@ -480,24 +492,26 @@ body.tq-on .ayuda{border-color:#8a6238;background:rgba(20,10,4,.45)}body.tq-on .
       <a class="brand" href="../"><img src="../jvs-icon.png" alt="JV Systems"><div><b>La Juntada</b><small>by Juan Villanueva</small></div></a>
       <button class="iconbtn" id="snd" aria-label="Sonido">🔊</button>
     </div>
-    <button class="feat" id="feat">
-      <span class="fbadge">⭐ Destacado · solo en La Juntada</span>
-      <div class="frow"><div class="fball"><span>47</span></div>
-        <div><b>Bingo en vivo</b><small>Una sala, cada uno con su celu. Mateo canta, vos marcás… y si te dormís, ¡perdiste! La app verifica sola.</small></div></div>
-      <div class="ftags"><span>📲 QR para sumarse</span><span>🔥 ¡Está a una!</span><span>😱 Reacciones</span><span>🏆 Verifica solo</span></div>
-      <div class="fcta"><span class="fgo" data-r="host">🎤 Crear sala</span><span class="fgo alt" data-r="join">🎟️ Unirme</span></div>
-    </button>
-    <button class="feat featT" id="featT">
-      <span class="fbadge">⭐ Destacado · truco bien argentino</span>
-      <div class="frow"><div class="ffan" id="ffan"></div>
-        <div><b>Truco</b><small>Con flor y pica pica, de a 2, 4 o 6. Cantás con tu voz y Juance te contesta.</small></div></div>
-      <div class="ftags"><span>🌼 Flor</span><span>🗡️ Pica pica</span><span>🎤 Con tu voz</span><span>📴 Sin internet</span></div>
-      <div class="fcta c3"><span class="fgo" data-r="local">🤠 Juance</span><span class="fgo alt" data-r="host">🎤 Armar mesa</span><span class="fgo alt" data-r="join">🎟️ Unirme</span></div>
-    </button>
+    <div class="feats">
+      <button class="feat" id="feat">
+        <span class="fbadge">⭐ Destacado</span>
+        <div class="ficon"><div class="fball"><span>47</span></div></div>
+        <b class="ftit">Bingo en vivo</b>
+        <small class="fsub">Mateo canta y cada uno marca en su celu</small>
+        <div class="fcta"><span class="fgo" data-r="host">🎤 Crear sala</span><span class="fgo alt" data-r="join">🎟️ Unirme</span></div>
+      </button>
+      <button class="feat featT" id="featT">
+        <span class="fbadge">⭐ Destacado</span>
+        <div class="ficon"><div class="ffan" id="ffan"></div></div>
+        <b class="ftit">Truco</b>
+        <small class="fsub">Con flor, pica pica y cantás con tu voz</small>
+        <div class="fcta"><span class="fgo" data-r="local">🤠 Contra Juance</span><span class="fgo alt" data-r="vivo">🎤 En vivo</span></div>
+      </button>
+    </div>
     <div class="hero">
       <h1>¿A qué jugamos <em>hoy?</em></h1>
       <p>Juegos de siempre y de ahora en un solo celu. Girá la ruleta o elegí abajo.</p>
-      <div class="stats"><span class="stat" id="nJuegos">🎲 15 juegos</span><span class="stat">🃏 Truco y 🎱 Bingo en vivo</span><span class="stat">👥 1 a 20</span><span class="stat">🎤 Jurado por voz</span><span class="stat">📴 Sin internet</span></div>
+      <div class="stats"><span class="stat" id="nJuegos">🎲 15 juegos</span><span class="stat">👥 1 a 20</span><span class="stat">🎤 Jurado por voz</span><span class="stat">📴 Sin internet</span></div>
       <div class="wheelWrap">
         <svg class="pointer" id="pointer" viewBox="0 0 28 34"><path d="M14 34 L2 8 Q0 2 6 2 L22 2 Q28 2 26 8 Z" fill="url(#pg)"/><defs><linearGradient id="pg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffb800"/><stop offset="1" stop-color="#ff8c00"/></linearGradient></defs></svg>
         <svg id="wheel" viewBox="0 0 300 300"></svg>
@@ -746,7 +760,7 @@ function openSheet(id){const g=GAMES[id];setColor(g.color);
 function closeSheet(){$("#sheet").classList.remove("show")}
 $("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
 $("#feat").onclick=e=>{ac();click();const r=e.target.closest(".fgo");if(r){G.id="bingo";G.bingoRole=r.dataset.r;setColor(GAMES.bingo.color);startGame()}else openGame("bingo")};
-$("#featT").onclick=e=>{ac();click();const r=e.target.closest(".fgo");if(r){G.id="truco";G.trucoRole=r.dataset.r;setColor(GAMES.truco.color);startGame()}else openGame("truco")};
+$("#featT").onclick=e=>{ac();click();const r=e.target.closest(".fgo");if(r&&r.dataset.r==="local"){G.id="truco";G.trucoRole="local";setColor(GAMES.truco.color);startGame()}else openGame("truco")};
 const pills=g=>`<span>👥 ${g.max>=20?`${g.min}+`:`${g.min}–${g.max}`}</span><span>⏱ ${g.dur}</span>${g.jury?`<span class="j">🎤 Jurado</span>`:""}`;
 const F={players:"all",type:"all"};
 function renderGrid(){
