@@ -72,6 +72,21 @@
             ".write": "auth != null && !data.exists() && newData.child('uid').val() === auth.uid && root.child('truco').child($code).child('jugadores').child(auth.uid).exists()",
             ".validate": "newData.child('t').isString() && newData.child('t').val().length <= 10 && newData.child('c').isString() && newData.child('c').val().length <= 4 && newData.child('k').isString() && newData.child('k').val().length <= 8"
           }
+        },
+        "equipo": {
+          ".read": "auth != null"
+        },
+        "senas": {
+          "$team": {
+            ".read": "auth != null && root.child('truco').child($code).child('equipo').child(auth.uid).val() === $team",
+            ".indexOn": [
+              "t"
+            ],
+            "$id": {
+              ".write": "auth != null && !data.exists() && newData.child('uid').val() === auth.uid && root.child('truco').child($code).child('equipo').child(auth.uid).val() === $team",
+              ".validate": "newData.child('k').isString() && newData.child('k').val().length <= 8 && newData.child('t').isNumber()"
+            }
+          }
         }
       }
     },
