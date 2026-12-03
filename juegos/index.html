@@ -617,6 +617,9 @@ const GAMES={
   contrabando:{e:"🤫",n:"Contrabando",cat:"propios",star:1,original:1,dest:1,tag:"Meté tu palabra secreta en la charla sin que te descubran",era:"ahora",color:"#1f8a3b",min:3,max:20,dur:"5 min",
     rules:["<b>Juego inventado por La Juntada</b>: no existe en otro lado.","Cada uno recibe en su celu una <b>palabra secreta</b> (ej: «ornitorrinco»). Se charla normal y hay que <b>meterla en la conversación</b> sin que nadie se avive.","Los celus escuchan la mesa: cuando alguien dice su palabra, <b>suma puntos</b> (si otro la dice sin querer, ¡también!). Juance avisa «¡pasó un contrabando!» pero no dice quién.","¿Sospechás? <b>Denunciá</b> desde tu celu adivinando su palabra: +2 si acertás, −1 si le errás."],
     opts:"contrabando",start:s=>cbStart(s)},
+  frente:{e:"🤯",n:"¿Qué tengo en la frente?",nuevo:1,tag:"La palabra no se pasa hasta que la adivines",era:"ahora",jury:1,color:"#0ea5e9",min:2,max:20,dur:"10 min",
+    rules:["Por turno, cada uno se pone el celu en la <b>frente</b> con la pantalla para afuera.","Aparece una palabra y los demás le dan pistas <b>sin decirla</b>.","<b>No se puede pasar</b>: la palabra queda hasta que la adivine. Para marcarla: tocá la pantalla, inclinalo para abajo o que la diga en voz alta.","Gana el que adivina sus palabras <b>en menos tiempo</b>. Si una es imposible, después de un minuto podés rendirte (+1 minuto)."],
+    opts:"names",start:s=>frenteStart(s)},
   quien:{e:"🤳",n:"¿Quién soy?",tag:"Celu en la frente y a adivinar",era:"ahora",top:1,jury:1,color:"#06b6d4",min:2,max:20,dur:"1 min",
     rules:["Uno se pone el celu en la frente, con la pantalla para afuera.","Los demás le dan pistas sin decir la palabra.","Tocá a la <b>derecha</b> si acertó y a la <b>izquierda</b> para pasar. Si el jurado escucha la respuesta, la marca solo."],
     opts:"quien",start:s=>cardRound(s,{deck:G.cat==="🎲 Mezcla"?Object.values(QUIEN).flat():QUIEN[G.cat],secs:60,forehead:true,render:w=>w})},
@@ -1346,6 +1349,7 @@ function tickC(){cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>
 <script src="truco-arte.js"></script>
 <script src="truco.js"></script>
 <script src="contrabando.js"></script>
+<script src="frente.js"></script>
 <script src="calificar.js"></script>
 <!-- <script src="ciudad.js"></script>  (Dueños de la Ciudad, oculto por ahora) -->
 </body>
