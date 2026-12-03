@@ -608,7 +608,7 @@ const TUTTI_DICT_CATS=["Nombre","Animal","Color","Fruta o verdura","País","Comi
 const TUTTI_OPEN=["Cosa","Marca","Famoso o famosa","Película o serie","Ciudad"];
 const GAMES={
   truco:{e:"🃏",n:"Truco",cat:"cartas",star:1,dest:1,tag:"Con o sin flor, de a 2, 4 o 6, y cantás con tu voz",era:"siempre",color:"#b3191e",min:1,max:6,dur:"20 min",
-    rules:["Truco argentino de 40 cartas: <b>con o sin flor</b>, a 15 o a 30, de a 2, de a 4 o de a 6 (con <b>pica pica</b> si quieren).","<b>Contra Juance</b> y sus paisanos (sin internet) o <b>en vivo</b>, cada uno con sus cartas en su celu.","<b>Cantá con tu propia voz</b>: decí «truco», «quiero retruco», «envido», «flor» o «no quiero» y el celu te escucha. También hay botones.","De mayor a menor: ancho de espada, ancho de basto, 7 de espada, 7 de oro, los 3, los 2, anchos falsos, 12, 11, 10, 7 falsos, 6, 5 y 4."],
+    rules:["Truco argentino de 40 cartas: <b>con o sin flor</b>, a 15 o a 30, de a 2, de a 4 o de a 6 (con <b>pica pica</b> si quieren).","<b>Contra Juance</b> y sus paisanos (sin internet) o <b>en vivo</b>, cada uno con sus cartas en su celu.","De a 4 y de a 6 hay <b>señas</b> para tu equipo. <b>Cantá con tu propia voz</b>: decí «truco», «quiero retruco», «envido», «flor» o «no quiero» y el celu te escucha. También hay botones.","De mayor a menor: ancho de espada, ancho de basto, 7 de espada, 7 de oro, los 3, los 2, anchos falsos, 12, 11, 10, 7 falsos, 6, 5 y 4."],
     opts:"truco",start:s=>trucoStart(s)},
   /* OCULTO por ahora (pedido de Juan): para volver a mostrarlo, sacá «oculto:1» */
   anotador:{oculto:1,e:"📝",n:"Anotador de Truco",cat:"cartas",nuevo:1,tag:"Fósforos y cantos para el mazo de verdad",era:"siempre",color:"#c2410c",min:2,max:6,dur:"libre",
@@ -858,9 +858,10 @@ function openGame(id){
     o.innerHTML=`<div class="h3" style="margin-bottom:8px">🃏 ¿Cómo jugamos?</div><div class="roles2">
       <button class="role2" id="tLocal"><span>🤠</span><b>Contra Juance</b><small>El gaucho de la pulpería y sus paisanos, sin internet. De a 2, 4 o 6.</small></button>
       <button class="role2" id="tHost"><span>🎤</span><b>Armar mesa en vivo <span class="tagvivo">con internet</span></b><small>De a 2, 4 o 6: cada uno ve sus cartas en su celu y canta con su voz.</small></button>
-      <button class="role2" id="tJoin"><span>🎟️</span><b>Unirme a una mesa</b><small>Con el código o el QR del que la armó.</small></button></div>`;
+      <button class="role2" id="tJoin"><span>🎟️</span><b>Unirme a una mesa</b><small>Con el código o el QR del que la armó.</small></button>
+      <button class="role2" id="tAnot"><span>📝</span><b>Anotador de palitos</b><small>¿Juegan con el mazo de verdad? Llevá los puntos con fósforos.</small></button></div>`;
     const go=r=>()=>{ac();click();G.trucoRole=r;startGame()};
-    $("#tLocal").onclick=go("local");$("#tHost").onclick=go("host");$("#tJoin").onclick=go("join");
+    $("#tLocal").onclick=go("local");$("#tHost").onclick=go("host");$("#tJoin").onclick=go("join");$("#tAnot").onclick=go("anotador");
   }
   if(g.opts==="contrabando"){
     o.innerHTML=`<div class="h3" style="margin-bottom:8px">🤫 ¿Cómo entrás? <span class="tagvivo">con internet</span></div><div class="roles2">
