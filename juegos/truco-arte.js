@@ -5,7 +5,9 @@
 const NP_COL={o:"#c2410c",c:"#b91c1c",e:"#1d4ed8",b:"#15803d"};
 const NP_PAUSAS={o:0,c:1,e:2,b:3}; // las "pausas" del marco: así se reconoce el palo en la baraja española
 const NP_TRAJE={o:{t:"#d62828",c:"#1e40af",k:"#f6c431"},b:{t:"#2e7d32",c:"#d62828",k:"#f6c431"},e:{t:"#1e40af",c:"#d62828",k:"#f6c431"},c:{t:"#2e7d32",c:"#c2410c",k:"#d62828"}};
-const NP_DEFS=`<defs><linearGradient id="npBas" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86cf4a"/><stop offset=".45" stop-color="#3f8f1f"/><stop offset=".78" stop-color="#c9701f"/><stop offset="1" stop-color="#ef7d2a"/></linearGradient>
+const NP_DEFS=`<defs><radialGradient id="npPapel" cx=".5" cy=".45" r=".78"><stop offset="0" stop-color="#f7eed5"/><stop offset=".68" stop-color="#ecdab0"/><stop offset="1" stop-color="#d2b682"/></radialGradient>
+  <filter id="npGrano" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 .42  0 0 0 0 .30  0 0 0 0 .15  0 0 0 .6 -.05"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+  <filter id="npGasto"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .3  0 0 0 0 .12  0 0 0 1.6 -.95"/><feComposite in2="SourceGraphic" operator="in"/></filter><linearGradient id="npBas" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86cf4a"/><stop offset=".45" stop-color="#3f8f1f"/><stop offset=".78" stop-color="#c9701f"/><stop offset="1" stop-color="#ef7d2a"/></linearGradient>
   <linearGradient id="npHoja" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfe9ff"/><stop offset=".5" stop-color="#6fb2ee"/><stop offset="1" stop-color="#2b6cb0"/></linearGradient>
   <radialGradient id="npOro" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff1a8"/><stop offset=".6" stop-color="#f6c431"/><stop offset="1" stop-color="#d98c0b"/></radialGradient></defs>`;
 const NP_PIP={
@@ -75,9 +77,13 @@ const NP_CACHE={};
 function tqNaipe(cd){if(NP_CACHE[cd])return NP_CACHE[cd];const n=parseInt(cd,10),p=cd.slice(-1),col=NP_COL[p];
   const mid=n===1?npAncho(p):n>=10?npFig(n,p):npNumeros(n,p);
   const num=`<text x="7.6" y="14.6" font-size="9.5" font-weight="800" font-family="Georgia,'Times New Roman',serif" fill="${col}">${n}</text>`;
-  return NP_CACHE[cd]=`<svg viewBox="0 0 60 90" class="naipe"><rect x=".5" y=".5" width="59" height="89" rx="5" fill="#fffdf8" stroke="#d6c9ab" stroke-width=".8"/>${npMarco(p)}${num}<g transform="rotate(180 30 45)">${num}</g>${mid}</svg>`}
+  const h=hashStr("naipe"+cd),mancha=(k,x,y)=>`<ellipse cx="${x}" cy="${y}" rx="${3+k%5}" ry="${2+k%4}" fill="#7a5426" opacity="${.06+(k%5)*.015}" transform="rotate(${k%90} ${x} ${y})"/>`;
+  return NP_CACHE[cd]=`<svg viewBox="0 0 60 90" class="naipe"><rect x=".5" y=".5" width="59" height="89" rx="5.5" fill="url(#npPapel)" stroke="#a88a58" stroke-width="1"/>
+    ${mancha(h%97,8+h%44,10+(h>>3)%70)}${mancha((h>>5)%97,10+(h>>7)%40,14+(h>>9)%62)}${npMarco(p)}${num}<g transform="rotate(180 30 45)">${num}</g><g class="np-tinta">${mid}</g>
+    <rect x=".5" y=".5" width="59" height="89" rx="5.5" fill="#8a6a3a" filter="url(#npGrano)" opacity=".46"/><rect x=".5" y=".5" width="59" height="89" rx="5.5" fill="#6b4a22" filter="url(#npGasto)" opacity=".34"/>
+    <rect x="1.2" y="1.2" width="57.6" height="87.6" rx="5" fill="none" stroke="#fff8e6" stroke-width=".6" opacity=".5"/></svg>`}
 function tqCard(cd,cls=""){return`<div class="tcard ${cls}" data-c="${cd}">${tqNaipe(cd)}</div>`}
-const TQ_DORSO=`<svg viewBox="0 0 60 90" class="naipe"><defs><pattern id="npDor" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M4 0L8 4 4 8 0 4z" fill="#9b1c1c"/><circle cx="4" cy="4" r="1" fill="#f6c431"/></pattern></defs><rect x=".5" y=".5" width="59" height="89" rx="5" fill="#6b1111" stroke="#3a0a0a"/><rect x="4" y="4" width="52" height="82" rx="3" fill="url(#npDor)" stroke="#f6c431" stroke-width="1"/><circle cx="30" cy="45" r="9" fill="#6b1111" stroke="#f6c431" stroke-width="1.2"/><text x="30" y="48.5" text-anchor="middle" font-size="8" font-weight="800" font-family="Georgia,serif" fill="#f6c431">JV</text></svg>`;
+const TQ_DORSO=`<svg viewBox="0 0 60 90" class="naipe"><defs><pattern id="npDor" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M4 0L8 4 4 8 0 4z" fill="#9b1c1c"/><circle cx="4" cy="4" r="1" fill="#f6c431"/></pattern></defs><rect x=".5" y=".5" width="59" height="89" rx="5.5" fill="#5e1212" stroke="#2e0808"/><rect x="4" y="4" width="52" height="82" rx="3" fill="url(#npDor)" stroke="#f6c431" stroke-width="1"/><circle cx="30" cy="45" r="9" fill="#6b1111" stroke="#f6c431" stroke-width="1.2"/><text x="30" y="48.5" text-anchor="middle" font-size="8" font-weight="800" font-family="Georgia,serif" fill="#f6c431">JV</text><rect x=".5" y=".5" width="59" height="89" rx="5.5" fill="#2a1608" filter="url(#npGrano)" opacity=".45"/></svg>`;
 
 /* ======================= Fósforos (papel del anotador) ======================= */
 function tqFos(n,meta){const rows=meta/15;let s="",y=2;
@@ -186,3 +192,6 @@ function tqMusBind(root){root.querySelectorAll(".tq-mus").forEach(b=>b.onclick=(
 
 /* ---------- Juance, el anfitrión, en el encabezado del inicio ---------- */
 (function(){const h=document.getElementById("hJuance");if(h)h.innerHTML=TQ_JUANCE;const st=document.createElement("style");st.textContent=".hhead{align-items:center}.sJu .juance{width:44px;height:44px;display:block;margin:0 auto 4px}";document.head.appendChild(st)})();
+
+/* ---------- Tinta un poco gastada en los naipes (toque de mazo viejo) ---------- */
+(function(){const st=document.createElement("style");st.textContent=".naipe .np-tinta{filter:saturate(.82) sepia(.12)}.tcard{border-radius:10px}";document.head.appendChild(st)})();
