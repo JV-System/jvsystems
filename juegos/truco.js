@@ -819,24 +819,63 @@ async function tqPlayer(st,code,nombre,emoji){
   LIVE.push(()=>{try{update(R("jugadores/"+F.uid),{online:false})}catch(e){}});
 }
 
-/* ======================= Anotador de Truco (con el mazo de verdad) ======================= */
+/* ======================= Anotador de palitos (con el mazo de verdad) ======================= */
+// Mesa de madera de verdad (vetas hechas con ruido estirado) y fósforos de palito con cabeza roja.
+const AN_MADERA=(()=>{const sv=`<svg xmlns='http://www.w3.org/2000/svg' width='700' height='700'><filter id='v'><feTurbulence type='fractalNoise' baseFrequency='0.0035 0.11' numOctaves='5' seed='11'/><feColorMatrix values='0 0 0 0 0.20  0 0 0 0 0.11  0 0 0 0 0.05  0 0 0 1.35 -0.42'/></filter><filter id='l'><feTurbulence type='fractalNoise' baseFrequency='0.006 0.32' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 0.93  0 0 0 0 0.72  0 0 0 0 0.45  0 0 0 0.9 -0.5'/></filter><rect width='700' height='700' fill='%23946033'/><rect width='700' height='700' filter='url(%23v)'/><rect width='700' height='700' filter='url(%23l)'/></svg>`;
+  return`url("data:image/svg+xml,${sv.replace(/#/g,"%23").replace(/"/g,"'").replace(/</g,"%3C").replace(/>/g,"%3E")}")`})();
+// Un fósforo: palito de madera con su cabeza; x1,y1 → x2,y2 (la cabeza queda en la punta 2)
+function anFosforo(x1,y1,x2,y2,j,nuevo){const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy),a=Math.atan2(dy,dx)*180/Math.PI,cx=(x1+x2)/2+j[0],cy=(y1+y2)/2+j[1];
+  return`<g transform="translate(${cx} ${cy}) rotate(${a+j[2]})"><g class="${nuevo?"an-nuevo":""}">
+    <rect x="${-len/2}" y="-2.6" width="${len}" height="5.2" rx="1.6" fill="url(#anPalo)" stroke="#8a5a2b" stroke-width=".5"/>
+    <path d="M${-len/2+4} -.8H${len/2-12}M${-len/2+10} 1H${len/2-18}" stroke="#b98a52" stroke-width=".45" opacity=".8"/>
+    <ellipse cx="${len/2-3}" cy="0" rx="7" ry="4.4" fill="url(#anCab)" stroke="#3a0703" stroke-width=".5"/>
+    <ellipse cx="${len/2-4.5}" cy="-1.5" rx="2.6" ry="1.1" fill="#ff8a70" opacity=".55"/></g></g>`}
+// Cuadradito de 4 + uno cruzado = 5. Grupos uno abajo del otro; a 30, raya entre malas y buenas.
+function anPalitos(n,meta,nuevo){const grupos=meta/5;let s="",y=6,idx=0;
+  const lados=[[16,86,16,10],[16,10,90,10],[90,10,90,86],[90,86,16,86],[16,86,90,10]];
+  for(let g=0;g<grupos;g++){if(meta===30&&g===3){s+=`<path d="M4 ${y+6}H102" stroke="#f5e6c8" stroke-width="1.6" stroke-dasharray="5 4" opacity=".6"/><text x="53" y="${y+20}" text-anchor="middle" font-family="Rye,Georgia,serif" font-size="11" fill="#f5e6c8" opacity=".75">BUENAS</text>`;y+=28}
+    lados.forEach((l,j)=>{const on=idx<n,r=((idx*7919)%11-5)/5,jit=[r*1.2,-r,r*2.2];
+      s+=on?`<g transform="translate(0 ${y})">${anFosforo(l[0],l[1],l[2],l[3],jit,idx===nuevo)}</g>`:`<line x1="${l[0]}" y1="${l[1]+y}" x2="${l[2]}" y2="${l[3]+y}" stroke="rgba(255,240,210,.13)" stroke-width="3" stroke-dasharray="4 5" stroke-linecap="round"/>`;idx++});
+    y+=96}
+  return`<svg viewBox="0 0 106 ${y}" class="an-svg" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="anPalo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dfab"/><stop offset=".5" stop-color="#e2b977"/><stop offset="1" stop-color="#b98848"/></linearGradient>
+    <radialGradient id="anCab" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#e0503c"/><stop offset=".6" stop-color="#9c1a10"/><stop offset="1" stop-color="#4a0805"/></radialGradient></defs>${s}</svg>`}
+(function(){const st=document.createElement("style");st.textContent=`
+.an-full{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;gap:6px;padding:max(10px,env(safe-area-inset-top)) 10px max(12px,env(safe-area-inset-bottom));
+  background:linear-gradient(rgba(0,0,0,.08),rgba(0,0,0,.35)),${AN_MADERA},#7a4a26;background-size:auto,700px 700px;box-shadow:inset 0 0 120px rgba(0,0,0,.55)}
+.an-barra{display:flex;align-items:center;gap:8px;justify-content:flex-end;min-height:44px}.an-barra .seg{min-width:150px}
+.an-tablero{flex:1;display:grid;grid-template-columns:1fr 8px 1fr;gap:8px;min-height:0}
+.an-divisor{border-radius:4px;background:linear-gradient(90deg,#2e1a0c,#6b4022 45%,#2e1a0c);box-shadow:inset 0 0 6px #000}
+.an-lado{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:0;border-radius:16px;padding:4px 2px;transition:background .3s}
+.an-lado.gano{background:rgba(246,196,49,.16);box-shadow:inset 0 0 0 2px #f6c431}
+.an-nombre{background:transparent;border:0;border-bottom:1.5px dashed rgba(245,230,200,.35);color:#f5e6c8;font:400 21px/1.2 'Rye',Georgia,serif;text-align:center;width:100%;padding:2px 0;text-shadow:0 2px 0 #2a1608,0 0 10px rgba(0,0,0,.4);border-radius:0}
+.an-num{font:400 44px/1 'Rye',Georgia,serif;color:#fff3d6;text-shadow:0 3px 0 #2a1608,0 0 16px rgba(0,0,0,.5)}
+.an-palitos{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.an-svg{height:100%;max-width:100%;filter:drop-shadow(0 3px 2px rgba(0,0,0,.55))}
+.an-nuevo{animation:anCae .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes anCae{from{transform:translateY(-26px) rotate(-25deg);opacity:0}}
+.an-est{font:800 11.5px var(--disp);letter-spacing:.12em;text-transform:uppercase;color:#f0d9b0;text-shadow:0 1px 2px #000}
+.an-bot{display:grid;grid-template-columns:auto 1fr;gap:6px;width:100%}
+.an-bot button{border:1.5px solid #c9a24a;border-radius:14px;font:400 22px 'Rye',Georgia,serif;padding:10px 8px;box-shadow:0 8px 14px -8px #000}
+.an-menos{background:linear-gradient(#4a2e18,#24160c);color:#f6d77a;min-width:48px}
+.an-mas{background:linear-gradient(#b3191e,#6b0f12);color:#fff3d6}
+.an-mas:disabled{opacity:.4}`;document.head.appendChild(st)})();
 function tqAnotador(st){tqAmbiente();
-  let A=Object.assign({a:0,b:0,meta:30,na:"Nosotros",nb:"Ellos"},store.get("truco.anot",{}));
+  let A=Object.assign({a:0,b:0,meta:30,na:"Nosotros",nb:"Ellos"},store.get("truco.anot",{})),nuevo=null;
   const save=()=>store.set("truco.anot",A);
   const estado=k=>A[k]>=A.meta?"🏆 ¡Ganaron!":A.meta===30?(A[k]<15?"En las malas":"En las buenas"):`Faltan ${A.meta-A[k]}`;
   const draw=()=>{const gano=A.a>=A.meta?"a":A.b>=A.meta?"b":"";
-    st.innerHTML=`<div class="top">${tqMusBtn()}<div class="seg" id="anM" style="min-width:170px"><button data-v="15" class="${A.meta===15?"on":""}">A 15</button><button data-v="30" class="${A.meta===30?"on":""}">A 30</button></div></div>
-      <div class="an-cols">${["a","b"].map(k=>`<div class="an-col ${gano===k?"gano":""}"><input class="an-name" data-k="${k}" value="${esc(A["n"+k])}" maxlength="12" aria-label="Nombre">
-        <div class="an-pts">${A[k]}</div><button class="an-fos" data-k="${k}" aria-label="Sumar un punto">${tqFos(A[k],A.meta)}</button><div class="an-st">${estado(k)}</div>
-        <div class="an-btns"><button class="btn ghost sm an-m" data-k="${k}">−1</button><button class="btn an-p" data-k="${k}" ${gano?"disabled":""}>＋1</button></div></div>`).join("")}</div>
-      <div class="spacer"></div><button class="btn ghost sm" id="anNew">🔄 Partida nueva</button>`;
-    tqMusBind(st);$$("#anM button").forEach(b=>b.onclick=()=>{A.meta=+b.dataset.v;A.a=Math.min(A.a,A.meta);A.b=Math.min(A.b,A.meta);save();click();draw()});
-    $$(".an-name").forEach(i=>i.onchange=()=>{A["n"+i.dataset.k]=i.value.trim()||(i.dataset.k==="a"?"Nosotros":"Ellos");save()});
-    $$(".an-p,.an-fos").forEach(b=>b.onclick=()=>suma(b.dataset.k,1));
-    $$(".an-m").forEach(b=>b.onclick=()=>suma(b.dataset.k,-1));
+    st.innerHTML=`<div class="an-full"><div class="an-barra">${tqMusBtn()}<div class="seg" id="anM"><button data-v="15" class="${A.meta===15?"on":""}">A 15</button><button data-v="30" class="${A.meta===30?"on":""}">A 30</button></div><button class="pill" id="anNew" aria-label="Partida nueva">🔄</button></div>
+      <div class="an-tablero">${["a","b"].map(k=>`<div class="an-lado ${gano===k?"gano":""}"><input class="an-nombre" data-k="${k}" value="${esc(A["n"+k])}" maxlength="12" aria-label="Nombre">
+        <div class="an-num">${A[k]}</div><div class="an-palitos" data-k="${k}" aria-label="Sumar un punto">${anPalitos(A[k],A.meta,nuevo&&nuevo.k===k?nuevo.i:-1)}</div><div class="an-est">${estado(k)}</div>
+        <div class="an-bot"><button class="an-menos" data-k="${k}" aria-label="Restar un punto">−</button><button class="an-mas" data-k="${k}" ${gano?"disabled":""}>＋1</button></div></div>`).join('<div class="an-divisor"></div>')}</div></div>`;
+    nuevo=null;tqMusBind(st);
+    $$("#anM button").forEach(b=>b.onclick=()=>{A.meta=+b.dataset.v;A.a=Math.min(A.a,A.meta);A.b=Math.min(A.b,A.meta);save();click();draw()});
+    $$(".an-nombre").forEach(i=>i.onchange=()=>{A["n"+i.dataset.k]=i.value.trim()||(i.dataset.k==="a"?"Nosotros":"Ellos");save()});
+    $$(".an-mas,.an-palitos").forEach(b=>b.onclick=()=>suma(b.dataset.k,1));
+    $$(".an-menos").forEach(b=>b.onclick=()=>suma(b.dataset.k,-1));
     $("#anNew").onclick=()=>{if((A.a||A.b)&&!confirm("¿Empezar de cero?"))return;A.a=A.b=0;save();click();draw()}};
   const suma=(k,d)=>{if(A.a>=A.meta||A.b>=A.meta){if(d>0)return}const antes=A[k];A[k]=Math.max(0,Math.min(A.meta,A[k]+d));if(A[k]===antes)return;save();
-    if(d>0){tone(980,.06,"triangle",.12);vib(15)}else tone(420,.08,"triangle",.1);
+    if(d>0){nuevo={k,i:A[k]-1};noise(.09,.12);tone(1500,.03,"square",.04);vib(15)}else tone(420,.08,"triangle",.1);
     if(A[k]>=A.meta){say("truco_partida");fanfare();confetti(180);bigNotice("🏆",`¡Ganaron ${esc(A["n"+k])}!`,`${A.a} a ${A.b}`,5000)}
     else if(A.meta===30&&antes<15&&A[k]>=15)say("truco_buenas15");
     draw()};
