@@ -2178,5 +2178,346 @@ if (/[?&#]admin\b/.test(location.href)){
   abrirLogin();
 }
 </script>
+
+<!-- ════════════════════════════════════════
+     NAVIDAD: decoración de temporada (8/12 al 6/1)
+     Bloque autónomo: no usa ni modifica funciones, datos ni guardado de la tienda.
+     Borrarlo entero (hasta "FIN NAVIDAD") junto con navidad-santa.png la quita.
+     Vista previa fuera de fecha: ?navidad=1
+════════════════════════════════════════ -->
+<style id="navidad-css">
+  .xmas, .xmas * { pointer-events: none; user-select: none; -webkit-user-select: none; }
+  .xmas svg { display: block; overflow: visible; max-width: none; }
+  .xmas-guirnalda { position: absolute; left: 0; right: 0; top: calc(100% - 7px); height: 24px; overflow: hidden; filter: drop-shadow(0 2px 2px rgba(60,40,20,.2)); transition: opacity .25s; }
+  .xmas-guirnalda-ingreso { top: -4px; }
+  .xmas-racimo { position: absolute; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+  .xmas-racimo > svg { position: absolute; top: 0; filter: drop-shadow(0 3px 3px rgba(60,40,20,.2)); }
+  .xmas-racimo.izq > svg { left: 0; }
+  .xmas-racimo.der > svg { right: 0; transform: scaleX(-1); }
+  .xmas-adorno { position: absolute; top: 0; transform-origin: 50% 0; animation: xmasMece 5s ease-in-out infinite alternate; filter: drop-shadow(0 5px 5px rgba(60,40,20,.2)); }
+  .xmas-adorno:nth-of-type(2n) { animation-duration: 6.4s; animation-delay: -2s; }
+  .xmas-adorno:nth-of-type(3n) { animation-duration: 7.6s; animation-delay: -4s; }
+  /* Rincones de la portada: sobre el fondo y por debajo de la barra, el carrito y las ventanas */
+  .xmas-app { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 30; display: none; }
+  /* Árbol de la portada: detrás del texto */
+  .xmas-arbol-inicio { position: absolute; right: max(1vw, calc(50% - 640px)); bottom: -6px; height: 100%; aspect-ratio: 400 / 520; opacity: .34; z-index: -1; }
+  /* Pantallas de ingreso (carga y acceso al panel): la escena queda detrás del logo y de la carta */
+  .xmas-escena { position: absolute; inset: 0; overflow: hidden; z-index: 0; }
+  .xmas-arbol-ingreso { position: absolute; right: 2vw; bottom: 0; height: min(70vh, 600px); aspect-ratio: 400 / 520; opacity: .3; }
+  .xmas-rincon { position: absolute; top: 4px; height: 0; }
+  .xmas-santa { position: absolute; aspect-ratio: 429 / 560; filter: drop-shadow(0 8px 10px rgba(59,38,48,.22)); }
+  .xmas-santa img { width: 100%; height: 100%; max-width: none; object-fit: contain; }
+  .xmas-santa-ingreso { left: 3vw; bottom: 10px; height: min(54vh, 430px); }
+  .xmas-santa-inicio { left: max(2vw, calc(50% - 590px)); bottom: 0; height: 84%; z-index: -1; }
+  @media (max-width: 999px) { .xmas-santa-inicio { display: none; } }
+  /* Celular: escena arriba de la portada, con su propio lugar (no queda detrás del texto) */
+  .xmas-escenario { display: none; position: relative; height: 188px; margin: -20px 0 10px; }
+  .xmas-escenario-arbol { position: absolute; left: 50%; bottom: 0; width: 145px; height: 188px; margin-left: -72px; filter: drop-shadow(0 6px 8px rgba(122,90,40,.28)); }
+  .xmas-escenario .xmas-santa { left: calc(50% - 158px); bottom: 2px; height: 126px; }
+  .xmas-escenario-regalos { position: absolute; left: calc(50% + 54px); bottom: 2px; width: 98px; height: 66px; filter: drop-shadow(0 4px 5px rgba(59,38,48,.2)); }
+  .xmas-nieve { position: absolute; inset: 0; overflow: hidden; }
+  .xmas-nieve b { position: absolute; top: -12px; border-radius: 50%; background: radial-gradient(circle at 38% 34%, #fff 25%, #f1cddb 100%); box-shadow: 0 0 5px 1px rgba(176,66,106,.42); animation: xmasCae linear infinite; }
+  .xmas-saludo { position: absolute; left: 0; right: 0; bottom: max(30px, env(safe-area-inset-bottom)); text-align: center; font: italic 700 clamp(20px, 3.4vw, 28px)/1.3 "Playfair Display", Georgia, serif; color: #8a6410; text-shadow: 0 1px 0 rgba(255,255,255,.9), 0 0 14px rgba(255,255,255,.9); }
+  .xmas-saludo i { font-style: normal; font-size: .6em; color: #c59a3c; margin: 0 12px; vertical-align: .2em; }
+  #modalLogin .xmas-saludo { color: #ffe7ad; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+  #modalLogin > .caja-modal { position: relative; z-index: 1; }
+  /* Con el acceso abierto, los adornos de la portada se apagan para no verse dobles */
+  body:has(#modalLogin.abierto) :is(.xmas-app, .xmas-arbol-inicio, .xmas-santa-inicio, .xmas-escenario, header.principal > .xmas-guirnalda) { visibility: hidden; }
+  .pantalla-carga > .carga-logo-wrap, .pantalla-carga > .carga-nombre, .pantalla-carga > .carga-frase { z-index: 1; }
+  .pantalla-carga.oculta .xmas *, .modal:not(.abierto) .xmas * { animation-play-state: paused !important; }
+  .xmas-luz { animation: xmasLuz 2.6s ease-in-out infinite; }
+  @keyframes xmasMece { from { transform: rotate(-1.7deg); } to { transform: rotate(1.7deg); } }
+  @keyframes xmasLuz { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
+  @keyframes xmasCae { from { transform: translate3d(0,0,0); } to { transform: translate3d(30px,108vh,0); } }
+  @media (max-width: 700px) {
+    .xmas-guirnalda, .xmas-adorno, .xmas-racimo > svg { filter: none; }
+    .xmas-arbol-inicio { display: none; }
+    .xmas-escenario { display: block; }
+    header.principal > .xmas-guirnalda { top: calc(100% - 1px); }
+    .xmas-arbol-ingreso { height: 34vh; right: -6vw; opacity: .26; }
+    .xmas-santa-ingreso { left: 2px; bottom: 70px; height: min(21.5vh, 175px); }
+    .xmas-guirnalda .xmas-luz { animation: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .xmas-adorno, .xmas-luz { animation: none !important; } .xmas-nieve { display: none; } }
+  @media print { .xmas { display: none !important; } }
+</style>
+<script>
+(function() {
+  try {
+    var hoy = new Date(), m = hoy.getMonth(), d = hoy.getDate();
+    var enTemporada = (m === 11 && d >= 8) || (m === 0 && d <= 6);
+    if (!enTemporada && !/[?&]navidad=1/.test(location.search)) {
+      document.getElementById('navidad-css').remove();
+      return;
+    }
+
+    var liviana = window.matchMedia('(max-width: 700px)').matches;   // celular: menos detalle
+    var serie = 0;
+
+    function azar(semilla) {
+      return function() { semilla = (semilla * 16807) % 2147483647; return semilla / 2147483647; };
+    }
+    function n1(v) { return v.toFixed(1); }
+    function degrade(id, c) {
+      return '<radialGradient id="' + id + '" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="' + c[0] + '"/><stop offset=".5" stop-color="' + c[1] + '"/><stop offset="1" stop-color="' + c[2] + '"/></radialGradient>';
+    }
+    var ORO = ['#fff3c8', '#d9ad45', '#74500f'], NACAR = ['#ffffff', '#fbe6ec', '#bf93a0'], CHAMPAN = ['#f9e1bd', '#c9955c', '#6d451a'];
+
+    // Ramas de pino: cada tallo es una curva y a lo largo salen las agujas
+    function agujas(tallos, r, largoAguja, paso, tonos, grosor) {
+      var verdes = tonos || ['#2a4d38', '#3d6a4c', '#628a66', '#bfa35c'];
+      var capas = ['', '', '', ''], madera = '';
+      tallos.forEach(function(t) {
+        var x0 = t[0], y0 = t[1], cx = t[2], cy = t[3], x1 = t[4], y1 = t[5];
+        madera += 'M' + x0 + ' ' + y0 + 'Q' + cx + ' ' + cy + ' ' + x1 + ' ' + y1;
+        var pasos = Math.max(8, Math.round((Math.hypot(cx - x0, cy - y0) + Math.hypot(x1 - cx, y1 - cy)) / paso));
+        for (var i = 1; i <= pasos; i++) {
+          var u = i / pasos, v = 1 - u;
+          var px = v * v * x0 + 2 * v * u * cx + u * u * x1, py = v * v * y0 + 2 * v * u * cy + u * u * y1;
+          var ang = Math.atan2(v * (cy - y0) + u * (y1 - cy), v * (cx - x0) + u * (x1 - cx));
+          [-1, 1].forEach(function(lado) {
+            var a = ang + lado * (0.55 + r() * 0.6), l = largoAguja * (0.65 + r() * 0.6) * (1 - u * 0.35);
+            var q = r(), tono = q < 0.31 ? 0 : q < 0.63 ? 1 : q < 0.9 ? 2 : 3;   // el dorado, apenas
+            capas[tono] += 'M' + n1(px) + ' ' + n1(py) + 'l' + n1(Math.cos(a) * l) + ' ' + n1(Math.sin(a) * l);
+          });
+        }
+      });
+      return '<path d="' + madera + '" stroke="#80603a" stroke-width="' + (grosor ? grosor * 1.1 : 3) + '" fill="none" stroke-linecap="round"/>'
+        + capas.map(function(c, i) { return '<path d="' + c + '" stroke="' + verdes[i] + '" stroke-width="' + (grosor || 1.7) + '" fill="none" stroke-linecap="round"/>'; }).join('');
+    }
+
+    // Ramas del rincón: nacen sobre la guirnalda (y = 0) y de ahí caen, finas
+    function ramas() {
+      var t = [[-14,0,34,2,50,96], [8,0,78,0,122,70], [52,0,134,-2,196,56], [128,0,214,0,282,34], [214,0,292,0,372,16],
+               [26,9,50,34,22,68], [70,15,98,26,94,56], [142,13,168,20,172,46], [232,6,258,10,272,28],
+               [-30,0,60,3,150,0], [110,0,210,3,320,0], [280,0,350,3,420,0]];
+      return '<svg width="420" height="140" viewBox="0 0 420 140">' + agujas(t, azar(7), 15, liviana ? 5.6 : 3.9, null, 1.35) + '</svg>';
+    }
+
+    function esfera(radio, tipo) {
+      var oro = tipo === 'oro', id = 'xm' + (++serie), R = radio, dibujo = '';
+      if (oro) {
+        [[-0.42,0.28,0.30], [0.30,0.42,0.38], [0.40,-0.30,0.24], [-0.20,-0.42,0.16]].forEach(function(c) {
+          var x = c[0] * R, y = c[1] * R, s = c[2] * R, p = '';
+          for (var k = 0; k < 6; k++) {
+            var a = k * Math.PI / 3, ex = Math.cos(a) * s, ey = Math.sin(a) * s;
+            p += 'M' + n1(x) + ' ' + n1(y) + 'l' + n1(ex) + ' ' + n1(ey);
+            [-0.7, 0.7].forEach(function(g) { p += 'M' + n1(x + ex * 0.6) + ' ' + n1(y + ey * 0.6) + 'l' + n1(Math.cos(a + g) * s * 0.3) + ' ' + n1(Math.sin(a + g) * s * 0.3); });
+          }
+          dibujo += '<path d="' + p + '" stroke="#fffaf0" stroke-width="1.4" stroke-linecap="round" opacity=".92" fill="none"/>';
+        });
+      } else {
+        // Nácar: reflejos rosados y celestes, con una trama de puntitos dorados
+        dibujo += '<ellipse cx="' + n1(R * 0.3) + '" cy="' + n1(R * 0.34) + '" rx="' + n1(R * 0.58) + '" ry="' + n1(R * 0.44) + '" fill="#ee9fbb" opacity=".32"/>'
+          + '<ellipse cx="' + n1(-R * 0.34) + '" cy="' + n1(R * 0.12) + '" rx="' + n1(R * 0.46) + '" ry="' + n1(R * 0.4) + '" fill="#b9d6ee" opacity=".3"/>';
+        for (var fy = -3; fy <= 3; fy++) for (var fx = -3; fx <= 3; fx++) {
+          var px = (fx + (fy % 2 ? 0.5 : 0)) * R * 0.36, py = fy * R * 0.33, dist = Math.hypot(px, py) / R;
+          if (dist < 0.9) dibujo += '<circle cx="' + n1(px) + '" cy="' + n1(py) + '" r="' + n1(R * 0.07 * (1 - dist * 0.45)) + '" fill="#c99b35"/>';
+        }
+      }
+      return '<defs>' + degrade(id, oro ? ORO : NACAR) + '</defs>'
+        + '<circle r="' + R + '" fill="url(#' + id + ')"/>' + dibujo
+        + '<circle r="' + R + '" fill="url(#' + id + ')" opacity=".18"/>'
+        + '<ellipse cx="' + n1(-R * 0.36) + '" cy="' + n1(-R * 0.42) + '" rx="' + n1(R * 0.26) + '" ry="' + n1(R * 0.15) + '" fill="#fff" opacity=".8" transform="rotate(-35 ' + n1(-R * 0.36) + ' ' + n1(-R * 0.42) + ')"/>'
+        + '<rect x="' + n1(-R * 0.22) + '" y="' + n1(-R * 1.2) + '" width="' + n1(R * 0.44) + '" height="' + n1(R * 0.26) + '" rx="2" fill="#c59a3c"/>'
+        + '<circle cy="' + n1(-R * 1.28) + '" r="' + n1(R * 0.11) + '" fill="none" stroke="#b58a2e" stroke-width="2"/>';
+    }
+
+    function estrella(R) {
+      var s = '';
+      for (var k = 0; k < 6; k++) {
+        var a = -Math.PI / 2 + k * Math.PI / 3;
+        var punta = n1(Math.cos(a) * R) + ' ' + n1(Math.sin(a) * R);
+        [[-1, '#f8e19a'], [1, '#b0852a']].forEach(function(c) {
+          var b = a + c[0] * Math.PI / 6;
+          s += '<path d="M0 0L' + punta + 'L' + n1(Math.cos(b) * R * 0.38) + ' ' + n1(Math.sin(b) * R * 0.38) + 'Z" fill="' + c[1] + '"/>';
+        });
+      }
+      return s;
+    }
+
+    function colgante(tipo, radio, hilo) {
+      var alto = hilo + radio * 2.5, ancho = radio * 2.2;
+      var cuelga = hilo + radio * (tipo === 'estrella' ? 1 : 1.38);
+      return '<svg width="' + ancho + '" height="' + n1(alto) + '" viewBox="' + n1(-ancho / 2) + ' 0 ' + ancho + ' ' + n1(alto) + '">'
+        + '<path d="M0 0V' + n1(hilo) + '" stroke="#c9a24c" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0.1 4.6"/>'
+        + '<g transform="translate(0 ' + n1(cuelga) + ')">' + (tipo === 'estrella' ? estrella(radio) : esfera(radio, tipo)) + '</g></svg>';
+    }
+
+    // Árbol de Navidad dorado
+    function arbol(protagonista) {
+      var pre = 'xma' + (++serie) + '-', r = azar(23), tallos = [];
+      for (var y = 72; y <= 478; y += (liviana ? 18 : 12)) {
+        var w = 12 + (y - 60) / 420 * 168;
+        [-1, 1].forEach(function(l) {
+          tallos.push([200, y - 16, 200 + l * w * 0.5, y - 8, n1(200 + l * w * (0.88 + r() * 0.2)) * 1, y + 8 + r() * 14]);
+          tallos.push([200, y - 6, 200 + l * w * 0.25, y + 6, n1(200 + l * w * (0.3 + r() * 0.4)) * 1, y + 16 + r() * 14]);
+        });
+      }
+      var defs = [ORO, NACAR, CHAMPAN].map(function(c, i) { return degrade(pre + i, c); }).join('');
+      var bolas = [], dibujo = '', luces = '', cintas = '', tope = liviana ? 36 : 66;
+      for (var k = 0; k < 900 && bolas.length < tope; k++) {
+        var by = 100 + r() * 362, bw = 12 + (by - 60) / 420 * 168, bx = 200 + (r() * 2 - 1) * bw * 0.86, br = 6.5 + r() * 7.5;
+        if (bolas.some(function(b) { return Math.hypot(b[0] - bx, b[1] - by) < b[2] + br + 7; })) continue;
+        bolas.push([bx, by, br]);
+        dibujo += '<circle cx="' + n1(bx) + '" cy="' + n1(by) + '" r="' + n1(br) + '" fill="url(#' + pre + Math.floor(r() * 3) + ')"/>'
+          + '<circle cx="' + n1(bx - br * 0.34) + '" cy="' + n1(by - br * 0.38) + '" r="' + n1(br * 0.2) + '" fill="#fff" opacity=".8"/>';
+      }
+      [150, 235, 325, 415].forEach(function(cy) {
+        var cw = 12 + (cy - 60) / 420 * 150;
+        cintas += '<path d="M' + n1(200 - cw) + ' ' + cy + 'Q200 ' + (cy + 58) + ' ' + n1(200 + cw) + ' ' + (cy - 14) + '" stroke="#d9b158" stroke-width="3.4" stroke-dasharray="0.1 7" stroke-linecap="round" fill="none"/>';
+      });
+      for (var j = 0; j < (protagonista ? 22 : liviana ? 0 : 40); j++) {
+        var ly = 90 + r() * 380, lw = 12 + (ly - 60) / 420 * 160;
+        luces += '<circle class="xmas-luz" cx="' + n1(200 + (r() * 2 - 1) * lw) + '" cy="' + n1(ly) + '" r="2.4" fill="#ffd866" style="animation-delay:-' + n1(r() * 2.6) + 's"/>';
+      }
+      return '<svg viewBox="0 0 400 520" width="100%" height="100%" preserveAspectRatio="xMidYMax meet"><defs>' + defs + '</defs>'
+        + '<path d="M188 484h24v34h-24z" fill="#8a671f"/>'
+        + '<path d="M200 62L384 486Q200 520 16 486Z" fill="#c9a24c" opacity=".3"/>'
+        + agujas(tallos, r, 15, liviana ? 5.8 : 3.9, ['#8a671f', '#b28a32', '#d3ae55', '#ead28e'])
+        + cintas + dibujo + luces + '<g transform="translate(200 46)">' + estrella(34) + '</g></svg>';
+    }
+
+    // Cajas de regalo en dorado, nácar y champán
+    function regalos() {
+      var pre = 'xmr' + (++serie) + '-';
+      var cajas = [[4, 30, 40, 34, 1], [34, 14, 34, 50, 0], [62, 36, 34, 28, 2]].map(function(g) {
+        var x = g[0], y = g[1], a = g[2], h = g[3], c = x + a / 2, cinta = g[4] === 1 ? '#d9ad45' : '#fff4d8';
+        return '<rect x="' + x + '" y="' + y + '" width="' + a + '" height="' + h + '" rx="3" fill="url(#' + pre + g[4] + ')"/>'
+          + '<path d="M' + c + ' ' + y + 'v' + h + 'M' + x + ' ' + (y + h * 0.38) + 'h' + a + '" stroke="' + cinta + '" stroke-width="4"/>'
+          + '<path d="M' + c + ' ' + y + 'c-5 -12 -17 -9 -12 -2c3 3 8 3 12 2c4 1 9 1 12 -2c5 -7 -7 -10 -12 2z" fill="' + cinta + '"/>';
+      }).join('');
+      return '<svg viewBox="0 0 98 66" width="100%" height="100%"><defs>' + [ORO, NACAR, CHAMPAN].map(function(c, i) { return degrade(pre + i, c); }).join('') + '</defs>' + cajas + '</svg>';
+    }
+
+    function poner(destino, clase, html) {
+      var el = document.createElement('div');
+      el.className = 'xmas ' + clase;
+      el.setAttribute('aria-hidden', 'true');
+      el.innerHTML = html || '';
+      destino.appendChild(el);
+      return el;
+    }
+
+    // Un rincón: ramas más sus adornos colgando de cadenitas
+    function racimo(destino, lado) {
+      var el = poner(destino, 'xmas-racimo ' + lado);
+      [['estrella', 19, 176, 40], ['oro', 26, 92, 52], ['nacar', 21, 56, 116], ['estrella', 21, 34, 188]].forEach(function(a) {
+        var c = document.createElement('div');
+        c.className = 'xmas-adorno';
+        c.innerHTML = colgante(a[0], a[1], a[2]);
+        c.style[lado === 'izq' ? 'left' : 'right'] = (a[3] - a[1] * 1.1) + 'px';
+        el.appendChild(c);
+      });
+      el.insertAdjacentHTML('beforeend', ramas());
+      return el;
+    }
+
+    // Guirnalda fina de pino con bolitas doradas, nacaradas y lucecitas
+    function guirnalda(el) {
+      var w = document.documentElement.clientWidth, r = azar(11), t = [], extra = '', id = 'xmg' + (++serie);
+      for (var x = -20; x < w + 20; x += 46) t.push([x, 7, x + 26, 4 + r() * 7, x + 54, 7]);
+      for (var i = 24, k = 0; i < w; i += (liviana ? 44 : 56), k++) {
+        if (k % 2) extra += '<circle class="xmas-luz" cx="' + i + '" cy="10.5" r="2.5" fill="#ffe39a" style="animation-delay:-' + n1(r() * 2.6) + 's;filter:drop-shadow(0 0 3px #ffbf2e)"/>';
+        else extra += '<circle cx="' + i + '" cy="11.5" r="4.5" fill="url(#' + id + (k % 4 ? 'n' : 'o') + ')"/><circle cx="' + (i - 1.5) + '" cy="10" r="1.3" fill="#fff" opacity=".85"/>';
+      }
+      el.innerHTML = '<svg width="' + w + '" height="24"><defs>' + degrade(id + 'o', ORO) + degrade(id + 'n', NACAR) + '</defs>'
+        + agujas(t, r, 9.5, liviana ? 4.4 : 3.5, null, 1.1) + extra + '</svg>';
+    }
+
+    var SANTA = '<img src="navidad-santa.png" alt="" onerror="this.parentNode.remove()">';
+
+    // Pantallas de ingreso: árbol, Papá Noel, nieve, guirnalda, ramas en las esquinas y saludo
+    var franjas = [], esquinas = [];
+    function ingreso(pantalla) {
+      var escena = poner(pantalla, 'xmas-escena');
+      poner(escena, 'xmas-arbol-ingreso', arbol());
+      poner(escena, 'xmas-santa xmas-santa-ingreso', SANTA);
+      var copos = '';
+      for (var i = 0; i < (liviana ? 16 : 36); i++) {
+        var t = 4 + Math.random() * 5, dur = 7 + Math.random() * 8;
+        copos += '<b style="left:' + n1(Math.random() * 100) + '%;width:' + n1(t) + 'px;height:' + n1(t) + 'px;opacity:' + (0.55 + Math.random() * 0.45).toFixed(2)
+          + ';animation-duration:' + n1(dur) + 's;animation-delay:-' + n1(Math.random() * dur) + 's"></b>';
+      }
+      poner(escena, 'xmas-nieve', copos);
+      var li = poner(escena, 'xmas-rincon'), ld = poner(escena, 'xmas-rincon');
+      li.style.left = '0px'; ld.style.right = '0px';
+      esquinas.push(racimo(li, 'izq'), racimo(ld, 'der'));
+      franjas.push(poner(escena, 'xmas-guirnalda xmas-guirnalda-ingreso'));
+      poner(escena, 'xmas-saludo', '<i>✦</i>¡Felices Fiestas!<i>✦</i>');
+    }
+
+    var carga = document.getElementById('pantallaCarga');
+    var acceso = document.getElementById('modalLogin');
+    if (carga && !carga.classList.contains('oculta')) ingreso(carga);
+    if (acceso) ingreso(acceso);
+
+    // Portada: guirnalda bajo la barra, árbol de fondo y rincones si a los costados hay lugar libre
+    var barra = document.querySelector('header.principal');
+    var portada = document.querySelector('.hero');
+    var catalogo = document.querySelector('.catalogo-layout');
+    var franja = barra ? poner(barra, 'xmas-guirnalda') : null;
+    if (franja) franjas.push(franja);
+    if (portada) {
+      poner(portada, 'xmas-arbol-inicio', arbol());
+      poner(portada, 'xmas-santa xmas-santa-inicio', SANTA);
+      var escenario = poner(portada, 'xmas-escenario');   // solo se ve en celular
+      portada.insertBefore(escenario, portada.firstChild);
+      poner(escenario, 'xmas-escenario-arbol', arbol(true));
+      poner(escenario, 'xmas-santa', SANTA);
+      poner(escenario, 'xmas-escenario-regalos', regalos());
+    }
+    var rincones = poner(document.body, 'xmas-app');
+    var izq = racimo(rincones, 'izq'), der = racimo(rincones, 'der');
+
+    // Si al bajar algún texto o control queda junto a la barra, la guirnalda se corre para no taparlo
+    function despejar() {
+      if (!franja) return;
+      var abajo = barra.getBoundingClientRect().bottom;
+      var tapa = Array.prototype.some.call(document.querySelectorAll('.hero-eyebrow, .hero h1, .hero p, .hero .rasgo, .barra-sticky input, .barra-sticky select, .barra-sticky button'), function(c) {
+        var r = c.getBoundingClientRect();
+        return r.height && r.top < abajo + 21 && r.bottom > abajo - 4;
+      });
+      franja.style.opacity = tapa ? '0' : '1';
+    }
+
+    function acomodar() {
+      if (!barra || !catalogo) return;
+      var ancho = document.documentElement.clientWidth;
+      var libre = ancho >= 1100 ? catalogo.getBoundingClientRect().left : 0;
+      var ver = libre >= 96;
+      rincones.style.display = ver ? 'block' : 'none';
+      if (!ver) return;
+      var s = Math.min(0.78, libre / 232);
+      rincones.style.top = (barra.getBoundingClientRect().bottom - 1) + 'px';   // justo sobre la guirnalda
+      der.style.left = ancho + 'px';
+      izq.style.transform = der.style.transform = 'scale(' + s.toFixed(3) + ')';
+    }
+
+    var anchoDibujado = 0;
+    function todo() {
+      var w = document.documentElement.clientWidth;
+      if (w !== anchoDibujado) {   // en celular cambia el alto al scrollear: no hace falta redibujar
+        anchoDibujado = w;
+        franjas.forEach(guirnalda);
+      }
+      var s = Math.max(0.46, Math.min(1.05, w / 1500));
+      esquinas.forEach(function(e) { e.style.transform = 'scale(' + s.toFixed(3) + ')'; });
+      acomodar();
+      despejar();
+    }
+
+    var cuadro = null;
+    window.addEventListener('scroll', function() {
+      if (!cuadro) cuadro = setTimeout(function() { cuadro = null; despejar(); }, 80);
+    }, { passive: true });
+    window.addEventListener('resize', todo);
+    window.addEventListener('load', todo);
+    if (barra && window.ResizeObserver) new ResizeObserver(function() { acomodar(); despejar(); }).observe(barra);
+    todo();
+  } catch (e) { console.warn('Decoración navideña:', e); }
+})();
+</script>
+<!-- ═══════════════ FIN NAVIDAD ═══════════════ -->
 </body>
 </html>
