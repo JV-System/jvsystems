@@ -79,7 +79,7 @@ function tqNaipe(cd){if(NP_CACHE[cd])return NP_CACHE[cd];const n=parseInt(cd,10)
   const num=`<text x="7.6" y="14.6" font-size="9.5" font-weight="800" font-family="Georgia,'Times New Roman',serif" fill="${col}">${n}</text>`;
   const h=hashStr("naipe"+cd),mancha=(k,x,y)=>`<ellipse cx="${x}" cy="${y}" rx="${3+k%5}" ry="${2+k%4}" fill="#7a5426" opacity="${.06+(k%5)*.015}" transform="rotate(${k%90} ${x} ${y})"/>`;
   return NP_CACHE[cd]=`<svg viewBox="0 0 60 90" class="naipe"><rect x=".5" y=".5" width="59" height="89" rx="5.5" fill="url(#npPapel)" stroke="#a88a58" stroke-width="1"/>
-    ${mancha(h%97,8+h%44,10+(h>>3)%70)}${mancha((h>>5)%97,10+(h>>7)%40,14+(h>>9)%62)}${npMarco(p)}${num}<g transform="rotate(180 30 45)">${num}</g><g class="np-tinta">${mid}</g>
+    ${mancha(h%97,8+h%44,10+(h>>>3)%70)}${mancha((h>>>5)%97,10+(h>>>7)%40,14+(h>>>9)%62)}${npMarco(p)}${num}<g transform="rotate(180 30 45)">${num}</g><g class="np-tinta">${mid}</g>
     <rect x=".5" y=".5" width="59" height="89" rx="5.5" fill="#8a6a3a" filter="url(#npGrano)" opacity=".46"/><rect x=".5" y=".5" width="59" height="89" rx="5.5" fill="#6b4a22" filter="url(#npGasto)" opacity=".34"/>
     <rect x="1.2" y="1.2" width="57.6" height="87.6" rx="5" fill="none" stroke="#fff8e6" stroke-width=".6" opacity=".5"/></svg>`}
 function tqCard(cd,cls=""){return`<div class="tcard ${cls}" data-c="${cd}">${tqNaipe(cd)}</div>`}

@@ -620,6 +620,9 @@ const GAMES={
   frente:{e:"🤯",n:"¿Qué tengo en la frente?",nuevo:1,tag:"La palabra no se pasa hasta que la adivines",era:"ahora",jury:1,color:"#0ea5e9",min:2,max:20,dur:"10 min",
     rules:["Por turno, cada uno se pone el celu en la <b>frente</b> con la pantalla para afuera.","Aparece una palabra y los demás le dan pistas <b>sin decirla</b>.","<b>No se puede pasar</b>: la palabra queda hasta que la adivine. Para marcarla: tocá la pantalla, inclinalo para abajo o que la diga en voz alta.","Gana el que adivina sus palabras <b>en menos tiempo</b>. Si una es imposible, después de un minuto podés rendirte (+1 minuto)."],
     opts:"names",start:s=>frenteStart(s)},
+  conoces:{e:"🎂",n:"¿Cuánto me conocés?",nuevo:1,tag:"¿Qué edad tengo? ¿Qué comida prefiero? Adiviná en vivo",era:"ahora",color:"#f97316",min:3,max:20,dur:"15 min",
+    rules:["Cada uno juega desde <b>su celu</b>: uno arma la mesa y los demás se suman con el código o el QR.","Por turno, uno es el <b>protagonista</b>: le sale una pregunta sobre él (edad, comidas, gustos, infancia, miedos…) y elige <b>en secreto</b> la verdad.","Los demás adivinan entre <b>4 opciones</b>. +1 por acierto.","Si al menos la mitad lo adivinó, el protagonista también suma +1. ¡Gana el que más conoce a la familia!"],
+    opts:"conoces",start:s=>cmStart(s)},
   quien:{e:"🤳",n:"¿Quién soy?",tag:"Celu en la frente y a adivinar",era:"ahora",top:1,jury:1,color:"#06b6d4",min:2,max:20,dur:"1 min",
     rules:["Uno se pone el celu en la frente, con la pantalla para afuera.","Los demás le dan pistas sin decir la palabra.","Tocá a la <b>derecha</b> si acertó y a la <b>izquierda</b> para pasar. Si el jurado escucha la respuesta, la marca solo."],
     opts:"quien",start:s=>cardRound(s,{deck:G.cat==="🎲 Mezcla"?Object.values(QUIEN).flat():QUIEN[G.cat],secs:60,forehead:true,render:w=>w})},
@@ -869,7 +872,13 @@ function openGame(id){
       <button class="role2" id="cbJoinB"><span>🎟️</span><b>Sumarme</b><small>Con el código o el QR del que armó la mesa.</small></button></div>`;
     const go=r=>()=>{ac();click();G.cbRole=r;startGame()};$("#cbHostB").onclick=go("host");$("#cbJoinB").onclick=go("join");
   }
-  $("#iGo").hidden=g.opts==="bingo"||g.opts==="truco"||g.opts==="contrabando";
+  if(g.opts==="conoces"){
+    o.innerHTML=`<div class="h3" style="margin-bottom:8px">🎂 ¿Cómo entrás? <span class="tagvivo">con internet</span></div><div class="roles2">
+      <button class="role2" id="cmHostB"><span>🎂</span><b>Armar la mesa</b><small>Elegís de qué se pregunta y mostrás el QR. Vos también jugás.</small></button>
+      <button class="role2" id="cmJoinB"><span>🎟️</span><b>Sumarme</b><small>Con el código o el QR del que armó la mesa.</small></button></div>`;
+    const go=r=>()=>{ac();click();G.cmRole=r;startGame()};$("#cmHostB").onclick=go("host");$("#cmJoinB").onclick=go("join");
+  }
+  $("#iGo").hidden=g.opts==="bingo"||g.opts==="truco"||g.opts==="contrabando"||g.opts==="conoces";
   show("intro");
 }
 $("#toHome").onclick=()=>{click();goHome()};
@@ -1351,6 +1360,7 @@ function tickC(){cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>
 <script src="truco.js"></script>
 <script src="contrabando.js"></script>
 <script src="frente.js"></script>
+<script src="conoces.js"></script>
 <script src="calificar.js"></script>
 <!-- <script src="ciudad.js"></script>  (Dueños de la Ciudad, oculto por ahora) -->
 </body>
