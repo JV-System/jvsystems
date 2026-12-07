@@ -181,7 +181,7 @@ function tqHeroIntro(on,titulo){let h=$("#tqHero");$("#intro").classList.toggle(
   if(!h){h=document.createElement("div");h.id="tqHero";h.className="tq-hero";$("#intro .ihero").before(h)}
   h.hidden=false;h.innerHTML=`${tqPulperia()}<div class="tq-hero-t"><b>${titulo}</b><span>en la pulpería de Juance</span></div>`;tqAmbiente();
   // íconos camperos para las tres maneras de jugar
-  setTimeout(()=>{const ic={tLocal:TQ_JUANCE,tHost:tqNaipe("1e"),tJoin:tqAvatar(3),tAnot:tqFos(15,15)};Object.entries(ic).forEach(([id,svg])=>{const sp=document.querySelector("#"+id+">span");if(sp)sp.innerHTML=svg})},0)}
+  setTimeout(()=>{const ic={tEsc:`<i class="esc-ico">🎓</i>`,tLocal:TQ_JUANCE,tHost:tqNaipe("1e"),tJoin:tqAvatar(3),tAnot:tqFos(15,15)};Object.entries(ic).forEach(([id,svg])=>{const sp=document.querySelector("#"+id+">span");if(sp)sp.innerHTML=svg})},0)}
 
 (function(){const RYE="'Rye',Georgia,serif",GU=`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='9'%3E%3Crect width='18' height='9' fill='%239b1c1c'/%3E%3Cpath d='M0 4.5L4.5 0 9 4.5 4.5 9z' fill='%23111'/%3E%3Cpath d='M9 4.5L13.5 0 18 4.5 13.5 9z' fill='%23f5efe0'/%3E%3Cpath d='M2.5 4.5l2-2 2 2-2 2z' fill='%23f5efe0'/%3E%3Cpath d='M11.5 4.5l2-2 2 2-2 2z' fill='%23111'/%3E%3C/svg%3E")`,css=`
 body.tq-on::before{opacity:1!important;background:linear-gradient(rgba(18,9,3,.45),rgba(18,9,3,.88)),repeating-linear-gradient(90deg,#5b3a22 0 38px,#4b2f1b 38px 40px,#664229 40px 78px,#462b18 78px 80px)!important}
@@ -368,7 +368,7 @@ body.tq-on .panel{background:linear-gradient(170deg,#5d3b22,#2e1c0f);border:1.5p
 body.tq-on .cta{background:linear-gradient(rgba(36,21,11,0),#24150b 45%)}
 body.tq-on .top{gap:6px}body.tq-on .top .pill{padding:7px 10px;font-size:15px;min-width:auto}
 body.tq-on .role2 b .tagvivo{font:800 10px system-ui;background:rgba(0,0,0,.35);color:#bff7c4;letter-spacing:.08em;text-shadow:none;vertical-align:middle}
-body.tq-on .role2>span{display:grid;place-items:center;width:54px}
+body.tq-on .role2>span{display:grid;place-items:center;width:54px}.esc-ico{font-style:normal;font-size:40px;line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
 body.tq-on .role2>span .juance{width:52px;height:52px;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
 body.tq-on .role2>span .naipe{width:36px;height:auto;display:block;transform:rotate(-8deg);filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
 body.tq-on .tq-resp .btn[data-a=quiero]{background:linear-gradient(#2f8a3a,#1b5e20)!important;color:#fff!important}
@@ -543,7 +543,7 @@ function tqView(st,c){
       <div class="tq-row tq-foot"><span></span>${[0,1,2].map(bz).join("")}</div></div>
     ${status?`<div class="tq-status">${status}</div>`:""}${envTxt||nivTxt?`<div class="tq-info">${[nivTxt,envTxt].filter(Boolean).join(" · ")}</div>`:""}
     ${overH}${pendH}
-    ${me>=0&&!over?`<div class="tq-hand">${h.map(cd=>tqCard(cd,(cd===c.sel&&L.jugar?"sel ":"")+(L.jugar?"":"dis"))).join("")}</div>${d.baza===0&&d.env.estado==="libre"&&!fin&&o.length?`<div class="tq-tanto">Tu envido: <b>${tqTanto(o)}</b>${s.conFlor&&tqFlor(o)?` · 🌼 <b>¡tenés flor!</b>`:""}</div>`:""}`:me<0?`<p class="hint">👀 Estás mirando la mesa</p>`:""}
+    ${c.ayuda&&me>=0&&!over&&!fin&&typeof tqAyuda==="function"?tqAyuda(s,d,me,o,h,L,p,pendMe):""}${me>=0&&!over?`<div class="tq-hand">${h.map(cd=>tqCard(cd,(cd===c.sel&&L.jugar?"sel ":"")+(L.jugar?"":"dis"))).join("")}</div>${d.baza===0&&d.env.estado==="libre"&&!fin&&o.length?`<div class="tq-tanto">Tu envido: <b>${tqTanto(o)}</b>${s.conFlor&&tqFlor(o)?` · 🌼 <b>¡tenés flor!</b>`:""}</div>`:""}`:me<0?`<p class="hint">👀 Estás mirando la mesa</p>`:""}
     ${bar}${c.onSena&&n>=4&&me>=0&&s.fase==="mano"?`<button class="tq-senab" data-a="senas">🤫 Hacerle una seña a tu equipo</button>`:""}
     ${me>=0&&!over&&SR?`<div class="tq-eco" id="tqEco">${tqEcoBase()}</div>`:""}`;
   tqMusBind(st);tqOidoBind(st);
@@ -649,7 +649,7 @@ function tqSenaDe(cs,conFlor){const tiene=c=>cs.includes(c);if(tiene("1e"))retur
   if(cs.length===3&&tqTanto(cs)>=28)return"env";return"nada"}
 
 /* ======================= Arranque según lo que eligió en la intro ======================= */
-function trucoStart(st){tqAmbiente();const r=G.trucoRole||"local";if(r==="anotador")return tqAnotador(st);if(r==="host")return tqHostSetup(st);if(r==="join")return tqJoin(st);return tqLocalSetup(st)}
+function trucoStart(st){tqAmbiente();const r=G.trucoRole||"local";if(r==="anotador")return tqAnotador(st);if(r==="escuela")return tqEscuela(st);if(r==="host")return tqHostSetup(st);if(r==="join")return tqJoin(st);return tqLocalSetup(st)}
 function tqOpcionesHTML(cfg){return`<div class="box"><div class="h3" style="margin:0 0 8px">¿De a cuántos?</div><div class="seg" id="tqN">${[2,4,6].map(v=>`<button data-v="${v}" class="${cfg.n===v?"on":""}">${v===2?"Mano a mano":"De a "+v}</button>`).join("")}</div>
     <div class="h3" style="margin:14px 0 8px">¿Se juega con flor?</div><div class="seg" id="tqF"><button data-v="0" class="${cfg.flor?"":"on"}">Sin flor</button><button data-v="1" class="${cfg.flor?"on":""}">🌼 Con flor</button></div>
     <p class="hint" style="text-align:left;margin-top:8px">${cfg.flor?"Flor: 3 cartas del mismo palo. Vale 3, y si el otro también tiene: contra flor, al resto o «con flor me achico».":"Sin flor: solo envido y truco."}</p>
@@ -696,7 +696,7 @@ function tqLocal(st,cfg,resume){
   const senaBot=(seat,ms)=>later(()=>{if(run===RUN&&s.fase==="mano")tqSenaMostrar(s,seat,tqSenaDe(s.hands[seat],s.conFlor),0)},ms);
   let senaMano=0;
   const onSena=k=>{tqSenaMostrar(s,0,k,0);compas().forEach((seat,i)=>senaBot(seat,1300+i*1400))};
-  const render=()=>{if(run!==RUN||!st.isConnected)return;tqView(st,{pub:s,me:0,hand:{h:s.hands[0],o:s.orig[0]},sel,send:a=>act(0,a),setSel:cd=>{sel=cd;render()},onSena:s.n>=4?onSena:null,
+  const render=()=>{if(run!==RUN||!st.isConnected)return;tqView(st,{pub:s,me:0,hand:{h:s.hands[0],o:s.orig[0]},sel,ayuda:!!cfg.ayuda,send:a=>act(0,a),setSel:cd=>{sel=cd;render()},onSena:s.n>=4?onSena:null,
     onRevancha:()=>{s=tqNueva(n,cfg.meta,seats,s.evId,cfg.flor,cfg.pica);seen=s.evId-1;sel=null;flow()}})};
   const flow=()=>{seen=tqSonidos(s,seen,0,{local:true});save();render();const t=++tok;
     if(s.n>=4&&s.fase==="mano"&&senaMano!==s.manoN){senaMano=s.manoN;compas().forEach((seat,i)=>{if(Math.random()<.7)senaBot(seat,1800+i*1600+Math.random()*900)})}
