@@ -318,7 +318,7 @@ async function scanQR(onCode){
   document.body.appendChild(ov);const v=ov.querySelector("video");v.srcObject=stream;await v.play().catch(()=>{});
   const det=new BarcodeDetector({formats:["qr_code"]});let on=true;
   const end=()=>{on=false;stream.getTracks().forEach(t=>t.stop());ov.remove()};ov.querySelector(".btn").onclick=end;
-  (async function loop(){while(on){try{const r=await det.detect(v);const t=r[0]&&r[0].rawValue;const m=t&&(t.match(/(?:sala|truco|contra)=(\d{4})/)||t.match(/^(\d{4})$/));if(m){end();onCode(m[1]);return}}catch(e){}await wait(250)}})();
+  (async function loop(){while(on){try{const r=await det.detect(v);const t=r[0]&&r[0].rawValue;const m=t&&(t.match(/(?:sala|truco|contra|conoce)=(\d{4})/)||t.match(/^(\d{4})$/));if(m){end();onCode(m[1]);return}}catch(e){}await wait(250)}})();
 }
 
 /* ---------------- Estilos del selector de cartones ---------------- */
