@@ -32,7 +32,7 @@ const money=n=>new Intl.NumberFormat("es-AR",{style:"currency",currency:"ARS",ma
 
 /* ======================= Cartones: serie de 72 para elegir ======================= */
 const BCOL=[{k:"A",n:"Rojo",c:"#ef4444"},{k:"B",n:"Azul",c:"#3b82f6"},{k:"C",n:"Verde",c:"#16a34a"},{k:"D",n:"Amarillo",c:"#eab308"},{k:"E",n:"Violeta",c:"#9333ea"},{k:"F",n:"Naranja",c:"#f97316"}];
-const BPC=12,BMAX=6;
+const BPC=12,BMAX=3;
 const bcInfo=id=>{const c=BCOL.find(x=>x.k===id[0])||BCOL[0];return{...c,nombre:c.n+" "+id.slice(1)}};
 const BCACHE={};
 const cartonG=(sala,id)=>BCACHE[sala+id]||(BCACHE[sala+id]=bCard(rngSeed(hashStr("juntada-carton-"+sala+"-"+id))));
