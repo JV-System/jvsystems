@@ -163,6 +163,12 @@ fr = fr.split(chr(10), 1)[1]
 for k, v in json.loads(subprocess.check_output(["node", "-e", fr + ";process.stdout.write(JSON.stringify(FR_FRASES))"], text=True, encoding="utf-8")).items():
     frase(k, *(v if isinstance(v, list) else [v]))
 
+# ---------- Escuela de Truco (frases en truco-escuela.js) ----------
+te = open(os.path.join(JUEGOS, "truco-escuela.js"), encoding="utf-8").read().split("// <FRASES>")[1].split("// </FRASES>")[0]
+te = te.split(chr(10), 1)[1]
+for k, v in json.loads(subprocess.check_output(["node", "-e", te + ";process.stdout.write(JSON.stringify(TQE_FRASES))"], text=True, encoding="utf-8")).items():
+    frase(k, *(v if isinstance(v, list) else [v]))
+
 # ---------- ¿Cuánto me conocés? (frases en conoces.js) ----------
 cm = open(os.path.join(JUEGOS, "conoces.js"), encoding="utf-8").read().split("// <FRASES>")[1].split("// </FRASES>")[0]
 cm = cm.split(chr(10), 1)[1]

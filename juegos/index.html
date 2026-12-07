@@ -859,12 +859,13 @@ function openGame(id){
   }
   if(g.opts==="truco"){
     o.innerHTML=`<div class="h3" style="margin-bottom:8px">🃏 ¿Cómo jugamos?</div><div class="roles2">
+      <button class="role2" id="tEsc"><span>🎓</span><b>Aprendé a jugar</b><small>¿Nunca jugaste? Juance te enseña paso a paso, con pruebas y una partida de práctica.</small></button>
       <button class="role2" id="tLocal"><span>🤠</span><b>Contra Juance</b><small>El gaucho de la pulpería y sus paisanos, sin internet. De a 2, 4 o 6.</small></button>
       <button class="role2" id="tHost"><span>🎤</span><b>Armar mesa en vivo <span class="tagvivo">con internet</span></b><small>De a 2, 4 o 6: cada uno ve sus cartas en su celu y canta con su voz.</small></button>
       <button class="role2" id="tJoin"><span>🎟️</span><b>Unirme a una mesa</b><small>Con el código o el QR del que la armó.</small></button>
       <button class="role2" id="tAnot"><span>📝</span><b>Anotador de palitos</b><small>¿Juegan con el mazo de verdad? Llevá los puntos con fósforos.</small></button></div>`;
     const go=r=>()=>{ac();click();G.trucoRole=r;startGame()};
-    $("#tLocal").onclick=go("local");$("#tHost").onclick=go("host");$("#tJoin").onclick=go("join");$("#tAnot").onclick=go("anotador");
+    $("#tEsc").onclick=go("escuela");$("#tLocal").onclick=go("local");$("#tHost").onclick=go("host");$("#tJoin").onclick=go("join");$("#tAnot").onclick=go("anotador");
   }
   if(g.opts==="contrabando"){
     o.innerHTML=`<div class="h3" style="margin-bottom:8px">🤫 ¿Cómo entrás? <span class="tagvivo">con internet</span></div><div class="roles2">
@@ -1358,6 +1359,7 @@ function tickC(){cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>
 <script src="bingo-vivo.js"></script>
 <script src="truco-arte.js"></script>
 <script src="truco.js"></script>
+<script src="truco-escuela.js"></script>
 <script src="contrabando.js"></script>
 <script src="frente.js"></script>
 <script src="conoces.js"></script>
