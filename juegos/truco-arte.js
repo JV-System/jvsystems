@@ -187,8 +187,9 @@ function tqMusica(on){if(!on){tqMusStop();return}if(!tqMusOn()||TQM.tid)return;c
 // al salir del juego: se apaga la música y vuelve el fondo normal
 const _stopAllTq=stopAll;stopAll=function(){tqMusStop();document.body.classList.remove("tq-on");_stopAllTq()};
 function tqAmbiente(){document.body.classList.add("tq-on");tqMusica(true)}
-function tqMusBtn(){return`<button class="pill tq-mus" aria-label="Música">${TQM.on?"🎵":"🔇"}</button>`}
-function tqMusBind(root){root.querySelectorAll(".tq-mus").forEach(b=>b.onclick=()=>{TQM.on=!TQM.on;store.set("truco.musica",TQM.on);b.textContent=TQM.on?"🎵":"🔇";
+const tqNotaIco=on=>`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="display:block;color:#f6d77a"><path d="M9 17.5V5.2l10-2.2v12.3" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linejoin="round"/><ellipse cx="6.6" cy="17.6" rx="3.1" ry="2.5" fill="currentColor"/><ellipse cx="16.6" cy="15.4" rx="3.1" ry="2.5" fill="currentColor"/>${on?"":`<path d="M3 3l18 18" stroke="#e05a4a" stroke-width="2.4" stroke-linecap="round"/>`}</svg>`;
+function tqMusBtn(){return`<button class="pill tq-mus" aria-label="Música">${tqNotaIco(TQM.on)}</button>`}
+function tqMusBind(root){root.querySelectorAll(".tq-mus").forEach(b=>b.onclick=()=>{TQM.on=!TQM.on;store.set("truco.musica",TQM.on);b.innerHTML=tqNotaIco(TQM.on);
   if(TQM.on){if(!S.sound)toast("🔇 Prendé el sonido (arriba en el inicio) para escuchar la milonga");tqMusica(true)}else tqMusStop()})}
 
 /* ---------- Abanico de cartas en el destacado del inicio ---------- */

@@ -409,7 +409,7 @@ const TQO={on:store.get("truco.oido",true),e:null,ctx:null,ult:"",ultT:0,bot:nul
 const tqOidoOK=()=>!!SR&&navigator.onLine!==false;
 const tqMismo=(a,b)=>a&&b&&a.t===b.t&&(a.k||"")===(b.k||"")&&(a.to||0)===(b.to||0);
 function tqEco(txt,ms=1800){const el=$("#tqEco");if(!el)return;el.innerHTML=txt;el.classList.add("vivo");clearTimeout(TQO.ecoT);TQO.ecoT=setTimeout(()=>{if($("#tqEco"))$("#tqEco").innerHTML=tqEcoBase();el.classList.remove("vivo")},ms)}
-const tqEcoBase=()=>!SR?"":!TQO.on?"🎤 Micrófono apagado: cantás con los botones":TQO.err?TQO.err:TQO.e?(TQO.ctx&&TQO.ctx.L&&TQO.ctx.L.quiero?"🎤 Te cantaron: decí «quiero» o «no quiero»":"🎤 Te escucho: decí «envido», «truco», «quiero»…"):"🎤 Tocá acá para cantar con tu voz";
+const tqEcoBase=()=>!SR?"":!TQO.on?"Micrófono apagado: cantás con los botones":TQO.err?String(TQO.err).replace(/^🎤\s*/,""):TQO.e?(TQO.ctx&&TQO.ctx.L&&TQO.ctx.L.quiero?"Te cantaron: decí «quiero» o «no quiero»":"Escuchando: decí «envido», «truco», «quiero»…"):"🎤 Tocá acá para cantar con tu voz";
 // ---- El "entendedor": relaciona lo que escuchó con el canto más parecido ----
 // 1) Pasa todo a cómo SUENA (v=b, z=s, qu=k, sin h…), así «el vino», «en vivo» o «embido» quedan cerca de «envido».
 // 2) Compara con frases típicas de cada canto, tolerando letras de más o de menos.
@@ -488,9 +488,11 @@ function tqOido(on){if(!SR)return;
       tqOidoPill();
       if(TQO.on&&!TQO.err)later(()=>tqOido(true),1200)}}); // si se cortó solo, vuelve a escuchar
   TQO.e=e;tqOidoPill()}
-function tqOidoBtn(){return SR?`<button class="pill tq-oido ${TQO.e?"vivo":""} ${TQO.on?"":"apag"}" aria-label="Cantar con tu voz">🎤</button>`:""}
+const TQ_FLORCITA=`<svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true" style="display:block;margin:1px auto 0">${[0,45,90,135,180,225,270,315].map(a=>`<ellipse cx="10" cy="5" rx="2.3" ry="4" fill="#f6d77a" transform="rotate(${a} 10 10)"/>`).join("")}<circle cx="10" cy="10" r="2.6" fill="#9b5a1c" stroke="#f6d77a" stroke-width="1"/></svg>`;
+const TQ_MIC=`<svg class="tq-mic" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.6" y="2.5" width="6.8" height="11.5" rx="3.4" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v3.5M8.3 21h7.4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+function tqOidoBtn(){return SR?`<button class="pill tq-oido ${TQO.e?"vivo":""} ${TQO.on?"":"apag"}" aria-label="Cantar con tu voz">${TQ_MIC}</button>`:""}
 function tqOidoBind(root){root.querySelectorAll(".tq-oido").forEach(b=>b.onclick=()=>{TQO.on=!TQO.on;store.set("truco.oido",TQO.on);TQO.err="";
-  if(TQO.on){tqOido(true);toast("🎤 Cantá nomás: «truco», «quiero», «envido», «flor»…")}else{tqOido(false);toast("🎤 Micrófono apagado: cantás con los botones")}});
+  if(TQO.on){tqOido(true);toast("🎤 Cantá nomás: «truco», «quiero», «envido», «flor»…")}else{tqOido(false);toast("Micrófono apagado: cantás con los botones")}});
   const eco=root.querySelector("#tqEco");if(eco)eco.onclick=()=>{if(!TQO.on){TQO.on=true;store.set("truco.oido",true)}TQO.err="";if(TQO.e){TQO.e.stop();TQO.e=null}tqOido(true)}}
 
 const _stopAllOido=stopAll;stopAll=function(){TQO.e=null;TQO.ctx=null;_stopAllOido()};
@@ -516,7 +518,7 @@ function tqView(st,c){
   else if(fin){const r=s.res;status=`🏆 Mano para <b>${tn(r.w)}</b> · +${r.pts}${r.why==="noquiero"?" (no quisieron)":r.why==="mazo"?" (al mazo)":""}`}
   else if(d.fase==="fin"){const r=d.res;status=`${r.w===myT?"✔":"✖"} Tu duelo: +${r.pts} ${tn(r.w)}. Esperando que terminen los otros…`}
   else if(p)status=pendMe?"":`⏳ Esperando la respuesta de <b>${pica?nm(d.seats.find(x=>x%2===p.resp)):tn(p.resp)}</b>…`;
-  else status=d.turn===me?(c.sel?"Tocala de nuevo o deslizala para arriba 👆":`👉 <b>Te toca</b>: deslizá una carta para arriba${TQO.e?" o cantá con tu voz 🎤":""}`):`Juega <b>${nm(d.turn)}</b>…`;
+  else status=d.turn===me?(c.sel?"Tocala de nuevo o deslizala para arriba 👆":(TQO.e?`${TQ_MIC} <b>Te toca</b>: deslizá una carta o cantá con tu voz…`:`👉 <b>Te toca</b>: deslizá una carta para arriba`)):`Juega <b>${nm(d.turn)}</b>…`;
   const fr=d.env.florR;
   const envTxt=fr?`🌼 Flor: ${nm(fr.s)}${fr.why==="achico"?" (se achicaron)":fr.why!=="flor"?` con ${fr.val}`:""} (+${fr.pts})`:d.env.estado==="cerrado"&&!d.env.flor?(d.env.noq?`Envido no querido: +${d.env.pts} ${tn(d.env.gana)}`:`🎯 Envido: ${nm(d.env.s)} con ${d.env.tanto} (+${d.env.pts})`):"";
   const nivTxt=d.truco.nivel>1?`${TQ_NOM[d.truco.nivel]} querido: la mano vale ${d.truco.nivel}`:"";
@@ -536,16 +538,16 @@ function tqView(st,c){
   const bar=me>=0&&!p&&!fin&&!over&&d.fase==="mano"?`${L.flor?`<button class="btn tq-florb" data-a="flor">🌼 ¡Tengo FLOR!</button>`:""}<div class="tq-bar"><button class="btn ghost sm" data-a="env" ${L.envido.length?"":"disabled"}>Envido ▾</button><button class="btn sm" data-a="truco" ${L.truco?"":"disabled"}>${L.truco?{2:"¡Truco!",3:"¡Retruco!",4:"¡Vale 4!"}[L.truco]:"Truco"}</button><button class="btn ghost sm" data-a="mazo" ${L.mazo?"":"disabled"}>Mazo</button></div>
     <div class="tq-envm" hidden>${L.envido.map(k=>`<button data-a="envido" data-k="${k}">${TQ_TXT[k].replace(/[¡!]/g,"")}</button>`).join("")}</div>`:"";
   const overH=over?`<div class="tq-over"><div class="tq-trofeo">🏆</div><h3>${me<0?`¡Ganó ${n===2?"":"el "}${tn(s.ganador)}!`:s.ganador===myT?(n===2?"¡Ganaste!":"¡Ganamos!"):(n===2?`¡Ganó ${nm(1-me)}!`:"¡Ganaron ellos!")}</h3><p>${s.pts[teams[0]]} a ${s.pts[teams[1]]}</p>${c.onRevancha?`<button class="btn" data-a="revancha">🔁 Revancha</button>`:`<p class="hint">Esperando la revancha de ${esc(s.seats[0].nombre)}…</p>`}</div>`:"";
-  st.innerHTML=`<div class="top">${c.code?`<div class="pill live">Mesa ${c.code}</div>`:`<div class="pill">vs Juance</div>`}${tqOidoBtn()}${tqMusBtn()}<div class="pill">Mano ${s.manoN}</div></div>
-    <div class="tq-score">${teams.map((t,i)=>`<div class="tq-team ${me>=0&&t===myT?"me":""}"><small>${tn(t)}</small><b>${s.pts[t]}</b>${tqFos(s.pts[t],s.meta)}</div>`+(i===0?`<div class="tq-meta"><span>a<br><b>${s.meta}</b>${s.conFlor?"<br>🌼":""}</span></div>`:"")).join("")}</div>
+  st.innerHTML=`<div class="top tq-top"><div class="tq-vsg">${c.code?`<div class="pill live">Mesa ${c.code}</div>`:`<div class="pill">vs Juance</div>`}${tqOidoBtn()}</div>${tqMusBtn()}<div class="pill tq-manop">Mano ${s.manoN}</div></div>
+    <div class="tq-score">${teams.map((t,i)=>`<div class="tq-team ${me>=0&&t===myT?"me":""}"><small>${tn(t)}</small><b>${s.pts[t]}</b>${tqFos(s.pts[t],s.meta)}</div>`+(i===0?`<div class="tq-meta"><span>a</span><b>${s.meta}</b><i>${s.conFlor?"🌼":TQ_FLORCITA}</i></div>`:"")).join("")}</div>
     ${pica?`<div class="tq-pica">🗡️ <b>¡Pica pica!</b> Cada uno mano a mano con el de enfrente${me>=0?` · vos contra <b>${nm(rival)}</b>`:""}</div>`:""}
     <div class="tq-mesa n${n}">${ord.map(seat=>{const dd=tqDuelo(s,seat);return`<div class="tq-row ${me>=0&&seat%2===myT?"amigo":""} ${pica&&me>=0&&!d.seats.includes(seat)?"otro":""}" data-seat="${seat}"><div class="tq-who ${!dd.pend&&dd.fase==="mano"&&s.fase==="mano"&&dd.turn===seat?"turn":""}"><i>${tqAvHTML(s.seats[seat].emoji,s.seats[seat].av)}</i><span><b>${nm(seat)}</b><small>${pica&&me>=0&&seat===rival?"🗡️ tu rival":s.dealer===seat?"🃏 reparte":dd.mano===seat?"✋ es mano":n>=4&&me>=0&&seat%2===myT&&seat!==me?"🤝 compañero":""}</small>${seat!==me&&s.fase==="mano"?`<span class="tq-backs">${"<i></i>".repeat(3-s.mesa[seat].length)}</span>`:""}</span>${s.bub&&s.bub.s===seat?`<em class="tq-bub">${TQ_TXT[s.bub.k]}</em>`:""}${TQS[seat]&&TQS[seat].hasta>Date.now()&&(me<0||seat%2===myT)?tqSenaHTML(tqSena(TQS[seat].k)):""}</div>${[0,1,2].map(b=>cell(seat,b)).join("")}</div>`}).join("")}
       <div class="tq-row tq-foot"><span></span>${[0,1,2].map(bz).join("")}</div></div>
     ${status?`<div class="tq-status">${status}</div>`:""}${envTxt||nivTxt?`<div class="tq-info">${[nivTxt,envTxt].filter(Boolean).join(" · ")}</div>`:""}
     ${overH}${pendH}
-    ${c.ayuda&&me>=0&&!over&&!fin&&typeof tqAyuda==="function"?tqAyuda(s,d,me,o,h,L,p,pendMe):""}${me>=0&&!over?`<div class="tq-hand">${h.map(cd=>tqCard(cd,(cd===c.sel&&L.jugar?"sel ":"")+(L.jugar?"":"dis"))).join("")}</div>${d.baza===0&&d.env.estado==="libre"&&!fin&&o.length?`<div class="tq-tanto">Tu envido: <b>${tqTanto(o)}</b>${s.conFlor&&tqFlor(o)?` · 🌼 <b>¡tenés flor!</b>`:""}</div>`:""}`:me<0?`<p class="hint">👀 Estás mirando la mesa</p>`:""}
+    ${c.ayuda&&me>=0&&!over&&!fin&&typeof tqAyuda==="function"?tqAyuda(s,d,me,o,h,L,p,pendMe):""}${me>=0&&!over?`${d.baza===0&&d.env.estado==="libre"&&!fin&&o.length?`<div class="tq-tanto">Tu envido: <b>${tqTanto(o)}</b>${s.conFlor&&tqFlor(o)?` · 🌼 <b>¡flor!</b>`:""}</div>`:""}<div class="tq-hand">${h.map(cd=>tqCard(cd,(cd===c.sel&&L.jugar?"sel ":"")+(L.jugar?"":"dis"))).join("")}</div>`:me<0?`<p class="hint">👀 Estás mirando la mesa</p>`:""}
     ${bar}${c.onSena&&n>=4&&me>=0&&s.fase==="mano"?`<button class="tq-senab" data-a="senas">🤫 Hacerle una seña a tu equipo</button>`:""}
-    ${me>=0&&!over&&SR?`<div class="tq-eco" id="tqEco">${tqEcoBase()}</div>`:""}`;
+    ${me>=0&&!over&&SR?`<div class="tq-ecow"><i class="tq-ola"></i>${TQ_MIC}<div class="tq-eco" id="tqEco">${tqEcoBase()}</div><i class="tq-ola der"></i></div>`:""}`;
   tqMusBind(st);tqOidoBind(st);
   st.querySelectorAll(".tq-hand .tcard").forEach(el=>{const cd=el.dataset.c;
     el.onpointerdown=e=>{if(!L.jugar)return;try{el.setPointerCapture(e.pointerId)}catch(_){}const x0=e.clientX,y0=e.clientY;let dx=0,dy=0,mov=false;el.classList.add("drag");
@@ -864,10 +866,10 @@ function tqAnotador(st){tqAmbiente();
   const save=()=>store.set("truco.anot",A);
   const estado=k=>A[k]>=A.meta?"🏆 ¡Ganaron!":A.meta===30?(A[k]<15?"En las malas":"En las buenas"):`Faltan ${A.meta-A[k]}`;
   const draw=()=>{const gano=A.a>=A.meta?"a":A.b>=A.meta?"b":"";
-    st.innerHTML=`<div class="an-full"><div class="an-barra">${tqMusBtn()}<div class="seg" id="anM"><button data-v="15" class="${A.meta===15?"on":""}">A 15</button><button data-v="30" class="${A.meta===30?"on":""}">A 30</button></div><button class="pill" id="anNew" aria-label="Partida nueva">🔄</button></div>
-      <div class="an-tablero">${["a","b"].map(k=>`<div class="an-lado ${gano===k?"gano":""}"><input class="an-nombre" data-k="${k}" value="${esc(A["n"+k])}" maxlength="12" aria-label="Nombre">
-        <div class="an-num">${A[k]}</div><div class="an-palitos" data-k="${k}" aria-label="Sumar un punto">${anPalitos(A[k],A.meta,nuevo&&nuevo.k===k?nuevo.i:-1)}</div><div class="an-est">${estado(k)}</div>
-        <div class="an-bot"><button class="an-menos" data-k="${k}" aria-label="Restar un punto">−</button><button class="an-mas" data-k="${k}" ${gano?"disabled":""}>＋1</button></div></div>`).join('<div class="an-divisor"></div>')}</div></div>`;
+    st.innerHTML=`<div class="an-full"><div class="an-barra">${tqMusBtn()}<div class="seg" id="anM"><button data-v="15" class="${A.meta===15?"on":""}">A 15</button><button data-v="30" class="${A.meta===30?"on":""}">A 30</button></div><button class="pill" id="anNew" aria-label="Partida nueva"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="display:block"><path d="M19 12a7 7 0 1 1-2.1-5" stroke="#f6d77a" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M17.5 2.5v5h-5" stroke="#f6d77a" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      <div class="an-tablero">${["a","b"].map(k=>`<div class="an-lado ${gano===k?"gano":""}"><div class="an-cab"><input class="an-nombre" data-k="${k}" value="${esc(A["n"+k])}" maxlength="12" aria-label="Nombre">
+        <div class="an-num">${A[k]}</div></div><div class="an-palitos" data-k="${k}" aria-label="Sumar un punto">${anPalitos(A[k],A.meta,nuevo&&nuevo.k===k?nuevo.i:-1)}</div><div class="an-est">${estado(k)}</div>
+        <div class="an-bot"><button class="an-menos" data-k="${k}" aria-label="Restar un punto">−</button><button class="an-mas" data-k="${k}" ${gano?"disabled":""}>＋1</button></div></div>`).join(`<div class="an-divisor"><span>a</span><b>${A.meta}</b><i>${TQ_FLORCITA}</i></div>`)}</div></div>`;
     nuevo=null;tqMusBind(st);
     $$("#anM button").forEach(b=>b.onclick=()=>{A.meta=+b.dataset.v;A.a=Math.min(A.a,A.meta);A.b=Math.min(A.b,A.meta);save();click();draw()});
     $$(".an-nombre").forEach(i=>i.onchange=()=>{A["n"+i.dataset.k]=i.value.trim()||(i.dataset.k==="a"?"Nosotros":"Ellos");save()});
@@ -881,6 +883,87 @@ function tqAnotador(st){tqAmbiente();
     draw()};
   draw();
 }
+
+
+/* ===== Estilo pulpería v2 (pedido de Juan, 07/12/2026): pergamino, cuero, oro y madera ===== */
+(function(){const RYE="'Rye',Georgia,serif",GUARDA=`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='12'%3E%3Crect width='16' height='12' fill='%233a2213'/%3E%3Cpath d='M0 1.2H16M0 10.8H16' stroke='%23b8915f' stroke-width='1'/%3E%3Cpath d='M0 6L4 2.6 8 6 4 9.4zM8 6L12 2.6 16 6 12 9.4z' fill='none' stroke='%23d9b98a' stroke-width='1.1'/%3E%3Ccircle cx='4' cy='6' r='1' fill='%23f0dcb0'/%3E%3Ccircle cx='12' cy='6' r='1' fill='%23f0dcb0'/%3E%3C/svg%3E")`;
+const st=document.createElement("style");st.textContent=`
+body.tq-on .pill,body.tq-on .exit,body.tq-on .back{background:linear-gradient(#4a2c17,#2a180b);border:1.5px solid #b8914f;color:#f6d77a;box-shadow:0 6px 12px -6px #000,inset 0 1px 0 rgba(255,255,255,.12)}
+body.tq-on .exit{border-radius:14px}
+body.tq-on .tq-mus{border-radius:14px;padding:8px 12px}
+.tq-vsg{display:flex;align-items:center;margin-left:auto}
+.tq-vsg>.pill{padding-right:26px!important;border-radius:999px}
+body.tq-on .tq-oido{width:44px;height:44px;margin-left:-22px;border-radius:50%;padding:0!important;display:grid;place-items:center;position:relative;z-index:1;
+  background:radial-gradient(circle at 50% 35%,#6b4422,#2a180b);border:2px solid #e8c25a;color:#f6d77a;box-shadow:0 0 0 2px rgba(0,0,0,.35),0 0 14px rgba(246,196,49,.45)}
+body.tq-on .tq-oido.vivo{box-shadow:0 0 0 2px rgba(0,0,0,.35),0 0 18px rgba(246,196,49,.85);animation:beat 1.6s infinite}
+.tq-mic{width:20px;height:20px;display:inline-block;vertical-align:-4px;color:#f6d77a}
+body.tq-on .tq-manop{background:linear-gradient(#f9df8a,#e0b04a 55%,#c08a2c)!important;color:#3a2414!important;border:1.5px solid #fbe7a6!important;font-family:${RYE}!important;font-weight:400!important;box-shadow:0 6px 14px -6px #000,inset 0 1px 0 rgba(255,255,255,.6)!important}
+/* tanteador */
+.tq-score{grid-template-columns:1fr 70px 1fr;gap:0;background:radial-gradient(ellipse at 50% 0%,#fbf5e6,#ecdcb8 70%,#e2cc9c);border:2px solid #c9a24a;border-radius:16px;
+  box-shadow:0 14px 24px -12px #000,inset 0 0 0 3px rgba(255,255,255,.35),inset 0 -6px 14px rgba(140,100,40,.18);margin-bottom:14px;position:relative}
+.tq-team{background:none!important;box-shadow:none!important;border-radius:0;padding:8px 6px 9px}
+.tq-team small{color:#6b4a2b}.tq-team b{font-size:30px}
+.tq-team.me small{color:#9b1c1c}
+.tq-team .fos{width:70px}
+.tq-meta{position:relative;margin:-2px 0 -20px;padding:7px 0 18px;display:flex;flex-direction:column;align-items:center;gap:0;
+  background:linear-gradient(90deg,#5e2e12,#8b4a22 30%,#9a5528 50%,#8b4a22 70%,#5e2e12);clip-path:polygon(0 0,100% 0,100% 80%,50% 100%,0 80%);
+  filter:drop-shadow(0 6px 6px rgba(0,0,0,.45));color:#f3dca5;font-size:13px;font-weight:700}
+.tq-meta::before{content:"";position:absolute;inset:4px 5px 8px;border-left:1px dashed rgba(246,215,122,.55);border-right:1px dashed rgba(246,215,122,.55);pointer-events:none}
+.tq-meta span{line-height:1}.tq-meta b{font:400 26px/1.05 ${RYE};color:#f6d77a;text-shadow:0 2px 0 #3a1a08}.tq-meta i{font-style:normal;color:#f6d77a;font-size:15px;line-height:1.1}
+/* mesa */
+.tq-mesa{background:radial-gradient(ellipse at 50% 10%,rgba(255,220,160,.16),transparent 70%),repeating-linear-gradient(0deg,#6a4224 0 13px,#5f3a1e 13px 14px,#71472a 14px 27px,#5a371b 27px 28px)!important;
+  border:2px solid #2e1a0c;border-radius:16px;padding:20px 12px 18px;box-shadow:inset 0 0 40px rgba(0,0,0,.55),0 16px 26px -14px #000}
+.tq-mesa::before,.tq-mesa::after{height:12px!important;background:${GUARDA} repeat-x!important;background-size:16px 12px!important}
+.tq-mesa::before{border-radius:14px 14px 0 0}.tq-mesa::after{border-radius:0 0 14px 14px}
+.tslot{border:1.5px solid rgba(255,236,200,.2)!important;border-radius:9px!important;background:linear-gradient(rgba(255,240,215,.12),rgba(255,240,215,.04));box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.tq-who>i{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fff6dc,#e2c894);box-shadow:0 0 0 2px #c9a24a,0 4px 10px rgba(0,0,0,.55)}
+.tq-who>i .juance,.tq-who>i svg{width:36px!important;height:36px!important}
+.tq-mesa.n6 .tq-who>i{width:30px;height:30px}.tq-mesa.n6 .tq-who>i .juance,.tq-mesa.n6 .tq-who>i svg{width:27px!important;height:27px!important}
+.tq-who b{font-size:15px}
+/* estado, envido y mano */
+.tq-status{font-size:15.5px;color:#fff3d6}
+.tq-tanto{display:table;margin:2px auto -6px;background:linear-gradient(#f9df8a,#e0b04a 55%,#c08a2c);color:#3a2414;border:1.5px solid #fbe7a6;border-radius:999px;padding:4px 16px;font:700 14px var(--disp);box-shadow:0 6px 12px -6px #000,inset 0 1px 0 rgba(255,255,255,.55)}
+.tq-tanto b{color:#3a2414;font-size:15px}
+.tq-hand{gap:10px;padding-top:12px}
+.tq-hand .tcard{width:100px;height:155px;border-radius:10px;box-shadow:0 16px 24px -10px #000}
+/* botones */
+.tq-bar{gap:10px}
+.tq-bar .btn,.tq-resp .btn{border-radius:16px!important;border:2px solid #c9a24a!important;font:400 19px ${RYE}!important;padding:13px 6px!important;
+  box-shadow:0 12px 20px -10px #000,inset 0 1px 0 rgba(255,255,255,.25),inset 0 -3px 0 rgba(0,0,0,.25)!important}
+.tq-bar .btn[data-a=env]{background:linear-gradient(#f9df8a,#e0b04a 55%,#b8822a)!important;color:#3a2414!important;border-color:#fbe7a6!important}
+.tq-bar .btn[data-a=truco]{background:linear-gradient(#cf2a2a,#9b1c1c 55%,#6b0f12)!important;color:#fff3d6!important;border-color:#e8c25a!important}
+.tq-bar .btn[data-a=mazo]{background:linear-gradient(#6b4422,#3a2414)!important;color:#f6d77a!important}
+.tq-resp .btn[data-a=quiero]{background:linear-gradient(#cf2a2a,#9b1c1c 55%,#6b0f12)!important;color:#fff3d6!important;border-color:#e8c25a!important}
+.tq-resp .btn[data-a=noquiero]{background:linear-gradient(#6b4422,#3a2414)!important;color:#f6d77a!important}
+/* barra de escucha */
+.tq-ecow{display:flex;align-items:center;gap:8px;background:linear-gradient(#2c1a0d,#1a0f07);border:1.5px solid #6b4a2b;border-radius:999px;padding:8px 14px;box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
+.tq-ecow .tq-mic{flex:none;width:18px;height:18px}
+.tq-ecow .tq-eco{flex:1;background:none!important;border:0!important;padding:0!important;text-align:left;font-size:13.5px;color:#e8d3a8!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tq-ola{flex:none;width:22px;height:16px;background:linear-gradient(#e8c25a,#e8c25a) 0 50%/3px 40% no-repeat,linear-gradient(#e8c25a,#e8c25a) 6px 50%/3px 80% no-repeat,linear-gradient(#e8c25a,#e8c25a) 12px 50%/3px 55% no-repeat,linear-gradient(#e8c25a,#e8c25a) 18px 50%/3px 30% no-repeat;opacity:.7}
+.tq-ola.der{transform:scaleX(-1)}
+.tq-ecow:has(.vivo){border-color:#e8c25a;box-shadow:0 0 14px rgba(246,196,49,.35),inset 0 2px 6px rgba(0,0,0,.6)}.tq-ecow:has(.vivo) .tq-ola{opacity:1;animation:tqOla .6s ease-in-out infinite alternate}
+@keyframes tqOla{to{transform:scaleY(.45)}}
+/* el resto de las pantallas del truco */
+body.tq-on .btn:not(.ghost):not(.light):not(:disabled){background:linear-gradient(#cf2a2a,#9b1c1c 55%,#6b0f12);border:2px solid #e8c25a;border-radius:16px;box-shadow:0 12px 20px -10px #000,inset 0 1px 0 rgba(255,255,255,.25),inset 0 -3px 0 rgba(0,0,0,.25)}
+body.tq-on .btn.ghost{background:linear-gradient(#6b4422,#3a2414);border:2px solid #c9a24a;border-radius:16px}
+body.tq-on .btn.light{background:linear-gradient(#f9df8a,#e0b04a 55%,#b8822a);border:2px solid #fbe7a6;color:#3a2414;border-radius:16px}
+body.tq-on .seg{background:linear-gradient(#2c1a0d,#1a0f07);border:1.5px solid #6b4a2b}
+body.tq-on .seg button.on{background:linear-gradient(#f9df8a,#e0b04a 55%,#c08a2c);color:#3a2414;box-shadow:0 4px 10px -4px #000,inset 0 1px 0 rgba(255,255,255,.55)}
+body.tq-on .jhead::after{height:12px;background:${GUARDA} repeat-x;background-size:16px 12px}
+/* anotador */
+.an-cab{width:100%;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px 10px;border-radius:14px;background:radial-gradient(ellipse at 50% 0%,#fbf5e6,#ecdcb8 70%,#e2cc9c);border:2px solid #c9a24a;box-shadow:0 12px 22px -12px #000,inset 0 0 0 3px rgba(255,255,255,.35)}
+.an-cab .an-nombre{color:#6b4a2b;text-shadow:none;border-bottom-color:rgba(107,74,43,.35);font-size:19px}
+.an-cab .an-num{color:#3a2414;text-shadow:none;font-size:46px}
+.an-tablero{grid-template-columns:1fr 46px 1fr}
+.an-divisor{align-self:start;margin-top:0;height:112px;border-radius:0;display:flex;flex-direction:column;align-items:center;padding:10px 0 18px;box-shadow:none;
+  background:linear-gradient(90deg,#5e2e12,#8b4a22 30%,#9a5528 50%,#8b4a22 70%,#5e2e12);clip-path:polygon(0 0,100% 0,100% 82%,50% 100%,0 82%);filter:drop-shadow(0 6px 6px rgba(0,0,0,.45));color:#f3dca5;font-size:12px;font-weight:700}
+.an-divisor b{font:400 22px/1.1 ${RYE};color:#f6d77a}.an-divisor i{font-style:normal;color:#f6d77a}
+.an-lado{gap:6px}
+.an-bot button{border-radius:16px;border-width:2px;box-shadow:0 12px 20px -10px #000,inset 0 1px 0 rgba(255,255,255,.25),inset 0 -3px 0 rgba(0,0,0,.25)}
+.an-menos{background:linear-gradient(#6b4422,#3a2414)!important}
+.an-mas{background:linear-gradient(#f9df8a,#e0b04a 55%,#b8822a)!important;color:#3a2414!important;border-color:#fbe7a6!important}
+.an-barra .pill{border-radius:14px}
+`;document.head.appendChild(st)})();
 
 /* ---------- Link ?truco=1234 (QR de la mesa) ---------- */
 (function(){const m=new URLSearchParams(location.search).get("truco");if(!/^\d{4}$/.test(m||""))return;
