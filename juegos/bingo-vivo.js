@@ -164,7 +164,7 @@ async function liveHost(st,ap,yo){
   const yoUI=juega?misCartonesUI({code,F,getCards:myCards,marks,mkey,getEstado:()=>estado,getEtapa:()=>etapa,getAp:()=>ap,
     onFalta:f=>{const k=f.b+"|"+f.l;if(k!==lastF){lastF=k;update(R("jugadores/"+F.uid),{faltan:f.b,linea:f.l,online:true})}}}):null;
   say("bingo_sala");
-  const sched=()=>later(()=>{if(auto)next()},8500);
+  const sched=()=>later(()=>{if(auto)next()},bVel().seg*1000);
   const plist=()=>Object.entries(players).map(([uid,p])=>({uid,...p,nc:Object.values(reservas).filter(u=>u===uid).length})).sort((a,b)=>(a.faltan??99)-(b.faltan??99));
   const chips=()=>plist().map(p=>`<span class="pchip ${p.online===false?"off":""} ${estado==="jugando"&&p.faltan===1?"hot":""}"><i>${esc(p.emoji||"🙂")}</i><b>${esc(p.nombre||"?")}${p.uid===F.uid?" (vos)":""}</b><small>${estado==="jugando"&&p.faltan!=null&&p.nc?(p.faltan===0?"¡lleno!":"faltan "+p.faltan):`🎟️ ${p.nc}`}</small></span>`).join("")||`<span class="hint">Todavía no hay nadie… ¡que escaneen el QR!</span>`;
   const premioTxt=()=>etapa==="terna"?"Se juega la TERNA 🎯":etapa==="linea"?"Se juega la LÍNEA ✋":"Vamos por el BINGO 🏆";
@@ -183,7 +183,7 @@ async function liveHost(st,ap,yo){
     try{await loadQR();const q=qrcode(0,"M");q.addData(`https://jvsystems.com.ar/juegos/?sala=${code}`);q.make();if($("#qr"))$("#qr").innerHTML=q.createSvgTag({cellSize:5,margin:2,scalable:true})}catch(e){if($("#qr"))$("#qr").innerHTML=`<div class="hint">QR no disponible: usen el código</div>`}
   };
   const drawGame=()=>{const set=new Set(called),last=called[called.length-1];
-    const ctl=`<div class="row2"><button class="btn ghost sm" id="bAuto" ${estado==="jugando"?"":"disabled"}>${auto?"⏸ Pausar":"▶ Automático"}</button><button class="btn light sm" id="bNext">${estado==="fin"?"🔄 Otra partida":"👥 Jugadores"}</button></div>`;
+    const ctl=`<div class="row2"><button class="btn ghost sm" id="bAuto" ${estado==="jugando"?"":"disabled"}>${auto?"⏸ Pausar":"▶ Automático"}</button><button class="btn light sm" id="bNext">${estado==="fin"?"🔄 Otra partida":"👥 Jugadores"}</button></div>${bVelHTML()}`;
     const tablero=`<div class="sech"><b>En juego</b><span id="etapaT">${premioTxt()}</span></div><div class="pchips" id="pl">${chips()}</div>
       <div class="h3">Tablero</div><div class="board" id="board">${Array.from({length:90},(_,i)=>`<span class="${set.has(i+1)?"on":""}">${i+1}</span>`).join("")}</div>`;
     st.innerHTML=juega?`<div class="top"><div class="pill live">Sala ${code}</div><div class="pill" id="hn">🎱 ${called.length}/90</div></div>
@@ -200,6 +200,7 @@ async function liveHost(st,ap,yo){
     $("#bDraw").onclick=()=>{auto=false;stopTimers();next()};
     $("#bAuto").onclick=()=>{auto=!auto;click();stopTimers();if(auto)next();$("#bAuto").textContent=auto?"⏸ Pausar":"▶ Automático"};
     $("#bNext").onclick=()=>{click();if(estado==="fin")newGame();else{const d=st.querySelector("details");if(d)d.open=true;$("#pl").scrollIntoView({behavior:"smooth"})}};
+    bVelBind(st,()=>{if(auto){stopTimers();sched()}});
     if(juega)yoUI.bind($("#mios"));
   };
   const updBall=roll=>{const last=called[called.length-1];if(!$("#hb"))return;$("#hb span").textContent=last||"?";
@@ -209,8 +210,9 @@ async function liveHost(st,ap,yo){
     const bs=$$("#board span");if(last&&bs[last-1])bs[last-1].classList.add("on");
     $("#bDraw").disabled=!bag.length||estado!=="jugando"};
   const next=()=>{if(estado!=="jugando")return;if(!bag.length){auto=false;say("bingo_fin");updBall();return}
-    const n=bag.pop();called.push(n);update(room,{[`bolillas/${called.length-1}`]:n,ultima:n});
-    updBall(true);bolillero(n);if(auto)sched()};
+    const n=bag.pop(),i=called.length,p0=partida;called.push(n);update(room,{gira:Date.now()}); // los demás ven girar el bolillero
+    // la bolilla les llega recién cuando sale por la canaleta, así nadie la ve antes que el que canta
+    updBall(true);bolillero(n,{...bVelOpts(),onSale:()=>{if(partida===p0)update(room,{[`bolillas/${i}`]:n,ultima:n})}});if(auto)sched()};
   const newGame=()=>{partida++;called=[];bag=shuffle(Array.from({length:90},(_,i)=>i+1));etapa=etapa0;aUna=new Set();estado="lobby";auto=false;stopTimers();marks.clear();lastF="";
     update(room,{partida,estado,etapa,bolillas:null,ultima:null,cantos:null,resultados:null,linea:null,terna:null,ganador:null});drawLobby()};
   const verify=(id,c)=>{if(done.has(id))return;done.add(id);const p=players[c.uid];if(!p||estado!=="jugando")return;
@@ -272,6 +274,8 @@ async function livePlay(st,code,nombre,emoji){
   try{await set(me,{nombre,emoji,cartones:mineIds().join(","),online:true,faltan:15,linea:5,t:Date.now()})}catch(e){toast("⚠️ No pude anotarte en la sala. Salí y volvé a entrar.")}
   onDisconnect(R(`jugadores/${F.uid}/online`)).set(false);
   called=Object.values(v0.bolillas||{}).filter(n=>typeof n==="number");
+  let giraVista=v0.gira||0,bbxEsp=null; // cuando el que canta gira el bolillero, acá también gira hasta que llega la bolilla
+  LIVE.push(onValue(R("gira"),s=>{const g=s.val()||0;if(g<=giraVista)return;giraVista=g;if(estado==="jugando")bbxEsp=bolillero(null,{espera:true,corto:true,voz:false})}));
   const nCart=()=>Object.keys(reservas).length;
   const ui=misCartonesUI({code,F,getCards:()=>cards,marks,mkey,getEstado:()=>estado,getEtapa:()=>etapa,getAp:()=>apuesta,
     onFalta:f=>{const k=f.b+"|"+f.l;if(k!==lastF){lastF=k;update(me,{faltan:f.b,linea:f.l,online:true})}}});
@@ -298,7 +302,7 @@ async function livePlay(st,code,nombre,emoji){
   LIVE.push(onValue(R("estado"),s=>{const e=s.val()||"lobby",prev=estado;estado=e;if(e==="jugando"&&prev!=="jugando"){setCards();tone(660,.2,"triangle",.14);game()}else if(e==="lobby")lobby();else ui.upd()}));
   LIVE.push(onValue(R("partida"),s=>{const p=s.val()||1;if(p!==partida){partida=p;marks.clear();store.set(mkey(),[]);lastF="";called=[];bigNotice("🔄","¡Partida nueva!","Podés cambiar tus cartones antes de que arranque");if(estado==="lobby")lobby()}}));
   LIVE.push(onChildAdded(R("bolillas"),s=>{const n=s.val();if(typeof n!=="number"||called.includes(n))return;called.push(n);
-    if(estado==="jugando")bolillero(n,{voz:false,corto:true});
+    if(estado==="jugando"){if(bbxEsp&&bbxActual&&bbxActual.el===bbxEsp)bbxEsp.sale(n);else bolillero(n,{voz:false,corto:true,giro:250})}bbxEsp=null;
     if(!$("#lb")){if(estado==="jugando")game();return}
     $("#lb").textContent=n;if($("#ncount"))$("#ncount").textContent="🎱 "+called.length;const b=$(".mini .ball");b.classList.remove("roll");void b.offsetWidth;b.classList.add("roll");tone(500,.08,"sine",.08);vib(20)}));
   LIVE.push(onChildAdded(query(R("resultados"),orderByChild("t"),startAt(joined)),s=>{const r=s.val();if(!r)return;const mio=r.uid===F.uid;
