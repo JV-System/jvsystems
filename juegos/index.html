@@ -865,6 +865,7 @@ function openGame(id){
       <button class="role2" id="tJoin"><span>🎟️</span><b>Unirme a una mesa</b><small>Con el código o el QR del que la armó.</small></button>
       <button class="role2" id="tAnot"><span>📝</span><b>Anotador de palitos</b><small>¿Juegan con el mazo de verdad? Llevá los puntos con fósforos.</small></button></div>`;
     const go=r=>()=>{ac();click();G.trucoRole=r;startGame()};
+    o.insertAdjacentHTML("beforeend",`<p class="hint naipes-cred">Naipes: mazo clásico castellano (A. Rius, 1889) · fotos de Cantabrucu, <a href="https://commons.wikimedia.org/wiki/Category:Castilian_pattern" target="_blank" rel="noopener">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a></p>`);
     $("#tEsc").onclick=go("escuela");$("#tLocal").onclick=go("local");$("#tHost").onclick=go("host");$("#tJoin").onclick=go("join");$("#tAnot").onclick=go("anotador");
   }
   if(g.opts==="contrabando"){

@@ -74,7 +74,11 @@ function npAncho(p){
 (function(){const d=document.createElementNS("http://www.w3.org/2000/svg","svg");d.setAttribute("width","0");d.setAttribute("height","0");d.setAttribute("aria-hidden","true");
   d.style.cssText="position:absolute;width:0;height:0;overflow:hidden";d.innerHTML=NP_DEFS;document.body.appendChild(d)})();
 const NP_CACHE={};
-function tqNaipe(cd){if(NP_CACHE[cd])return NP_CACHE[cd];const n=parseInt(cd,10),p=cd.slice(-1),col=NP_COL[p];
+/* Naipes de verdad: fotos del mazo clásico castellano (diseño de Augusto Rius, 1889), fotos de Cantabrucu en Wikimedia Commons,
+   licencia CC BY-SA 4.0. Recortadas y sin los textos de marca; el 1 de oro lleva «Juan Villanueva / La Juntada». Ver naipes/CREDITOS.txt */
+const NP_NOM={e:"espada",b:"basto",o:"oro",c:"copa"};
+function tqNaipe(cd){return`<img class="naipe foto" src="naipes/${cd}.webp" alt="${parseInt(cd,10)} de ${NP_NOM[cd.slice(-1)]}" draggable="false" decoding="async">`}
+function tqNaipeSVG(cd){if(NP_CACHE[cd])return NP_CACHE[cd];const n=parseInt(cd,10),p=cd.slice(-1),col=NP_COL[p];
   const mid=n===1?npAncho(p):n>=10?npFig(n,p):npNumeros(n,p);
   const num=`<text x="7.6" y="14.6" font-size="9.5" font-weight="800" font-family="Georgia,'Times New Roman',serif" fill="${col}">${n}</text>`;
   const h=hashStr("naipe"+cd),mancha=(k,x,y)=>`<ellipse cx="${x}" cy="${y}" rx="${3+k%5}" ry="${2+k%4}" fill="#7a5426" opacity="${.06+(k%5)*.015}" transform="rotate(${k%90} ${x} ${y})"/>`;
@@ -194,4 +198,4 @@ function tqMusBind(root){root.querySelectorAll(".tq-mus").forEach(b=>b.onclick=(
 (function(){const h=document.getElementById("hJuance");if(h)h.innerHTML=TQ_JUANCE;const st=document.createElement("style");st.textContent=".hhead{align-items:center}.sJu .juance{width:44px;height:44px;display:block;margin:0 auto 4px}";document.head.appendChild(st)})();
 
 /* ---------- Tinta un poco gastada en los naipes (toque de mazo viejo) ---------- */
-(function(){const st=document.createElement("style");st.textContent=".naipe .np-tinta{filter:saturate(.82) sepia(.12)}.tcard{border-radius:10px}";document.head.appendChild(st)})();
+(function(){const st=document.createElement("style");st.textContent=".naipe .np-tinta{filter:saturate(.82) sepia(.12)}.tcard{border-radius:10px}img.naipe.foto{object-fit:cover;pointer-events:none;-webkit-user-drag:none;user-select:none;border-radius:inherit}.naipes-cred{font-size:11px!important;opacity:.7;margin:12px 0 0;text-align:center}.naipes-cred a{color:inherit}";document.head.appendChild(st)})();
