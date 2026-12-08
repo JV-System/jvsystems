@@ -125,13 +125,13 @@
       }
     },
     "calificaciones": {
-      ".read": false,
+      ".read": "auth != null && root.child('admins').child(auth.uid).exists()",
       ".indexOn": [
         "t"
       ],
       "$id": {
         ".write": "auth != null && !data.exists()",
-        ".validate": "newData.hasChildren(['estrellas', 'nombre', 'apellido', 't', 'uid']) && newData.child('uid').val() === auth.uid && newData.child('estrellas').isNumber() && newData.child('estrellas').val() >= 1 && newData.child('estrellas').val() <= 5 && newData.child('nombre').isString() && newData.child('nombre').val().length >= 1 && newData.child('nombre').val().length <= 30 && newData.child('apellido').isString() && newData.child('apellido').val().length >= 1 && newData.child('apellido').val().length <= 30 && newData.child('t').isNumber() && (!newData.child('comentario').exists() || (newData.child('comentario').isString() && newData.child('comentario').val().length <= 300))"
+        ".validate": "newData.hasChildren(['estrellas', 't', 'uid']) && newData.child('uid').val() === auth.uid && newData.child('estrellas').isNumber() && newData.child('estrellas').val() >= 1 && newData.child('estrellas').val() <= 5 && newData.child('t').isNumber() && ((newData.child('correo').isString() && newData.child('correo').val().length <= 80 && newData.child('correo').val().matches(/^[^@ ]+@[^@ ]+[.][a-zA-Z]{2,}$/) && newData.child('comentario').isString() && newData.child('comentario').val().length >= 3 && newData.child('comentario').val().length <= 500) || (newData.child('nombre').isString() && newData.child('apellido').isString())) && (!newData.child('nombre').exists() || (newData.child('nombre').isString() && newData.child('nombre').val().length <= 30)) && (!newData.child('apellido').exists() || (newData.child('apellido').isString() && newData.child('apellido').val().length <= 30)) && (!newData.child('comentario').exists() || (newData.child('comentario').isString() && newData.child('comentario').val().length <= 500)) && (!newData.child('juego').exists() || (newData.child('juego').isString() && newData.child('juego').val().length <= 30))"
       }
     },
     "conoce": {
@@ -169,6 +169,12 @@
             ".validate": "newData.hasChildren(['i']) && newData.child('i').isNumber()"
           }
         }
+      }
+    },
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && newData.isString() && root.child('config').child('clave').exists() && newData.val() === root.child('config').child('clave').val()"
       }
     }
   }
