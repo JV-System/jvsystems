@@ -61,7 +61,7 @@ function bolillero(n,o={}){
   // sale la bolilla por la canaleta y viene al centro en grande
   const sale=num=>{if(cerrado)return;n=num;timers.forEach(clearTimeout);timers.length=0;avisar();
     const dicho=BBX_DICHOS[n]||BCALL[n]||"";bola.style.setProperty("--bc",bbxCol(n));bola.querySelector("b").textContent=n;
-    txt.innerHTML=`<div class="bbx-pal">${bbxPalabra(n)}</div>${dicho?`<div class="bbx-dicho">${dicho}</div>`:""}`;
+    const pal=bbxPalabra(n);txt.innerHTML=`<div class="bbx-pal">${pal[0].toUpperCase()+pal.slice(1)}</div>${dicho?`<div class="bbx-dicho">${dicho}</div>`:""}`;
     const r=esc.getBoundingClientRect(),k=r.width/300,sx=r.left+262*k,sy=r.top+(128+109)*k;
     const b=bola.getBoundingClientRect(),bx=b.left+b.width/2,by=b.top+b.height/2,s0=22*k/b.width;
     tone(320,.18,"triangle",.12,0,820);vib(30);T(()=>esc.classList.add("atras"),corto?180:330);
@@ -106,7 +106,7 @@ function bVelBind(root,alCambiar){root.querySelectorAll("[data-vel]").forEach(b=
 .bbx-bola.lista span{animation:bbx-pop .45s cubic-bezier(.2,1.6,.4,1)}
 .bbx-txt{position:relative;z-index:2;text-align:center;opacity:0;transform:translateY(14px);transition:opacity .35s,transform .35s;min-height:70px}
 .bbx-txt.on{opacity:1;transform:none}
-.bbx-pal{font:800 clamp(28px,8.5vw,40px)/1.1 var(--disp);color:#fff;text-transform:capitalize;text-shadow:0 4px 18px rgba(0,0,0,.6)}
+.bbx-pal{font:800 clamp(28px,8.5vw,40px)/1.1 var(--disp);color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.6)}
 .bvel{display:flex;flex-direction:column;gap:6px;text-align:center}.bvel>span{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.bvel .seg button{flex:1;font-size:13px;padding:8px 4px}.bvel small{font-size:12px;color:var(--muted)}
 .bbx-dicho{margin-top:6px;display:inline-block;padding:6px 16px;border-radius:999px;background:linear-gradient(180deg,#ffd76a,#e0a21a);color:#3a2203;font-weight:800;font-size:17px;box-shadow:0 8px 20px -8px rgba(0,0,0,.6)}
 .bbx.corto .bbx-bola{width:min(54vw,220px)}
