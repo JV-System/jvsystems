@@ -14,3 +14,6 @@ barberpro/backend/functions/.env*
 # Clave de ElevenLabs (voces de La Juntada) y muestras de voz
 juegos/voz/elevenlabs.key
 juegos/_muestras_voz/
+
+# Clave para ver las opiniones de La Juntada
+juegos/firebase/CLAVE_OPINIONES.txt
