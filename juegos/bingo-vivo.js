@@ -210,7 +210,7 @@ async function liveHost(st,ap,yo){
     $("#bDraw").disabled=!bag.length||estado!=="jugando"};
   const next=()=>{if(estado!=="jugando")return;if(!bag.length){auto=false;say("bingo_fin");updBall();return}
     const n=bag.pop();called.push(n);update(room,{[`bolillas/${called.length-1}`]:n,ultima:n});
-    tone(300,.25,"triangle",.12,0,900);vib(30);say("bingo_"+n);updBall(true);if(auto)sched()};
+    updBall(true);bolillero(n);if(auto)sched()};
   const newGame=()=>{partida++;called=[];bag=shuffle(Array.from({length:90},(_,i)=>i+1));etapa=etapa0;aUna=new Set();estado="lobby";auto=false;stopTimers();marks.clear();lastF="";
     update(room,{partida,estado,etapa,bolillas:null,ultima:null,cantos:null,resultados:null,linea:null,terna:null,ganador:null});drawLobby()};
   const verify=(id,c)=>{if(done.has(id))return;done.add(id);const p=players[c.uid];if(!p||estado!=="jugando")return;
@@ -298,6 +298,7 @@ async function livePlay(st,code,nombre,emoji){
   LIVE.push(onValue(R("estado"),s=>{const e=s.val()||"lobby",prev=estado;estado=e;if(e==="jugando"&&prev!=="jugando"){setCards();tone(660,.2,"triangle",.14);game()}else if(e==="lobby")lobby();else ui.upd()}));
   LIVE.push(onValue(R("partida"),s=>{const p=s.val()||1;if(p!==partida){partida=p;marks.clear();store.set(mkey(),[]);lastF="";called=[];bigNotice("🔄","¡Partida nueva!","Podés cambiar tus cartones antes de que arranque");if(estado==="lobby")lobby()}}));
   LIVE.push(onChildAdded(R("bolillas"),s=>{const n=s.val();if(typeof n!=="number"||called.includes(n))return;called.push(n);
+    if(estado==="jugando")bolillero(n,{voz:false,corto:true});
     if(!$("#lb")){if(estado==="jugando")game();return}
     $("#lb").textContent=n;if($("#ncount"))$("#ncount").textContent="🎱 "+called.length;const b=$(".mini .ball");b.classList.remove("roll");void b.offsetWidth;b.classList.add("roll");tone(500,.08,"sine",.08);vib(20)}));
   LIVE.push(onChildAdded(query(R("resultados"),orderByChild("t"),startAt(joined)),s=>{const r=s.val();if(!r)return;const mio=r.uid===F.uid;
