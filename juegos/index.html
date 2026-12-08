@@ -1238,7 +1238,7 @@ function bingoCaller(st){
     $("#bNew").onclick=()=>{if(!confirm("¿Empezar un bingo nuevo? Se borran las bolillas que salieron."))return;auto=false;stopTimers();fresh();say("bingo_arranca");draw()};
   };
   const next=()=>{if(!B.bag.length){auto=false;say("bingo_fin");draw();return}
-    const n=B.bag.pop();B.called.push(n);store.set("bingo.caller",B);tone(300,.25,"triangle",.12,0,900);vib(30);say("bingo_"+n);draw(true);if(auto)sched()};
+    const n=B.bag.pop();B.called.push(n);store.set("bingo.caller",B);draw(true);bolillero(n);if(auto)sched()};
   const verify=()=>{say("bingo_verifico");
     st.innerHTML=`<div class="jhead"><div class="k">✋ Verificación</div><h2>¿Quién cantó?</h2><p>Pedile el código de 4 letras que tiene en su celu</p></div>
       <input class="input code" id="vc" maxlength="4" placeholder="ABCD" autocapitalize="characters" autocomplete="off" spellcheck="false">
@@ -1364,6 +1364,7 @@ function tickC(){cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>
 <script src="contrabando.js"></script>
 <script src="frente.js"></script>
 <script src="conoces.js"></script>
+<script src="bolillero.js"></script>
 <script src="calificar.js"></script>
 <!-- <script src="ciudad.js"></script>  (Dueños de la Ciudad, oculto por ahora) -->
 </body>
