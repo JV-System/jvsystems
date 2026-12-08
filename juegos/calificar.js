@@ -1,4 +1,4 @@
-/* La Juntada · Opiniones: a los 5 minutos de uso Juance pide correo + estrellas + comentario, y lo vuelve a pedir cada tanto.
+/* La Juntada · Opiniones: a los 5 minutos de uso Juance pide nombre + apellido + correo + estrellas + comentario, y lo vuelve a pedir cada tanto.
    Sale en el inicio, entre juegos, o en el medio del Truco contra Juance / Escuela / Anotador (que no tienen apuro).
    No interrumpe juegos en vivo ni con reloj. Si cierran sin mandar, vuelve a preguntar a los 10 min (máx. 4 veces por ronda).
    Se guarda en Firebase (la-juntada-jvs) en calificaciones/{id}. Solo la puede leer un celu "admin":
@@ -34,6 +34,7 @@ function calPedir(){let estrellas=0;const juego=calJuego();
     ${juego!=="Inicio"?`<div class="cal-donde">Estás jugando: <b>${esc(juego)}</b></div>`:""}
     <div class="cal-est" id="calEst">${[1,2,3,4,5].map(i=>`<button data-e="${i}" aria-label="${i} estrella${i>1?"s":""}">★</button>`).join("")}</div>
     <div class="cal-leyenda" id="calLey">Tocá las estrellas</div>
+    <div class="row2"><input class="input" id="calNom" maxlength="30" placeholder="Nombre" value="${esc(store.get("op.nombre","")||String(store.get("bingo.nombre","")).split(" ")[0]||"")}" autocomplete="given-name"><input class="input" id="calApe" maxlength="30" placeholder="Apellido" value="${esc(store.get("op.apellido",""))}" autocomplete="family-name"></div>
     <input class="input" id="calMail" type="email" inputmode="email" maxlength="80" placeholder="Tu correo" value="${esc(store.get("op.correo",""))}" autocomplete="email">
     <textarea class="input" id="calCom" maxlength="500" rows="3" placeholder="Tu comentario: ¿qué te gustó, qué cambiarías, qué falla?" style="resize:none;font-family:inherit"></textarea>
     <div class="cal-falta" id="calFalta"></div>
@@ -42,18 +43,18 @@ function calPedir(){let estrellas=0;const juego=calJuego();
   const ley=["","Uh… ¿qué le falta? 😕","Más o menos 😐","¡Está buena! 🙂","¡Muy buena! 😄","¡Una masa! 🤩"];
   const pintar=()=>{$$("#calEst button").forEach(b=>b.classList.toggle("on",+b.dataset.e<=estrellas));$("#calLey").textContent=ley[estrellas]||"Tocá las estrellas";
     const m=$("#calMail").value.trim(),c=$("#calCom").value.trim();
-    const falta=!estrellas?"Falta la puntuación":!calMailOk(m)?"Falta un correo válido":c.length<3?"Falta el comentario":"";
+    const no=$("#calNom").value.trim(),ap=$("#calApe").value.trim();
+    const falta=!estrellas?"Falta la puntuación":!no?"Falta tu nombre":!ap?"Falta tu apellido":!calMailOk(m)?"Falta un correo válido":c.length<3?"Falta el comentario":"";
     $("#calFalta").textContent=falta;$("#calOk").disabled=!!falta};
   $$("#calEst button").forEach(b=>b.onclick=()=>{estrellas=+b.dataset.e;tone(600+estrellas*120,.08,"triangle",.12);vib(15);pintar()});
-  ["#calMail","#calCom"].forEach(s=>$(s).oninput=pintar);
+  ["#calNom","#calApe","#calMail","#calCom"].forEach(s=>$(s).oninput=pintar);
   $("#calLuego").onclick=()=>closeSheet();
   $("#calOk").onclick=()=>{const correo=$("#calMail").value.trim().toLowerCase().slice(0,80);
-    const d={estrellas,correo,comentario:$("#calCom").value.trim().slice(0,500),juego:juego.slice(0,30),nombre:String(store.get("bingo.nombre","")).slice(0,30),
+    const d={estrellas,correo,comentario:$("#calCom").value.trim().slice(0,500),juego:juego.slice(0,30),nombre:$("#calNom").value.trim().slice(0,30),apellido:$("#calApe").value.trim().slice(0,30),
       t:Date.now(),minutos:Math.round(store.get("cal.seg",0)/60),partidas:store.get("cal.partidas",0),version:($("#appv")&&$("#appv").textContent)||""};
-    if(!d.nombre)delete d.nombre;
-    store.set("op.correo",correo);store.set("op.ultima",store.get("cal.seg",0));store.set("op.luego",null);
+    store.set("op.correo",correo);store.set("op.nombre",d.nombre);store.set("op.apellido",d.apellido);store.set("op.ultima",store.get("cal.seg",0));store.set("op.luego",null);
     const pend=store.get("op.pendientes",[]);pend.push(d);store.set("op.pendientes",pend.slice(-10));calEnviar();
-    $("#sheetPanel").innerHTML=`<div class="grab"></div><div class="cal-ju">${ju}<p>¡Gracias! ${"★".repeat(estrellas)}<br>Con esto seguimos mejorando La Juntada.</p></div><button class="btn" id="calFin">¡A seguir jugando!</button>`;
+    $("#sheetPanel").innerHTML=`<div class="grab"></div><div class="cal-ju">${ju}<p>¡Gracias, ${esc(d.nombre)}! ${"★".repeat(estrellas)}<br>Con esto seguimos mejorando La Juntada.</p></div><button class="btn" id="calFin">¡A seguir jugando!</button>`;
     $("#calFin").onclick=()=>closeSheet();fanfare();confetti(120)};
   pintar();$("#sheet").classList.add("show")}
 
@@ -82,15 +83,15 @@ function calClave(F){
     try{await F.set(F.ref(F.db,"admins/"+F.uid),k);calAdmin()}catch(e){$("#opErr").textContent="Clave incorrecta"}}}
 function calLista(obj){const L=Object.values(obj).filter(x=>x&&x.t).sort((a,b)=>b.t-a.t);
   const prom=L.length?L.reduce((s,x)=>s+(+x.estrellas||0),0)/L.length:0;
-  const mails=[...new Set(L.map(x=>x.correo).filter(Boolean))];
+  const mails=[...new Set(L.map(x=>x.correo).filter(Boolean))],gente=new Set(L.map(x=>x.correo||[x.nombre,x.apellido].join(" ").toLowerCase())).size,pl=(n,s,p)=>n+" "+(n===1?s:p);
   const fecha=t=>new Date(t).toLocaleString("es-AR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
   $("#sheetPanel").innerHTML=`<div class="grab"></div><div class="label">⭐ Opiniones</div>
-    <div class="op-res"><b>${L.length}</b> opiniones · <b>${mails.length}</b> personas · promedio <b>${prom.toFixed(1)}</b> <span class="op-st">★</span></div>
+    <div class="op-res"><b>${pl(L.length,"</b>opinión","</b>opiniones")} · <b>${pl(gente,"</b>persona","</b>personas")} · promedio <b>${prom.toFixed(1)}</b> <span class="op-st">★</span></div>
     <div class="op-lista">${L.map(x=>`<div class="op-it"><div class="op-cab"><span class="op-st">${"★".repeat(+x.estrellas||0)}<i>${"★".repeat(5-(+x.estrellas||0))}</i></span><span>${fecha(x.t)}</span></div>
-      <div class="op-mail">${esc(x.correo||[x.nombre,x.apellido].filter(Boolean).join(" ")||"(sin correo)")}</div>
+      <div class="op-nom">${esc([x.nombre,x.apellido].filter(Boolean).join(" ")||"(sin nombre)")}</div>${x.correo?`<div class="op-mail">${esc(x.correo)}</div>`:""}
       ${x.comentario?`<div class="op-com">${esc(x.comentario)}</div>`:""}
       <div class="op-meta">${esc(x.juego||"")}${x.minutos!=null?` · ${x.minutos} min de uso`:""}${x.partidas!=null?` · ${x.partidas} partidas`:""}${x.version?` · ${esc(x.version)}`:""}</div></div>`).join("")||`<p class="hint">Todavía no hay opiniones.</p>`}</div>
-    ${mails.length?`<button class="btn" id="opMails">📋 Copiar los ${mails.length} correos</button>`:""}<button class="cal-luego" id="opCerrar">Cerrar</button>`;
+    ${mails.length?`<button class="btn" id="opMails">📋 ${mails.length===1?"Copiar el correo":`Copiar los ${mails.length} correos`}</button>`:""}<button class="cal-luego" id="opCerrar">Cerrar</button>`;
   $("#opCerrar").onclick=()=>closeSheet();
   if($("#opMails"))$("#opMails").onclick=async()=>{try{await navigator.clipboard.writeText(mails.join(", "));$("#opMails").textContent="✅ Copiados"}catch(e){prompt("Correos:",mails.join(", "))}}}
 
@@ -109,5 +110,5 @@ function calLista(obj){const L=Object.values(obj).filter(x=>x&&x.t).sort((a,b)=>
 .op-lista{max-height:58vh;overflow:auto;display:flex;flex-direction:column;gap:8px;text-align:left;-webkit-overflow-scrolling:touch}
 .op-it{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:9px 11px}
 .op-cab{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
-.op-mail{font-weight:800;font-size:14px;word-break:break-all}.op-com{font-size:14px;line-height:1.35;margin-top:3px;white-space:pre-wrap}
+.op-nom{font-weight:800;font-size:15px}.op-mail{font-size:13px;color:#9cc3ff;word-break:break-all}.op-com{font-size:14px;line-height:1.35;margin-top:3px;white-space:pre-wrap}
 .op-meta{font-size:11px;color:var(--muted);margin-top:4px}`;document.head.appendChild(st)})();
