@@ -1222,7 +1222,7 @@ function bingoCaller(st){
   let B=store.get("bingo.caller",null),auto=false;
   const fresh=()=>{B={bag:shuffle(Array.from({length:90},(_,i)=>i+1)),called:[]};store.set("bingo.caller",B)};
   if(!B||!Array.isArray(B.bag))fresh();
-  const sched=()=>later(()=>{if(auto)next()},8500);
+  const sched=()=>later(()=>{if(auto)next()},bVel().seg*1000);
   const draw=(roll)=>{const called=new Set(B.called),last=B.called[B.called.length-1];
     st.innerHTML=`<div class="top"><div class="pill">🎱 ${B.called.length}/90</div></div>
       <div class="ball ${roll?"roll":""}"><span>${last||"?"}</span></div>
@@ -1230,15 +1230,16 @@ function bingoCaller(st){
       <div class="recent">${B.called.slice(-6,-1).reverse().map(n=>`<span>${n}</span>`).join("")}</div>
       <button class="btn" id="bDraw" ${B.bag.length?"":"disabled"}>🎱 Sacar bolilla</button>
       <div class="row2"><button class="btn ghost sm" id="bAuto">${auto?"⏸ Pausar":"▶ Automático"}</button><button class="btn light sm" id="bClaim">✋ ¡Cantaron!</button></div>
+      ${bVelHTML()}
       <div class="h3">Tablero</div><div class="board">${Array.from({length:90},(_,i)=>`<span class="${called.has(i+1)?"on":""}">${i+1}</span>`).join("")}</div>
       <button class="link" id="bNew">🔄 Empezar un bingo nuevo</button>`;
     $("#bDraw").onclick=()=>{auto=false;stopTimers();next()};
     $("#bAuto").onclick=()=>{auto=!auto;click();stopTimers();if(auto)next();else draw()};
-    $("#bClaim").onclick=()=>{auto=false;stopTimers();verify()};
+    $("#bClaim").onclick=()=>{auto=false;stopTimers();verify()};bVelBind(st,()=>{if(auto){stopTimers();sched()}});
     $("#bNew").onclick=()=>{if(!confirm("¿Empezar un bingo nuevo? Se borran las bolillas que salieron."))return;auto=false;stopTimers();fresh();say("bingo_arranca");draw()};
   };
   const next=()=>{if(!B.bag.length){auto=false;say("bingo_fin");draw();return}
-    const n=B.bag.pop();B.called.push(n);store.set("bingo.caller",B);draw(true);bolillero(n);if(auto)sched()};
+    const n=B.bag.pop();B.called.push(n);store.set("bingo.caller",B);draw(true);bolillero(n,bVelOpts());if(auto)sched()};
   const verify=()=>{say("bingo_verifico");
     st.innerHTML=`<div class="jhead"><div class="k">✋ Verificación</div><h2>¿Quién cantó?</h2><p>Pedile el código de 4 letras que tiene en su celu</p></div>
       <input class="input code" id="vc" maxlength="4" placeholder="ABCD" autocapitalize="characters" autocomplete="off" spellcheck="false">

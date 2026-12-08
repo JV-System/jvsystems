@@ -36,27 +36,33 @@ function bbxSVG(){ // bolillero de alambre con manija, visto de frente
   </svg>`}
 
 let bbxActual=null;
+/* o.giro: ms que gira (si no, según corto). o.onSale(): se llama cuando la bolilla sale por la canaleta (o si cierran antes):
+   el que canta recién ahí manda la bolilla a los demás, así nadie la ve antes. o.espera: n=null, gira hasta que llamen el.sale(n). */
 function bolillero(n,o={}){
   if(bbxActual)bbxActual.cerrar(true);
-  const corto=!!o.corto,quieto=matchMedia("(prefers-reduced-motion: reduce)").matches,col=bbxCol(n),dicho=BBX_DICHOS[n]||BCALL[n]||"";
+  const corto=!!o.corto,quieto=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const el=document.createElement("div");el.className="bbx"+(corto?" corto":"");
-  el.innerHTML=`<div class="bbx-esc">${bbxSVG()}</div>
-    <div class="bbx-bola" style="--bc:${col}"><span><b>${n}</b></span></div>
-    <div class="bbx-txt"><div class="bbx-pal">${bbxPalabra(n)}</div>${dicho?`<div class="bbx-dicho">${dicho}</div>`:""}</div>`;
+  el.innerHTML=`<div class="bbx-esc">${bbxSVG()}</div><div class="bbx-bola"><span><b></b></span></div><div class="bbx-txt"></div>`;
   document.body.appendChild(el);
   const esc=el.querySelector(".bbx-esc"),bola=el.querySelector(".bbx-bola"),txt=el.querySelector(".bbx-txt");
-  const giro=quieto?0:corto?700:1300,timers=[];let cerrado=false;
+  const giro=quieto?0:o.giro!=null?o.giro:corto?700:1300,timers=[];let cerrado=false,salio=false;
   const T=(f,ms)=>timers.push(setTimeout(f,ms));
+  const avisar=()=>{if(salio)return;salio=true;if(o.onSale)try{o.onSale()}catch(e){}};
   const cerrar=(ya)=>{if(cerrado)return;cerrado=true;timers.forEach(clearTimeout);if(bbxActual&&bbxActual.el===el)bbxActual=null;
+    if(n!=null)avisar();
     if(ya){el.remove();return}el.classList.add("chau");setTimeout(()=>el.remove(),320)};
   bbxActual={el,cerrar};el.onclick=()=>cerrar();
   requestAnimationFrame(()=>el.classList.add("on"));
+  const tambor=el.querySelector(".bbx-tambor"),bolas=el.querySelector(".bbx-bolas");
+  if(o.espera){tambor.style.animation="bbx-gira 1300ms linear infinite";bolas.style.animation="bbx-revuelve 1300ms ease-in-out infinite";T(()=>cerrar(),12000)}
+  else{tambor.style.animation=giro?`bbx-gira ${giro}ms cubic-bezier(.45,.05,.35,1) both`:"none";bolas.style.animation=giro?`bbx-revuelve ${giro}ms ease-in-out both`:"none"}
   // traqueteo de las bolillas mientras gira
-  if(giro&&!corto)for(let t=60;t<giro-80;t+=55+Math.random()*70)T(()=>tone(1400+Math.random()*1600,.025,"square",.025),t);
-  el.querySelector(".bbx-tambor").style.animation=giro?`bbx-gira ${giro}ms cubic-bezier(.45,.05,.35,1) both`:"none";
-  el.querySelector(".bbx-bolas").style.animation=giro?`bbx-revuelve ${giro}ms ease-in-out both`:"none";
+  if(giro&&!corto&&!o.espera)for(let t=60;t<giro-80;t+=55+Math.random()*70)T(()=>tone(1400+Math.random()*1600,.025,"square",.025),t);
   // sale la bolilla por la canaleta y viene al centro en grande
-  T(()=>{const r=esc.getBoundingClientRect(),k=r.width/300,sx=r.left+262*k,sy=r.top+(128+109)*k;
+  const sale=num=>{if(cerrado)return;n=num;timers.forEach(clearTimeout);timers.length=0;avisar();
+    const dicho=BBX_DICHOS[n]||BCALL[n]||"";bola.style.setProperty("--bc",bbxCol(n));bola.querySelector("b").textContent=n;
+    txt.innerHTML=`<div class="bbx-pal">${bbxPalabra(n)}</div>${dicho?`<div class="bbx-dicho">${dicho}</div>`:""}`;
+    const r=esc.getBoundingClientRect(),k=r.width/300,sx=r.left+262*k,sy=r.top+(128+109)*k;
     const b=bola.getBoundingClientRect(),bx=b.left+b.width/2,by=b.top+b.height/2,s0=22*k/b.width;
     tone(320,.18,"triangle",.12,0,820);vib(30);T(()=>esc.classList.add("atras"),corto?180:330);
     bola.style.visibility="visible";
@@ -67,8 +73,17 @@ function bolillero(n,o={}){
       {transform:`translate(0,0) scale(1) rotate(0deg)`,offset:1}],{duration:quieto?1:corto?520:780,easing:"cubic-bezier(.3,.7,.25,1)",fill:"both"});
     a.onfinish=()=>{if(cerrado)return;bola.classList.add("lista");txt.classList.add("on");tone(880,.12,"sine",.1);
       if(o.voz!==false)say("bingo_"+n);
-      T(()=>cerrar(),o.ms||(corto?1700:2900))}},giro);
+      T(()=>cerrar(),o.ms||(corto?1700:2900))}};
+  el.sale=sale;
+  if(!o.espera)T(()=>sale(n),giro);
   return el}
+/* Velocidad del automático del Bingo (la elige el que canta; queda guardada) */
+const BVEL=[{k:"lento",n:"🐢 Lento",seg:14,giro:1500},{k:"normal",n:"Normal",seg:10,giro:1300},{k:"rapido",n:"Rápido",seg:7,giro:1000},{k:"turbo",n:"⚡ Turbo",seg:5,giro:650}];
+const bVel=()=>BVEL.find(v=>v.k===store.get("bingo.vel","normal"))||BVEL[1];
+const bVelOpts=()=>{const v=bVel();return{giro:v.giro,ms:Math.max(900,Math.min(2900,v.seg*1000-v.giro-780-700))}};
+const bVelHTML=()=>`<div class="bvel"><span>Velocidad del automático</span><div class="seg">${BVEL.map(v=>`<button data-vel="${v.k}" class="${v.k===bVel().k?"on":""}">${v.n}</button>`).join("")}</div><small id="bVelSeg">Una bolilla cada ${bVel().seg} s</small></div>`;
+function bVelBind(root,alCambiar){root.querySelectorAll("[data-vel]").forEach(b=>b.onclick=()=>{store.set("bingo.vel",b.dataset.vel);click();
+  root.querySelectorAll("[data-vel]").forEach(x=>x.classList.toggle("on",x===b));const s=root.querySelector("#bVelSeg");if(s)s.textContent=`Una bolilla cada ${bVel().seg} s`;if(alCambiar)alCambiar()})}
 
 (function(){const st=document.createElement("style");st.textContent=`
 .bbx{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
@@ -92,6 +107,7 @@ function bolillero(n,o={}){
 .bbx-txt{position:relative;z-index:2;text-align:center;opacity:0;transform:translateY(14px);transition:opacity .35s,transform .35s;min-height:70px}
 .bbx-txt.on{opacity:1;transform:none}
 .bbx-pal{font:800 clamp(28px,8.5vw,40px)/1.1 var(--disp);color:#fff;text-transform:capitalize;text-shadow:0 4px 18px rgba(0,0,0,.6)}
+.bvel{display:flex;flex-direction:column;gap:6px;text-align:center}.bvel>span{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.bvel .seg button{flex:1;font-size:13px;padding:8px 4px}.bvel small{font-size:12px;color:var(--muted)}
 .bbx-dicho{margin-top:6px;display:inline-block;padding:6px 16px;border-radius:999px;background:linear-gradient(180deg,#ffd76a,#e0a21a);color:#3a2203;font-weight:800;font-size:17px;box-shadow:0 8px 20px -8px rgba(0,0,0,.6)}
 .bbx.corto .bbx-bola{width:min(54vw,220px)}
 @keyframes bbx-gira{0%{transform:rotate(0)}100%{transform:rotate(1080deg)}}
