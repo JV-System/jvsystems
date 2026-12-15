@@ -177,7 +177,7 @@ function tqPaso(i,t){const bar=(i>>3)%16,st=i%8,ch=TQ_COMP[bar];
   const m=TQ_MELO[bar].find(x=>x[0]===st);if(m&&(i>>7)%2===0||m&&bar>=8)tqNota(m[1],t+.004,.34,.7)}
 const tqMusOn=()=>TQM.on&&S.sound;
 // Volumen de la milonga: bajita de fondo, y más bajita todavía mientras el micrófono escucha (así entiende mejor lo que cantás)
-const tqMusVol=()=>typeof TQO!=="undefined"&&TQO.e?.045:.09;
+const tqMusVol=()=>typeof TQO!=="undefined"&&TQO.e||typeof TQV!=="undefined"&&TQV.mic?.045:.09;
 function tqMusAjustar(){if(!TQM.out)return;try{const a=ac();TQM.out.gain.setTargetAtTime(tqMusVol(),a.currentTime,.25)}catch(e){}}
 function tqMusStop(){if(TQM.tid){clearInterval(TQM.tid);TQM.tid=null}}
 function tqMusica(on){if(!on){tqMusStop();return}if(!tqMusOn()||TQM.tid)return;const a=ac();

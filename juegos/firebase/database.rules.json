@@ -76,6 +76,23 @@
         "equipo": {
           ".read": "auth != null"
         },
+        "vozp": {
+          ".read": "auth != null",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('truco').child($code).child('jugadores').child(auth.uid).exists()",
+            ".validate": "!newData.exists() || (newData.child('sid').isString() && newData.child('sid').val().length <= 16)"
+          }
+        },
+        "voz": {
+          "$to": {
+            ".read": "auth != null && auth.uid === $to",
+            ".write": "auth != null && auth.uid === $to && !newData.exists()",
+            "$id": {
+              ".write": "auth != null && ((!data.exists() && newData.child('de').val() === auth.uid && root.child('truco').child($code).child('jugadores').child(auth.uid).exists()) || (auth.uid === $to && !newData.exists()))",
+              ".validate": "newData.child('d').isString() && newData.child('d').val().length <= 12000 && newData.child('t').isString() && newData.child('t').val().length <= 8"
+            }
+          }
+        },
         "senas": {
           "$team": {
             ".read": "auth != null && root.child('truco').child($code).child('equipo').child(auth.uid).val() === $team",
