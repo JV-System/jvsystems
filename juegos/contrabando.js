@@ -216,14 +216,18 @@ function cbJoin(st){const pre=G.cbPreset||"";G.cbPreset="";let av=tqMiAv();
     store.set("bingo.nombre",n);store.set("truco.av",av);click();cbPlayer(st,c,n,av)}}
 
 /* ---------- La aduana: el celu del que arma la mesa lleva el juego ---------- */
-async function cbHost(st,cfg,nombre,av){const run=RUN;st.innerHTML=cbLoading("Abriendo el puerto…");
+async function cbHost(st,cfg,nombre,av,resume){const run=RUN;st.innerHTML=cbLoading(resume?"Volviendo al puerto…":"Abriendo el puerto…");
   let F;try{F=await fb()}catch(e){return cbError(st,e)}if(run!==RUN)return;
-  const {db,ref,set,update,onValue,onChildAdded,onDisconnect}=F;let code=null;
+  const {db,ref,set,get,update,onValue,onChildAdded,onDisconnect}=F;let code=null;
+  if(resume){try{const h=await get(ref(db,`contra/${resume.code}/host`));if(h.val()===F.uid)code=resume.code}catch(e){}if(run!==RUN)return;if(!code){mesaBorrar();toast("Esa mesa ya no existe");return goHome()}}
   for(let i=0;i<10&&!code;i++){const c=String(1000+Math.random()*9000|0);try{await set(ref(db,"contra/"+c),{host:F.uid,creada:Date.now(),cfg,pub:{j:JSON.stringify({fase:"lobby"})}});code=c}catch(e){}}
   if(!code)return cbError(st,"No pude abrir la mesa");if(run!==RUN)return;
   const room=ref(db,"contra/"+code),R=p=>ref(db,`contra/${code}/${p}`);
-  await set(R("jugadores/"+F.uid),{nombre,emoji:av,online:true,t:Date.now()}).catch(()=>{});onDisconnect(R(`jugadores/${F.uid}/online`)).set(false);
+  await (resume?update(R("jugadores/"+F.uid),{online:true}):set(R("jugadores/"+F.uid),{nombre,emoji:av,online:true,t:Date.now()})).catch(()=>{});onDisconnect(R(`jugadores/${F.uid}/online`)).set(false);
+  mesaGuardar({juego:"contrabando",rol:"host",code,nombre,emoji:av});mesaOnline(F,`contra/${code}/jugadores/${F.uid}`);
   const H={fase:"lobby",ronda:0,pts:{},pal:{},ok:{},usadas:new Set(),evs:[],evId:0,seq:0,recap:null,endsAt:0,falta1:false,inicio:0,ultDen:{},ya:new Set()};
+  if(resume&&resume.H)Object.assign(H,resume.H,{usadas:new Set(resume.H.usadas||[]),ya:new Set(resume.H.ya||[])});
+  const guardar=()=>store.set("cb.host",{code,cfg,nombre,av,t:Date.now(),H:{...H,usadas:[...H.usadas],ya:[...H.ya]}});guardar();
   let players={},seen=0,ultimo="";
   const salt=()=>code+"|"+H.ronda;
   const ev=e=>{e.id=++H.evId;H.evs.push(e);if(H.evs.length>14)H.evs.shift()};
@@ -232,7 +236,7 @@ async function cbHost(st,cfg,nombre,av){const run=RUN;st.innerHTML=cbLoading("Ab
   const pub=()=>({fase:H.fase,ronda:H.ronda,rondas:cfg.rondas,endsAt:H.endsAt,pts:H.pts,evs:H.evs,recap:H.recap,salt:salt(),
     hashes:H.fase==="jugando"?Object.values(H.pal).map(x=>({id:x.id,h:cbHash(salt(),cbNorm(x.w))})):[],jug:Object.fromEntries(Object.entries(players).map(([u,x])=>[u,{nombre:x.nombre,emoji:x.emoji}]))});
   const publish=()=>{const upd={"pub/j":JSON.stringify(pub())};Object.entries(H.pal).forEach(([u,x])=>upd["palabras/"+u]=JSON.stringify({id:x.id,w:x.w,p:x.p,ok:H.ok[u]||null}));
-    update(room,upd).catch(()=>toast("⚠️ Se cortó internet: la mesa no se actualizó"));render()};
+    update(room,upd).catch(()=>toast("⚠️ Se cortó internet: la mesa no se actualizó"));guardar();render()};
   const ronda=()=>{H.ronda++;H.fase="jugando";H.endsAt=Date.now()+cfg.dur*60000;H.inicio=Date.now();H.falta1=false;H.recap={pasaron:[],quedaron:[],den:[]};H.ya=new Set();H.pal={};H.ok={};
     Object.keys(players).forEach(nueva);ev({t:"arranca"});publish()};
   const finRonda=()=>{if(H.fase!=="jugando")return;const ultima=H.ronda>=cfg.rondas;H.fase=ultima?"fin":"pausa";
@@ -263,16 +267,18 @@ async function cbHost(st,cfg,nombre,av){const run=RUN;st.innerHTML=cbLoading("Ab
     if(left<=60000&&!H.falta1&&cfg.dur>1){H.falta1=true;ev({t:"falta1"});publish()}if(left<=0)finRonda()},500);
   LIVE.push(onValue(R("jugadores"),snap=>{players=snap.val()||{};if(H.fase==="jugando")Object.keys(players).forEach(u=>{if(!H.pal[u])nueva(u)});
     if(H.fase==="lobby")lobby();else publish()}));
-  LIVE.push(onChildAdded(R("acc"),snap=>{const v=snap.val()||{};if(!v.uid||!players[v.uid])return;if((v.ts||0)<Date.now()-60000)return;apply(v.uid,{t:v.t,id:v.id,a:v.a,w:v.w})}));
-  cbJ("cb_sala",true);lobby();
+  LIVE.push(onChildAdded(R("acc"),snap=>{const v=snap.val()||{};if(snap.key<=(H.lastAcc||""))return;H.lastAcc=snap.key;if(!v.uid||!players[v.uid])return;if((v.ts||0)<Date.now()-60000)return;apply(v.uid,{t:v.t,id:v.id,a:v.a,w:v.w})}));
+  if(resume&&H.fase!=="lobby"){seen=H.evId;publish();if(H.fase==="jugando")cbOido(true,ctxOido)}else{if(!resume)cbJ("cb_sala",true);lobby()}
 }
 
 /* ---------- Los que se suman ---------- */
 async function cbPlayer(st,code,nombre,av){const run=RUN;st.innerHTML=cbLoading("Entrando al puerto "+code+"…");
   let F;try{F=await fb()}catch(e){return cbError(st,e)}if(run!==RUN)return;
   const {db,ref,get,set,update,push,onValue,onDisconnect}=F,R=p=>ref(db,`contra/${code}/${p}`);
-  try{const h=await get(R("host"));if(!h.exists()){toast("No existe la mesa "+code);return cbJoin(st)}await set(R("jugadores/"+F.uid),{nombre,emoji:av,online:true,t:Date.now()})}catch(e){return cbError(st,e)}
+  try{const h=await get(R("host"));if(!h.exists()){toast("No existe la mesa "+code);mesaBorrar();return cbJoin(st)}
+    const me=R("jugadores/"+F.uid);if((await get(me)).exists())await update(me,{nombre,emoji:av,online:true});else await set(me,{nombre,emoji:av,online:true,t:Date.now()})}catch(e){return cbError(st,e)}
   onDisconnect(R(`jugadores/${F.uid}/online`)).set(false);
+  mesaGuardar({juego:"contrabando",rol:"join",code,nombre,emoji:av});mesaOnline(F,`contra/${code}/jugadores/${F.uid}`);
   let pub=null,palabra=null,seen=-1,ultimo="",ultDen=0,vistoOk=0,oidoOn=false;
   const send=a=>{if(a.t==="denuncia")ultDen=Date.now();push(R("acc"),{uid:F.uid,t:a.t,id:a.id||"",a:a.a||"",w:a.w||"",ts:Date.now()}).catch(()=>toast("⚠️ No se pudo mandar. ¿Tenés internet?"))};
   const ctxOido=()=>pub&&pub.fase==="jugando"?{salt:pub.salt,hashes:pub.hashes,report:id=>send({t:"oido",id})}:null;

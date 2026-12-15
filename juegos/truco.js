@@ -745,6 +745,8 @@ async function tqHost(st,cfg,nombre,emoji,resume){
   const room=ref(db,"truco/"+code),R=p=>ref(db,`truco/${code}/${p}`);
   try{await set(R("jugadores/"+F.uid),{nombre,emoji,online:true,t:resume?0:Date.now()})}catch(e){return tqError(st,e)}
   onDisconnect(R(`jugadores/${F.uid}/online`)).set(false);
+  mesaGuardar({juego:"truco",rol:"host",code,nombre,emoji});mesaOnline(F,`truco/${code}/jugadores/${F.uid}`);
+  if(!resume||!resume.s)store.set("truco.host",{code,cfg,nombre,emoji,s:null,t:Date.now()}); // así se puede retomar también desde la sala de espera
   let s=resume?resume.s:null,players={},rot=0,sel=null,seen=s?s.evId:0,tok=0,senasOn=false;
   if(!resume)say("truco_sala");
   const order=()=>{const others=Object.entries(players).filter(([u])=>u!==F.uid).sort((a,b)=>(a[1].t||0)-(b[1].t||0)).map(([u])=>u);
@@ -801,6 +803,7 @@ async function tqPlayer(st,code,nombre,emoji){
     if(ex.exists())await update(me,{nombre,emoji,online:true});else await set(me,{nombre,emoji,online:true,t:Date.now()})}catch(e){return tqError(st,e)}
   if(run!==RUN)return;
   onDisconnect(R(`jugadores/${F.uid}/online`)).set(false);
+  mesaGuardar({juego:"truco",rol:"join",code,nombre,emoji});mesaOnline(F,`truco/${code}/jugadores/${F.uid}`);
   let pub=null,hand=null,players={},seen=-1,sel=null,busy=false,tok=0,oido=false,senasOn=false;
   const send=a=>{if(busy)return;busy=true;const t=++tok;later(()=>{if(t===tok&&busy){busy=false;render()}},3500);
     push(R("acc"),{uid:F.uid,t:a.t,c:a.c||"",k:a.k||"",ts:Date.now()}).catch(()=>{busy=false;toast("⚠️ No se pudo mandar. ¿Tenés internet?");render()});render()};
