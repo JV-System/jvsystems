@@ -538,7 +538,7 @@ function tqView(st,c){
   const bar=me>=0&&!p&&!fin&&!over&&d.fase==="mano"?`${L.flor?`<button class="btn tq-florb" data-a="flor">🌼 ¡Tengo FLOR!</button>`:""}<div class="tq-bar"><button class="btn ghost sm" data-a="env" ${L.envido.length?"":"disabled"}>Envido ▾</button><button class="btn sm" data-a="truco" ${L.truco?"":"disabled"}>${L.truco?{2:"¡Truco!",3:"¡Retruco!",4:"¡Vale 4!"}[L.truco]:"Truco"}</button><button class="btn ghost sm" data-a="mazo" ${L.mazo?"":"disabled"}>Mazo</button></div>
     <div class="tq-envm" hidden>${L.envido.map(k=>`<button data-a="envido" data-k="${k}">${TQ_TXT[k].replace(/[¡!]/g,"")}</button>`).join("")}</div>`:"";
   const overH=over?`<div class="tq-over"><div class="tq-trofeo">🏆</div><h3>${me<0?`¡Ganó ${n===2?"":"el "}${tn(s.ganador)}!`:s.ganador===myT?(n===2?"¡Ganaste!":"¡Ganamos!"):(n===2?`¡Ganó ${nm(1-me)}!`:"¡Ganaron ellos!")}</h3><p>${s.pts[teams[0]]} a ${s.pts[teams[1]]}</p>${c.onRevancha?`<button class="btn" data-a="revancha">🔁 Revancha</button>`:`<p class="hint">Esperando la revancha de ${esc(s.seats[0].nombre)}…</p>`}</div>`:"";
-  st.innerHTML=`<div class="top tq-top"><div class="tq-vsg">${c.code?`<div class="pill live">Mesa ${c.code}</div>`:`<div class="pill">vs Juance</div>`}${tqOidoBtn()}</div>${tqMusBtn()}<div class="pill tq-manop">Mano ${s.manoN}</div></div>
+  st.innerHTML=`<div class="top tq-top"><div class="tq-vsg">${c.code?`<div class="pill live">Mesa ${c.code}</div>`:`<div class="pill">vs Juance</div>`}${c.code?tqVozBtn():tqOidoBtn()}</div>${tqMusBtn()}<div class="pill tq-manop">Mano ${s.manoN}</div></div>
     <div class="tq-score">${teams.map((t,i)=>`<div class="tq-team ${me>=0&&t===myT?"me":""}"><small>${tn(t)}</small><b>${s.pts[t]}</b>${tqFos(s.pts[t],s.meta)}</div>`+(i===0?`<div class="tq-meta"><span>a</span><b>${s.meta}</b><i>${s.conFlor?"🌼":TQ_FLORCITA}</i></div>`:"")).join("")}</div>
     ${pica?`<div class="tq-pica">🗡️ <b>¡Pica pica!</b> Cada uno mano a mano con el de enfrente${me>=0?` · vos contra <b>${nm(rival)}</b>`:""}</div>`:""}
     <div class="tq-mesa n${n}">${ord.map(seat=>{const dd=tqDuelo(s,seat);return`<div class="tq-row ${me>=0&&seat%2===myT?"amigo":""} ${pica&&me>=0&&!d.seats.includes(seat)?"otro":""}" data-seat="${seat}"><div class="tq-who ${!dd.pend&&dd.fase==="mano"&&s.fase==="mano"&&dd.turn===seat?"turn":""}"><i>${tqAvHTML(s.seats[seat].emoji,s.seats[seat].av)}</i><span><b>${nm(seat)}</b><small>${pica&&me>=0&&seat===rival?"🗡️ tu rival":s.dealer===seat?"🃏 reparte":dd.mano===seat?"✋ es mano":n>=4&&me>=0&&seat%2===myT&&seat!==me?"🤝 compañero":""}</small>${seat!==me&&s.fase==="mano"?`<span class="tq-backs">${"<i></i>".repeat(3-s.mesa[seat].length)}</span>`:""}</span>${s.bub&&s.bub.s===seat?`<em class="tq-bub">${TQ_TXT[s.bub.k]}</em>`:""}${TQS[seat]&&TQS[seat].hasta>Date.now()&&(me<0||seat%2===myT)?tqSenaHTML(tqSena(TQS[seat].k)):""}</div>${[0,1,2].map(b=>cell(seat,b)).join("")}</div>`}).join("")}
@@ -547,8 +547,8 @@ function tqView(st,c){
     ${overH}${pendH}
     ${c.ayuda&&me>=0&&!over&&!fin&&typeof tqAyuda==="function"?tqAyuda(s,d,me,o,h,L,p,pendMe):""}${me>=0&&!over?`${d.baza===0&&d.env.estado==="libre"&&!fin&&o.length?`<div class="tq-tanto">Tu envido: <b>${tqTanto(o)}</b>${s.conFlor&&tqFlor(o)?` · 🌼 <b>¡flor!</b>`:""}</div>`:""}<div class="tq-hand">${h.map(cd=>tqCard(cd,(cd===c.sel&&L.jugar?"sel ":"")+(L.jugar?"":"dis"))).join("")}</div>`:me<0?`<p class="hint">👀 Estás mirando la mesa</p>`:""}
     ${bar}${c.onSena&&n>=4&&me>=0&&s.fase==="mano"?`<button class="tq-senab" data-a="senas">🤫 Hacerle una seña a tu equipo</button>`:""}
-    ${me>=0&&!over&&SR?`<div class="tq-ecow"><i class="tq-ola"></i>${TQ_MIC}<div class="tq-eco" id="tqEco">${tqEcoBase()}</div><i class="tq-ola der"></i></div>`:""}`;
-  tqMusBind(st);tqOidoBind(st);
+    ${c.code?tqVozBar():me>=0&&!over&&SR?`<div class="tq-ecow"><i class="tq-ola"></i>${TQ_MIC}<div class="tq-eco" id="tqEco">${tqEcoBase()}</div><i class="tq-ola der"></i></div>`:""}`;
+  tqMusBind(st);if(c.code)tqVozBind(st);else tqOidoBind(st);
   st.querySelectorAll(".tq-hand .tcard").forEach(el=>{const cd=el.dataset.c;
     el.onpointerdown=e=>{if(!L.jugar)return;try{el.setPointerCapture(e.pointerId)}catch(_){}const x0=e.clientX,y0=e.clientY;let dx=0,dy=0,mov=false;el.classList.add("drag");
       el.onpointermove=ev=>{dx=ev.clientX-x0;dy=ev.clientY-y0;if(Math.abs(dx)>6||Math.abs(dy)>6)mov=true;if(mov)el.style.transform=`translate(${dx}px,${Math.min(dy,24)}px) rotate(${dx/10}deg)`;el.classList.toggle("tira",dy<-60)};
@@ -574,14 +574,14 @@ function tqSonidos(s,seen,me,{local=false,host=false}={}){
       case "canto":tqGrito(TQ_TXT[e.k],nm(e.s));if(bot)J("truco_"+e.k,e.s);else if(e.s===me){if(TQO.porVoz)TQO.porVoz=false;else tqCantoMio(e.k)}else{tone(700,.12,"square",.06);tone(940,.14,"square",.05,.1)}vib([60,40,60]);break;
       case "quiero":case "noquiero":case "mazo":tqGrito(TQ_TXT[e.t],nm(e.s),1);if(bot)J("truco_"+e.t,e.s);else if(e.s===me){if(TQO.porVoz)TQO.porVoz=false;else tqCantoMio(e.t)}else tone(600,.1,"triangle",.08);break;
       case "jugar":tone(420,.06,"triangle",.1);vib(8);break;
-      case "baza":if(e.w<0&&(local||host))N("truco_parda");break;
+      case "baza":if(e.w<0&&local)N("truco_parda");break;
       case "envido":bigNotice("🎯",`Envido para ${esc(nm(e.s))}`,`${e.tanto} de envido · +${e.pts}`,3200);
         if(local){if(e.s!==me)J("truco_t_"+e.tanto,e.s);else if(e.ls>=0)J("truco_buenas",e.ls)}break;
       case "florres":bigNotice("🌼",`Flor para ${esc(nm(e.s))}`,e.why==="achico"?"Se achicaron · +4":e.why==="flor"?`+${e.pts}`:`${e.val} de flor · +${e.pts}`,3200);break;
       case "fin":if(local&&juance>=0&&(!e.seats||e.seats.includes(juance))){if(e.w===juance%2&&Math.random()<.6)J("truco_mano_gana",juance);else if(e.w!==juance%2&&Math.random()<.5)J("truco_mano_pierde",juance)}else ding();break;
-      case "buenas":if(local||host)N("truco_buenas15");break;
-      case "partida":fanfare();confetti(160);if(local&&juance>=0)J(e.w===me%2?"truco_juance_pierde":"truco_juance_gana",juance);else if(host)N("truco_partida");break;
-      case "reparte":noise(.22,.1);if(e.pica){bigNotice("🗡️","¡Pica pica!","Cada uno mano a mano con el de enfrente",3200);if(local||host)N("truco_pica")}break}});
+      case "buenas":if(local)N("truco_buenas15");break;
+      case "partida":fanfare();confetti(160);if(local&&juance>=0)J(e.w===me%2?"truco_juance_pierde":"truco_juance_gana",juance);break;
+      case "reparte":noise(.22,.1);if(e.pica){bigNotice("🗡️","¡Pica pica!","Cada uno mano a mano con el de enfrente",3200);if(local)N("truco_pica")}break}});
   voces.forEach((v,i)=>{const f=()=>{const txt=tqVoz(v.k);if(v.seat!=null)tqDice(txt,s.seats[v.seat])};i?later(f,i*1500):f()});
   return last}
 
@@ -592,7 +592,7 @@ const tqMiVozKey=k=>"juntada.truco.voz."+k;
 const tqMiGrab=k=>{try{return localStorage.getItem(tqMiVozKey(k))}catch(e){return null}};
 // Suena tu canto: tu propia grabación si la hiciste, si no «tu cantor». (Si lo cantaste con la voz, no repite.)
 function tqCantoMio(k){if(!S.sound)return;const cmd=TQ_CMD[k];if(cmd)TQO.bot={a:cmd.a,t:Date.now()};const d=tqMiGrab(k);
-  try{if(d){if(VOICE_A)VOICE_A.pause();VOICE_A=new Audio(d);VOICE_A.play().catch(()=>{})}else say("yo_"+k);
+  try{if(d){if(VOICE_A)VOICE_A.pause();VOICE_A=new Audio(d);VOICE_A.play().catch(()=>{})}else{tone(700,.12,"square",.06);tone(940,.14,"square",.05,.1)}
     if(VOICE_A)VOICE_A.addEventListener("ended",()=>{if(TQO.bot)TQO.bot.t=Date.now()})}catch(e){}}
 // Grito grande en el medio de la pantalla
 function tqGrito(txt,quien,chico){$$(".tq-grito").forEach(x=>x.remove());const d=document.createElement("div");d.className="tq-grito"+(chico?" chico":"");
@@ -748,7 +748,6 @@ async function tqHost(st,cfg,nombre,emoji,resume){
   mesaGuardar({juego:"truco",rol:"host",code,nombre,emoji});mesaOnline(F,`truco/${code}/jugadores/${F.uid}`);
   if(!resume||!resume.s)store.set("truco.host",{code,cfg,nombre,emoji,s:null,t:Date.now()}); // así se puede retomar también desde la sala de espera
   let s=resume?resume.s:null,players={},rot=0,sel=null,seen=s?s.evId:0,tok=0,senasOn=false;
-  if(!resume)say("truco_sala");
   const order=()=>{const others=Object.entries(players).filter(([u])=>u!==F.uid).sort((a,b)=>(a[1].t||0)-(b[1].t||0)).map(([u])=>u);
     const r=others.length?rot%Math.min(others.length,cfg.n-1||1):0;return[F.uid,...others.slice(r),...others.slice(0,r)]};
   const publish=()=>{const upd={"pub/j":JSON.stringify(tqPub(s))};s.seats.forEach((x,i)=>{upd["manos/"+x.uid]=JSON.stringify({h:s.hands[i],o:s.orig[i]});upd["equipo/"+x.uid]=String(i%2)});
@@ -756,7 +755,7 @@ async function tqHost(st,cfg,nombre,emoji,resume){
   let lastAcc=s&&s.lastAcc||"";
   const render=()=>{if(run!==RUN||!st.isConnected)return;if(!s)return lobby();
     if(s.n>=4&&!senasOn){senasOn=true;LIVE.push(F.onChildAdded(F.query(R("senas/0"),F.orderByChild("t"),F.startAt(Date.now())),sn=>{const v=sn.val();if(!v||v.uid===F.uid)return;const seat=s.seats.findIndex(x=>x.uid===v.uid);if(seat>=0)tqSenaMostrar(s,seat,v.k,0)}))}
-    tqView(st,{pub:s,me:0,hand:{h:s.hands[0],o:s.orig[0]},sel,code,send:a=>apply(0,a),setSel:cd=>{sel=cd;render()},onSena:s.n>=4?k=>{tqSenaMostrar(s,0,k,0);F.push(R("senas/0"),{uid:F.uid,k,t:Date.now()}).catch(()=>toast("⚠️ No se pudo mandar la seña"))}:null,onRevancha:()=>{s=tqNueva(cfg.n,cfg.meta,s.seats,s.evId,cfg.flor,cfg.pica);s.lastAcc=lastAcc;sel=null;say("truco_arranca");after()}})};
+    tqView(st,{pub:s,me:0,hand:{h:s.hands[0],o:s.orig[0]},sel,code,send:a=>apply(0,a),setSel:cd=>{sel=cd;render()},onSena:s.n>=4?k=>{tqSenaMostrar(s,0,k,0);F.push(R("senas/0"),{uid:F.uid,k,t:Date.now()}).catch(()=>toast("⚠️ No se pudo mandar la seña"))}:null,onRevancha:()=>{s=tqNueva(cfg.n,cfg.meta,s.seats,s.evId,cfg.flor,cfg.pica);s.lastAcc=lastAcc;sel=null;after()}})};
   const after=()=>{publish();seen=tqSonidos(s,seen,0,{host:true});render();const t=++tok;
     if(s.fase==="fin")later(()=>{if(t!==tok||run!==RUN||s.fase!=="fin")return;tqRepartir(s);sel=null;after()},4200)};
   const apply=(seat,a)=>{if(!s||!tqAccion(s,seat,a))return;if(seat===0&&a.t==="jugar")sel=null;after()};
@@ -768,16 +767,17 @@ async function tqHost(st,cfg,nombre,emoji,resume){
       <div class="tq-seats">${Array.from({length:n},(_,i)=>{const u=ord[i],x=u&&players[u];return`<div class="tq-seat ${x?"":"libre"} ${n>2?(i%2?"eqB":"eqA"):""}"><i>${x?tqAvHTML(x.emoji):"🪑"}</i><b>${x?esc(x.nombre)+(u===F.uid?" (vos)":""):"Silla libre"}</b><small>${n>2?(i%2?"Equipo B":"Equipo A"):""}</small></div>`}).join("")}</div>
       ${pl.length>n?`<p class="hint">👀 ${pl.length-n} mirando: ${pl.slice(n).map(x=>esc(x.nombre)).join(", ")}</p>`:""}
       ${n>2&&pl.length>=3?`<button class="btn ghost sm" id="tqRot">🔀 Cambiar equipos</button>`:""}
-      <div class="spacer"></div><div class="cta"><button class="btn" id="tqStart" ${pl.length>=n?"":"disabled"}>${pl.length>=n?"🃏 ¡A repartir!":`Faltan ${n-pl.length}`}</button></div>`;
-    tqMusBind(st);if($("#tqRot"))$("#tqRot").onclick=()=>{rot++;click();lobby()};
+      ${tqVozBar()}<div class="spacer"></div><div class="cta"><button class="btn" id="tqStart" ${pl.length>=n?"":"disabled"}>${pl.length>=n?"🃏 ¡A repartir!":`Faltan ${n-pl.length}`}</button></div>`;
+    tqMusBind(st);tqVozBind(st);if($("#tqRot"))$("#tqRot").onclick=()=>{rot++;click();lobby()};
     $("#tqStart").onclick=()=>{const o=order().slice(0,n);if(o.length<n)return;
-      s=tqNueva(n,cfg.meta,o.map(u=>({uid:u,nombre:players[u].nombre,emoji:players[u].emoji})),0,cfg.flor,cfg.pica);s.lastAcc=lastAcc;seen=s.evId-1;say("truco_arranca");after();tqOido(true)};
+      s=tqNueva(n,cfg.meta,o.map(u=>({uid:u,nombre:players[u].nombre,emoji:players[u].emoji})),0,cfg.flor,cfg.pica);s.lastAcc=lastAcc;seen=s.evId-1;after()};
     loadQR().then(()=>{if(!$("#qr"))return;const q=qrcode(0,"M");q.addData(`https://jvsystems.com.ar/juegos/?truco=${code}`);q.make();$("#qr").innerHTML=q.createSvgTag({cellSize:5,margin:2,scalable:true})}).catch(()=>{if($("#qr"))$("#qr").innerHTML=`<div class="hint">QR no disponible: usen el código</div>`})};
   const known=new Set();
   LIVE.push(onValue(R("jugadores"),snap=>{players=snap.val()||{};Object.keys(players).forEach(u=>{if(!known.has(u)){known.add(u);if(!s&&u!==F.uid){tone(880,.1,"triangle",.12);vib(20)}}});if(!s)lobby()}));
   LIVE.push(onChildAdded(R("acc"),snap=>{const k=snap.key,v=snap.val()||{};if(!s||k<=lastAcc)return;lastAcc=k;s.lastAcc=k;
     const seat=s.seats.findIndex(x=>x.uid===v.uid);if(seat<0)return;apply(seat,{t:v.t,c:v.c,k:v.k})}));
-  if(s){publish();render();tqOido(true);if(s.fase==="fin")after()}else lobby();
+  tqVozStart(F,code);
+  if(s){publish();render();if(s.fase==="fin")after()}else lobby();
 }
 
 /* ---------- En vivo: el que se suma ---------- */
@@ -803,18 +803,18 @@ async function tqPlayer(st,code,nombre,emoji){
     if(ex.exists())await update(me,{nombre,emoji,online:true});else await set(me,{nombre,emoji,online:true,t:Date.now()})}catch(e){return tqError(st,e)}
   if(run!==RUN)return;
   onDisconnect(R(`jugadores/${F.uid}/online`)).set(false);
-  mesaGuardar({juego:"truco",rol:"join",code,nombre,emoji});mesaOnline(F,`truco/${code}/jugadores/${F.uid}`);
+  mesaGuardar({juego:"truco",rol:"join",code,nombre,emoji});mesaOnline(F,`truco/${code}/jugadores/${F.uid}`);tqVozStart(F,code);
   let pub=null,hand=null,players={},seen=-1,sel=null,busy=false,tok=0,oido=false,senasOn=false;
   const send=a=>{if(busy)return;busy=true;const t=++tok;later(()=>{if(t===tok&&busy){busy=false;render()}},3500);
     push(R("acc"),{uid:F.uid,t:a.t,c:a.c||"",k:a.k||"",ts:Date.now()}).catch(()=>{busy=false;toast("⚠️ No se pudo mandar. ¿Tenés internet?");render()});render()};
   const render=()=>{if(run!==RUN||!st.isConnected)return;
     if(!pub||pub.fase==="lobby"){const pl=Object.values(players);
       st.innerHTML=`<div class="top">${tqMusBtn()}<div class="pill live">Mesa ${code}</div></div><div class="spacer"></div>
-        <div class="who"><div class="tq-yo">${tqAvHTML(emoji)}</div>¡Ya estás sentado, ${esc(nombre)}!<small>Esperando que repartan… 🃏<br>Tus cartas las ves solo vos, en tu celu.${SR?"<br>🎤 Podés cantar con tu voz: «truco», «quiero», «envido»…":""}</small></div>
-        <div class="pchips" style="justify-content:center">${pl.map(p=>`<span class="pchip ${p.online===false?"off":""}"><i>${tqAvHTML(p.emoji)}</i><b>${esc(p.nombre)}</b></span>`).join("")}</div><div class="spacer"></div>`;tqMusBind(st);return}
+        <div class="who"><div class="tq-yo">${tqAvHTML(emoji)}</div>¡Ya estás sentado, ${esc(nombre)}!<small>Esperando que repartan… 🃏<br>Tus cartas las ves solo vos, en tu celu.<br>🎙️ Si querés, prendé el micrófono y charlá con la mesa.</small></div>
+        <div class="pchips" style="justify-content:center">${pl.map(p=>`<span class="pchip ${p.online===false?"off":""}"><i>${tqAvHTML(p.emoji)}</i><b>${esc(p.nombre)}</b></span>`).join("")}</div>${tqVozBar()}<div class="spacer"></div>`;tqMusBind(st);tqVozBind(st);return}
     const me=pub.seats.findIndex(x=>x.uid===F.uid),eq=String(me%2);
     if(pub.n>=4&&me>=0&&!senasOn){senasOn=true;LIVE.push(F.onChildAdded(F.query(R("senas/"+eq),F.orderByChild("t"),F.startAt(Date.now())),sn=>{const v=sn.val();if(!v||v.uid===F.uid||!pub)return;const seat=pub.seats.findIndex(x=>x.uid===v.uid);if(seat>=0)tqSenaMostrar(pub,seat,v.k,me)}))}
-    tqView(st,{pub,me,hand,sel,busy,code,send,setSel:cd=>{sel=cd;render()},onSena:pub.n>=4&&me>=0?k=>{tqSenaMostrar(pub,me,k,me);push(R("senas/"+eq),{uid:F.uid,k,t:Date.now()}).catch(()=>toast("⚠️ No se pudo mandar la seña"))}:null});if(!oido&&me>=0){oido=true;tqOido(true)}};
+    tqView(st,{pub,me,hand,sel,busy,code,send,setSel:cd=>{sel=cd;render()},onSena:pub.n>=4&&me>=0?k=>{tqSenaMostrar(pub,me,k,me);push(R("senas/"+eq),{uid:F.uid,k,t:Date.now()}).catch(()=>toast("⚠️ No se pudo mandar la seña"))}:null});};
   LIVE.push(onValue(R("pub/j"),snap=>{const j=snap.val();if(!j)return;let np;try{np=JSON.parse(j)}catch(e){return}
     const nuevaMano=!pub||np.manoN!==pub.manoN;pub=np;if(nuevaMano)sel=null;
     if(pub.fase!=="lobby"){const me=pub.seats.findIndex(x=>x.uid===F.uid);if(seen<0)seen=pub.evId;else seen=tqSonidos(pub,seen,me)}
@@ -972,3 +972,37 @@ body.tq-on .jhead::after{height:12px;background:${GUARDA} repeat-x;background-si
 (function(){const m=new URLSearchParams(location.search).get("truco");if(!/^\d{4}$/.test(m||""))return;
   if(!STANDALONE){const p=document.querySelector(".gnote");if(p)p.innerHTML=`🃏 <b>Te invitaron a la mesa de truco ${m}.</b> Instalá la app, abrila y entrá a <b>Truco → Unirme a una mesa</b> con el código <b>${m}</b>.`;return}
   setTimeout(()=>{G.trucoPreset=m;G.trucoRole="join";G.id="truco";setColor(GAMES.truco.color);startGame()},300)})();
+
+/* ---------- Pantalla compacta: la mesa entera entra en el celu sin bajar (se achica según el alto de la pantalla) ---------- */
+(function(){const st=document.createElement("style");st.textContent=`
+#stage:has(>.tq-mesa){gap:clamp(6px,1.1dvh,14px);--tqC:clamp(92px,18dvh,155px);--tqS:clamp(48px,9.4dvh,78px)}
+#stage:has(>.tq-pend){--tqC:clamp(68px,13.6dvh,140px);--tqS:clamp(38px,6.6dvh,78px);gap:clamp(5px,1dvh,14px)}
+#stage:has(>.tq-mesa.n4){--tqS:clamp(40px,7dvh,69px)}#stage:has(>.tq-pend):has(>.tq-mesa.n4){--tqS:clamp(36px,5.6dvh,69px)}
+#stage:has(>.tq-mesa.n6){--tqS:clamp(34px,5.4dvh,60px)}#stage:has(>.tq-pend):has(>.tq-mesa.n6){--tqS:clamp(32px,4.4dvh,60px)}
+#stage:has(>.tq-mesa) .tq-top{min-height:0;margin:0;flex-wrap:nowrap;gap:6px}#stage:has(>.tq-mesa) .tq-top .pill{white-space:nowrap}
+#stage:has(>.tq-mesa) .tq-vsg .pill.live{font-size:clamp(12.5px,3.9vw,17px);padding-left:9px;padding-right:9px}#stage:has(>.tq-mesa) .tq-manop{font-size:clamp(13px,3.9vw,17px);padding-left:10px;padding-right:10px}
+#stage:has(>.tq-mesa) .tq-score{margin-bottom:clamp(8px,1.6dvh,14px)}
+#stage:has(>.tq-mesa) .tq-team{padding:clamp(3px,.8dvh,8px) 6px clamp(4px,.9dvh,9px);gap:2px}
+#stage:has(>.tq-mesa) .tq-team b{font-size:clamp(22px,3.6dvh,30px)}
+#stage:has(>.tq-mesa) .tq-team .fos{width:clamp(50px,8dvh,70px)}
+#stage:has(>.tq-mesa) .tq-meta{padding:clamp(3px,.8dvh,7px) 0 clamp(12px,2.2dvh,18px)}#stage:has(>.tq-mesa) .tq-meta b{font-size:clamp(20px,3.3dvh,26px)}
+#stage:has(>.tq-mesa) .tq-mesa{padding:clamp(14px,2.4dvh,20px) 10px clamp(12px,2.2dvh,18px);gap:clamp(3px,.8dvh,8px)}
+#stage:has(>.tq-mesa) .tq-row{grid-template-columns:minmax(0,1fr) repeat(3,calc(var(--tqS)*.667))!important}
+#stage:has(>.tq-mesa) .tcard.sm,#stage:has(>.tq-mesa) .tslot{width:calc(var(--tqS)*.667)!important;height:var(--tqS)!important}
+#stage:has(>.tq-mesa) .tq-who>i{width:clamp(30px,5dvh,40px);height:clamp(30px,5dvh,40px)}
+#stage:has(>.tq-mesa) .tq-foot{min-height:12px}
+#stage:has(>.tq-mesa) .tq-hand{padding-top:clamp(4px,1.2dvh,12px);min-height:0;gap:clamp(6px,2vw,10px)}
+#stage:has(>.tq-mesa) .tq-hand .tcard{height:var(--tqC);width:calc(var(--tqC)*.645)}
+#stage:has(>.tq-mesa) .tq-status{font-size:clamp(13.5px,2dvh,15.5px);min-height:0}
+#stage:has(>.tq-mesa) .tq-bar .btn{padding:clamp(9px,1.6dvh,13px) 6px!important;font-size:clamp(16px,2.4dvh,19px)!important}
+#stage:has(>.tq-pend) .tq-tanto{display:none}
+#stage:has(>.tq-mesa) .tq-pend{padding:clamp(7px,1.2dvh,11px) 10px;gap:clamp(3px,.7dvh,7px)}
+#stage:has(>.tq-mesa) .tq-pend h3{font-size:clamp(20px,3.2dvh,26px)}
+#stage:has(>.tq-mesa) .tq-pend p{font-size:clamp(12.5px,1.85dvh,14px)}
+#stage:has(>.tq-mesa) .tq-resp .btn{padding:clamp(8px,1.5dvh,13px) 6px!important;font-size:clamp(16px,2.5dvh,19px)!important}
+#stage:has(>.tq-mesa) .tq-sube button{padding:clamp(6px,1.2dvh,11px) 8px}
+#stage:has(>.tq-mesa) .tq-mazo{padding:2px}
+#stage:has(>.tq-pend) .tq-sube{flex-wrap:nowrap;gap:6px}#stage:has(>.tq-pend) .tq-sube button{flex:1 1 0;min-width:0;white-space:nowrap;font-size:clamp(11.5px,3.4vw,14px);padding:clamp(6px,1.1dvh,10px) 3px}
+#stage:has(>.tq-pend) .tq-ecow{display:none}#stage:has(>.tq-pend) .tq-pend .tq-vozh{display:none}
+#stage:has(>.tq-mesa) .tq-ecow{margin-top:0}
+@media (max-height:690px){#stage:has(>.tq-mesa) .tq-team .fos{display:none}#stage:has(>.tq-mesa) .tq-meta{padding-bottom:10px}#stage:has(>.tq-pend) .tq-pend small{font-size:10.5px}}`;document.head.appendChild(st)})();
