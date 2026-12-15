@@ -117,19 +117,23 @@ function cmJoin(st){const pre=G.cmPreset||"";G.cmPreset="";let av=tqMiAv();
     store.set("bingo.nombre",n);store.set("truco.av",av);click();cmPlayer(st,c,n,av)}}
 
 /* ---------- El que arma la mesa: lleva el juego ---------- */
-async function cmHost(st,cfg,nombre,av){const run=RUN;st.innerHTML=cmLoading("Abriendo la mesa…");
+async function cmHost(st,cfg,nombre,av,resume){const run=RUN;st.innerHTML=cmLoading(resume?"Volviendo a la mesa…":"Abriendo la mesa…");
   let F;try{F=await fb()}catch(e){return cmError(st,e)}if(run!==RUN)return;
-  const {db,ref,set,update,onValue,onDisconnect}=F;let code=null;
+  const {db,ref,set,get,update,onValue,onDisconnect}=F;let code=null;
+  if(resume){try{const h=await get(ref(db,`conoce/${resume.code}/host`));if(h.val()===F.uid)code=resume.code}catch(e){}if(run!==RUN)return;if(!code){mesaBorrar();toast("Esa mesa ya no existe");return goHome()}}
   for(let i=0;i<10&&!code;i++){const c=String(1000+Math.random()*9000|0);try{await set(ref(db,"conoce/"+c),{host:F.uid,creada:Date.now(),cfg,pub:{j:JSON.stringify({fase:"lobby"})}});code=c}catch(e){}}
   if(!code)return cmError(st,"No pude abrir la mesa");if(run!==RUN)return;
   const room=ref(db,"conoce/"+code),R=p=>ref(db,`conoce/${code}/${p}`);
-  await set(R("jugadores/"+F.uid),{nombre,emoji:av,online:true,t:Date.now()}).catch(()=>{});onDisconnect(R(`jugadores/${F.uid}/online`)).set(false);
+  await (resume?update(R("jugadores/"+F.uid),{online:true}):set(R("jugadores/"+F.uid),{nombre,emoji:av,online:true,t:Date.now()})).catch(()=>{});onDisconnect(R(`jugadores/${F.uid}/online`)).set(false);
+  mesaGuardar({juego:"conoces",rol:"host",code,nombre,emoji:av});mesaOnline(F,`conoce/${code}/jugadores/${F.uid}`);
   const H={fase:"lobby",ronda:0,rondas:0,orden:[],prota:null,q:null,qRaw:null,ops:null,ok:null,votos:{},pts:{},evs:[],evId:0,usadas:new Set(),endsAt:0};
-  let players={},seen=0,miVoto=null,num=30;
+  if(resume&&resume.H)Object.assign(H,resume.H,{usadas:new Set(resume.H.usadas||[])});
+  const guardar=()=>store.set("cm.host",{code,cfg,nombre,av,t:Date.now(),miVoto,num,H:{...H,usadas:[...H.usadas]}});
+  let players={},seen=0,miVoto=resume?resume.miVoto??null:null,num=resume&&resume.num||30;guardar();
   const ev=e=>{e.id=++H.evId;H.evs.push(e);if(H.evs.length>12)H.evs.shift()};
   const pub=()=>({fase:H.fase,ronda:H.ronda,rondas:H.rondas,prota:H.prota,q:H.q,ops:H.ops,votaron:Object.keys(H.votos),endsAt:H.endsAt,pts:H.pts,evs:H.evs,
     reveal:H.fase==="revela"?{ok:H.ok,votos:Object.fromEntries(Object.entries(H.votos).map(([u,v])=>[u,v.i]))}:null,jug:Object.fromEntries(Object.entries(players).map(([u,x])=>[u,{nombre:x.nombre,emoji:x.emoji}]))});
-  const publish=(extra={})=>{update(room,{"pub/j":JSON.stringify(pub()),...extra}).catch(()=>toast("⚠️ Se cortó internet"));render()};
+  const publish=(extra={})=>{update(room,{"pub/j":JSON.stringify(pub()),...extra}).catch(()=>toast("⚠️ Se cortó internet"));guardar();render()};
   const pregunta=()=>{const pool=[];cfg.cats.forEach(k=>CM_CATS[k].q.forEach((q,i)=>pool.push({k,i,q})));let libres=pool.filter(x=>!H.usadas.has(x.k+x.i));if(!libres.length){H.usadas.clear();libres=pool}
     const x=pick(libres);H.usadas.add(x.k+x.i);H.qRaw=x.q;H.q={cat:CM_CATS[x.k].n,t:x.q.t,num:!!x.q.n,n:x.q.n||null,op:x.q.o?shuffle(x.q.o):null}};
   const ronda=()=>{H.ronda++;H.fase="elige";H.prota=H.orden[(H.ronda-1)%H.orden.length];H.votos={};H.ops=null;H.ok=null;miVoto=null;pregunta();if(H.q.num)num=Math.round((H.q.n[0]+Math.min(H.q.n[1],60))/2);
@@ -155,15 +159,17 @@ async function cmHost(st,cfg,nombre,av){const run=RUN;st.innerHTML=cmLoading("Ab
   LIVE.push(onValue(R("verdad"),snap=>{const v=snap.val();if(v&&v.uid===H.prota&&typeof v.v==="number")recibirVerdad(v.v)}));
   LIVE.push(onValue(R("votos"),snap=>{if(H.fase!=="vota")return;const v=snap.val()||{};H.votos={};Object.entries(v).forEach(([u,x])=>{if(u!==H.prota&&players[u]&&typeof x.i==="number")H.votos[u]=x});
     const faltan=Object.keys(players).filter(u=>u!==H.prota&&!H.votos[u]).length;if(!faltan)revelar();else publish()}));
-  cmJ("cm_sala");lobby();
+  if(resume&&H.fase!=="lobby"){seen=H.evId;publish()}else{if(!resume)cmJ("cm_sala");lobby()}
 }
 
 /* ---------- Los que se suman ---------- */
 async function cmPlayer(st,code,nombre,av){const run=RUN;st.innerHTML=cmLoading("Entrando a la mesa "+code+"…");
   let F;try{F=await fb()}catch(e){return cmError(st,e)}if(run!==RUN)return;
   const {db,ref,get,set,update,onValue,onDisconnect}=F,R=p=>ref(db,`conoce/${code}/${p}`);
-  try{const h=await get(R("host"));if(!h.exists()){toast("No existe la mesa "+code);return cmJoin(st)}await set(R("jugadores/"+F.uid),{nombre,emoji:av,online:true,t:Date.now()})}catch(e){return cmError(st,e)}
+  try{const h=await get(R("host"));if(!h.exists()){toast("No existe la mesa "+code);mesaBorrar();return cmJoin(st)}
+    const me=R("jugadores/"+F.uid);if((await get(me)).exists())await update(me,{nombre,emoji:av,online:true});else await set(me,{nombre,emoji:av,online:true,t:Date.now()})}catch(e){return cmError(st,e)}
   onDisconnect(R(`jugadores/${F.uid}/online`)).set(false);
+  mesaGuardar({juego:"conoces",rol:"join",code,nombre,emoji:av});mesaOnline(F,`conoce/${code}/jugadores/${F.uid}`);
   let pub=null,seen=-1,miVoto=null,ronda=0,num=30;
   const render=()=>{if(run!==RUN||!st.isConnected)return;
     if(!pub||pub.fase==="lobby"){st.innerHTML=`<div class="top"><div class="pill live">Mesa ${code}</div></div><div class="spacer"></div><div class="who"><div class="tq-yo">${tqAvHTML(av)}</div>¡Adentro, ${esc(nombre)}!<small>Esperando que arranque… 🎂</small></div><div class="spacer"></div>`;return}
