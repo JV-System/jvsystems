@@ -49,7 +49,7 @@ function frenteStart(st){
     $("#frGo").onclick=()=>{click();frJuego(st,nombres,cfg)}};
   draw()}
 
-function frJuego(st,nombres,cfg){const run=RUN,deck=shuffle(frPalabras(cfg.cat==="🎲 Mezcla"?null:cfg.cat));let di=0;
+function frJuego(st,nombres,cfg){const run=RUN,deck=fresco("quien",frPalabras(cfg.cat==="🎲 Mezcla"?null:cfg.cat));let di=0;
   const J=nombres.map(n=>({n,t:0,hechas:0,log:[]}));let turno=0;
   const total=J.length*cfg.per;let jugadas=0;
   const siguiente=()=>{if(run!==RUN)return;if(jugadas>=total)return fin();const j=J[turno%J.length];
@@ -60,7 +60,7 @@ function frJuego(st,nombres,cfg){const run=RUN,deck=shuffle(frPalabras(cfg.cat==
     frJ("fr_turno");
     $("#frListo").onclick=async()=>{click();try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function")await DeviceOrientationEvent.requestPermission()}catch(e){}
       if(!(await count321())||run!==RUN)return;palabra(j)}};
-  const palabra=j=>{const w=deck[di++%deck.length],t0=Date.now();let listo=false,tardaDicho=false;
+  const palabra=j=>{const w=deck[di++%deck.length];visto("quien",w);const t0=Date.now();let listo=false,tardaDicho=false;
     const el=document.createElement("div");el.className="fr-palabra";el.innerHTML=`<div class="top2"><span class="pill fr-reloj" id="frT">0:00</span><span class="pill">${esc(j.n)}</span></div>
       <div class="w">${esc(w)}</div><div class="ayuda2">Cuando la adivine: <b>tocá la pantalla</b>, <b>inclinalo para abajo</b> o que la diga en voz alta 🎤</div>
       <button class="rinde" id="frRinde" hidden>🏳️ Me rindo (+1 minuto)</button>`;document.body.appendChild(el);
