@@ -2,13 +2,13 @@
    - Conexión directa celu a celu (WebRTC); Firebase solo sirve para presentarlos: truco/{código}/vozp (quién está) y voz/{uid} (buzón).
    - Todos escuchan a los que tienen el micrófono prendido. El micrófono es opcional: apagado, se juega normal con los botones.
    - Los cantos se siguen haciendo con los botones; acá no hay voz de IA. */
-const TQV={F:null,code:null,sid:null,peers:{},track:null,mic:false,pres:{},cancel:[],fallas:{},pide:{},t0:0,turn:null};
+const TQV={F:null,code:null,sid:null,peers:{},track:null,mic:false,pres:{},cancel:[],fallas:{},pide:{},t0:0};
 const TQV_ICE=[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]}];
 const tqvR=p=>TQV.F.ref(TQV.F.db,`truco/${TQV.code}/${p}`);
 function tqvMandar(to,t,d,r){TQV.F.push(tqvR("voz/"+to),{de:TQV.F.uid,s:TQV.sid,r:r||"",t,d:JSON.stringify(d)}).catch(()=>{})}
 function tqvCerrar(uid){const p=TQV.peers[uid];if(!p)return;try{p.pc.close()}catch(e){}if(p.audio&&p.audio.parentNode)p.audio.parentNode.removeChild(p.audio);delete TQV.peers[uid];tqVozPill()}
 function tqvPeer(uid,rsid,contesta){tqvCerrar(uid); // el que contesta usa el canal de audio que viene en la oferta
-  const pc=new RTCPeerConnection({iceServers:TQV.turn?[...TQV_ICE,TQV.turn]:TQV_ICE}),tr=contesta?null:pc.addTransceiver("audio",{direction:"sendrecv"});
+  const pc=new RTCPeerConnection({iceServers:TQV_ICE}),tr=contesta?null:pc.addTransceiver("audio",{direction:"sendrecv"});
   const audio=document.createElement("audio");audio.autoplay=true;audio.setAttribute("playsinline","");audio.style.display="none";document.body.appendChild(audio);
   const p={pc,tr,audio,rsid,q:[],t0:Date.now(),discT:0,fueT:0};TQV.peers[uid]=p;
   if(tr&&TQV.track)tr.sender.replaceTrack(TQV.track).catch(()=>{});
@@ -42,7 +42,6 @@ function tqVozStart(F,code){if(!window.RTCPeerConnection)return;tqVozStop();
         if(F.uid<u&&(!p||p.rsid!==x.sid))tqvOfertar(u,x.sid)}); // ofrece siempre el de uid menor
       tqVozPill()}));
     if(TQV.mic)tqVozMic(true,true)});
-  F.get(F.ref(F.db,"turn")).then(s=>{const v=s.val();if(v&&v.urls)TQV.turn=v}).catch(()=>{}); // retransmisión opcional (si se configura)
   TQV.t0=Date.now();TQV.fallas={};TQV.pide={};TQV.vig=setInterval(tqvVigilar,3000);
   LIVE.push(tqVozStop)}
 // Vigilante: si una conexión se cae o se traba, la vuelve a armar sola
