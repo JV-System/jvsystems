@@ -193,6 +193,9 @@
         ".read": "auth != null && auth.uid === $uid",
         ".write": "auth != null && auth.uid === $uid && newData.isString() && root.child('config').child('clave').exists() && newData.val() === root.child('config').child('clave').val()"
       }
+    },
+    "turn": {
+      ".read": "auth != null"
     }
   }
 }
