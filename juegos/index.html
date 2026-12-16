@@ -625,7 +625,7 @@ const GAMES={
     opts:"conoces",start:s=>cmStart(s)},
   quien:{e:"🤳",n:"¿Quién soy?",tag:"Celu en la frente y a adivinar",era:"ahora",top:1,jury:1,color:"#06b6d4",min:2,max:20,dur:"1 min",
     rules:["Uno se pone el celu en la frente, con la pantalla para afuera.","Los demás le dan pistas sin decir la palabra.","Tocá a la <b>derecha</b> si acertó y a la <b>izquierda</b> para pasar. Si el jurado escucha la respuesta, la marca solo."],
-    opts:"quien",start:s=>cardRound(s,{deck:G.cat==="🎲 Mezcla"?Object.values(QUIEN).flat():QUIEN[G.cat],secs:60,forehead:true,render:w=>w})},
+    opts:"quien",start:s=>cardRound(s,{visto:"quien",deck:G.cat==="🎲 Mezcla"?Object.values(QUIEN).flat():QUIEN[G.cat],secs:60,forehead:true,render:w=>w})},
   impostor:{e:"🕵️",n:"El Impostor",tag:"Uno no sabe la palabra secreta",era:"ahora",top:2,color:"#f43f5e",min:3,max:12,dur:"5 min",
     rules:["Se pasan el celu: cada uno ve la palabra secreta.","Uno solo es el <b>impostor</b> y no la sabe.","En ronda, cada uno dice UNA palabra relacionada.","A la cuenta de 3, todos señalan al impostor."],
     opts:"players",start:impostor},
@@ -637,7 +637,7 @@ const GAMES={
     opts:"names",start:tutti},
   mimica:{e:"🎭",n:"Mímica",tag:"Actuá sin hablar",era:"siempre",jury:1,color:"#ec4899",min:3,max:20,dur:"1 min",
     rules:["Uno actúa la palabra <b>sin hablar ni hacer ruido</b>.","Los demás gritan qué es: el jurado escucha y, si aciertan, lo marca solo.","También podés tocar ✔ o Pasar. ¿Cuántas sacan en 1 minuto?"],
-    start:s=>cardRound(s,{deck:MIMICA,secs:60,label:"Actuá sin hablar 🤐",render:w=>w})},
+    start:s=>cardRound(s,{visto:"mimica",deck:MIMICA,secs:60,label:"Actuá sin hablar 🤐",render:w=>w})},
   papa:{e:"🥔",n:"Papa caliente",tag:"Pasala antes de que explote",era:"siempre",color:"#ff8c00",min:3,max:20,dur:"1 min",
     rules:["El celu es la papa: se lo van pasando en ronda.","Antes de pasarlo, decí algo de la categoría (¡sin repetir!).","En algún momento explota: pierde quien la tiene en la mano."],
     start:papa},
@@ -649,7 +649,7 @@ const GAMES={
     start:verdad},
   prohibidas:{e:"🚫",n:"Palabras prohibidas",tag:"Describí sin decir las prohibidas",era:"ahora",jury:1,color:"#d946ef",min:4,max:20,dur:"1 min",
     rules:["Describí la palabra para que tu equipo la adivine.","No podés decir la palabra ni las 3 prohibidas.","Cuando tu equipo dice la palabra, el jurado la escucha y suma el punto."],
-    start:s=>cardRound(s,{deck:PROHIBIDAS,secs:60,okLabel:"✔ ¡Punto!",label:"Hacé que la adivinen",render:p=>`<div>${p[0]}</div><div class="forb">${p[1].map(x=>`<span>🚫 ${x}</span>`).join("")}</div>`,name:p=>p[0]})},
+    start:s=>cardRound(s,{visto:"prohibidas",deck:PROHIBIDAS,secs:60,okLabel:"✔ ¡Punto!",label:"Hacé que la adivinen",render:p=>`<div>${p[0]}</div><div class="forb">${p[1].map(x=>`<span>🚫 ${x}</span>`).join("")}</div>`,name:p=>p[0]})},
   rapidito:{e:"⚡",n:"3 en 5",tag:"3 cosas en 5 segundos",era:"ahora",jury:1,color:"#84cc16",min:2,max:20,dur:"libre",
     rules:["Le toca a uno: aparece una consigna, por ejemplo <i>3 frutas rojas</i>.","Tiene <b>5 segundos</b> para decir las 3 cosas.","El jurado escucha y cuenta. Si se equivoca, se corrige con un toque."],
     start:rapidito},
@@ -899,8 +899,8 @@ function result({e,t,big="",sub="",list="",party=false,again}){
 const STOP=new Set("el la los las un una unos unas de del al a en con y o con sin para por que se su sus mi tu".split(" "));
 function heard(seg,key){const kw=key.split(" ").filter(w=>w.length>=4&&!STOP.has(w)),need=kw.length?kw:key.split(" ").filter(Boolean);
   const sw=seg.split(" ").map(sing);return need.length&&need.every(w=>sw.includes(sing(w))||seg.includes(w))}
-async function cardRound(st,{deck,secs,render,label,okLabel="✔ ¡Adivinaron!",forehead=false,name=x=>x}){
-  const run=RUN,cards=shuffle(deck),log=[];let i=0,score=0,over=false;
+async function cardRound(st,{deck,secs,render,label,okLabel="✔ ¡Adivinaron!",forehead=false,name=x=>x,visto:vk}){
+  const run=RUN,cards=vk?fresco(vk,deck):shuffle(deck),log=[];let i=0,score=0,over=false;
   st.innerHTML=`<div class="top">${juryOn()?`<div class="pill live" id="lv">Jurado escuchando</div>`:""}<div class="pill" id="tm">${secs}</div><div class="pill">✔ <span id="sc">0</span></div></div>
     ${label?`<div class="label">${label}</div>`:""}
     <div class="bigcard ${forehead?"fh":""}" id="bc">${forehead?"Poné el celu en la frente 🤳":"¿Listos?"}</div>
@@ -910,7 +910,7 @@ async function cardRound(st,{deck,secs,render,label,okLabel="✔ ¡Adivinaron!",
   if(!(await count321())||run!==RUN)return;
   const bc=$("#bc"),end=Date.now()+secs*1000;let lastBeep=null;
   const cur=()=>cards[i%cards.length];
-  const showCard=()=>{bc.innerHTML=render(cur());bc.classList.remove("bump");void bc.offsetWidth;bc.classList.add("bump")};
+  const showCard=()=>{if(vk)visto(vk,cur());bc.innerHTML=render(cur());bc.classList.remove("bump");void bc.offsetWidth;bc.classList.add("bump")};
   const flash=c=>{document.body.classList.remove("flashOk","flashNo");void document.body.offsetWidth;document.body.classList.add(c);setTimeout(()=>document.body.classList.remove(c),450)};
   const next=(ok,byJury)=>{if(over)return;log.push([name(cur()),ok]);
     if(ok){score++;$("#sc").textContent=score;ding();vib(40);flash("flashOk");if(byJury)toast(`🧑‍⚖️ ¡El jurado escuchó «${name(cur())}»!`)}else{nope();vib(15);flash("flashNo")}i++;showCard()};
@@ -1026,11 +1026,11 @@ function roundResults(){
 
 /* ======================= PAPA CALIENTE ======================= */
 function papa(st){
-  let cat=pick(PAPA);
+  let cat=fresco1("papa",PAPA);
   st.innerHTML=`<div class="top"></div><div class="label">Pasá la papa diciendo…</div><div class="qcard" id="pc"><small>categoría</small>${cat}</div>
     <div class="potato" id="pt">🥔</div><p class="hint">Cuando arranque, decí uno y pasalo. ¡No se puede repetir!</p><div class="spacer"></div>
     <button class="btn light" id="pgo">🔥 ¡Arrancar!</button><button class="link" id="pnew">🔁 Otra categoría</button>`;
-  $("#pnew").onclick=()=>{cat=pick(PAPA);$("#pc").innerHTML=`<small>categoría</small>${cat}`;click()};
+  $("#pnew").onclick=()=>{cat=fresco1("papa",PAPA);$("#pc").innerHTML=`<small>categoría</small>${cat}`;click()};
   $("#pgo").onclick=()=>{ac();$("#pgo").hidden=true;$("#pnew").hidden=true;const run=RUN,total=12000+Math.random()*23000,t0=Date.now(),pt=$("#pt");
     const tickOnce=()=>{if(run!==RUN)return;const el=Date.now()-t0;
       if(el>=total){noise(.9,.35);tone(90,.9,"sawtooth",.2);vib([400,100,400]);keepAwake(false);
@@ -1044,11 +1044,11 @@ function papa(st){
 
 /* ======================= NI SÍ NI NO con jurado ======================= */
 async function nisino(st){
-  const run=RUN,qs=shuffle(NISINO),record=store.get("record",0);let qi=0;
+  const run=RUN,qs=fresco("nisino",NISINO),record=store.get("record",0);let qi=0;
   st.innerHTML=`<div class="top">${juryOn()?`<div class="pill live">Jurado escuchando</div>`:""}<div class="pill">🏅 ${record.toFixed(1)}s</div></div><div class="label">Aguantó</div>
-    <div class="clockBig" id="ck">0.0</div><div class="qcard"><small>preguntale esto 👇</small><span id="q">${qs[0]}</span></div>
+    <div class="clockBig" id="ck">0.0</div><div class="qcard"><small>preguntale esto 👇</small><span id="q">${(visto("nisino",qs[0]),qs[0])}</span></div>
     <button class="link" id="nq">🔁 Otra pregunta</button><div class="heard" id="hd"></div><div class="spacer"></div><button class="btn light" id="lost" disabled>😱 ¡Dijo SÍ o NO!</button>`;
-  $("#nq").onclick=()=>{qi++;$("#q").textContent=qs[qi%qs.length];click()};
+  $("#nq").onclick=()=>{qi++;$("#q").textContent=qs[qi%qs.length];visto("nisino",qs[qi%qs.length]);click()};
   if(!(await count321())||run!==RUN)return;
   let acc=0,t0=Date.now(),paused=false,done=false;
   const el=()=>(acc+(paused?0:Date.now()-t0))/1000;
@@ -1071,7 +1071,7 @@ async function nisino(st){
 
 /* ======================= EL IMPOSTOR ======================= */
 function impostor(st){
-  const n=G.players,word=pick(IMPOSTOR),imp=Math.random()*n|0;let i=0;
+  const n=G.players,word=fresco1("impostor",IMPOSTOR),imp=Math.random()*n|0;let i=0;
   const pass=()=>{st.innerHTML=`<div class="spacer"></div><div class="who">📱 Pasale el celu a<big>Jugador ${i+1}</big><small>${i+1} de ${n} · que nadie más mire 👀</small></div><div class="spacer"></div><button class="btn light" id="see">👀 Ver mi palabra</button>`;$("#see").onclick=reveal};
   const reveal=()=>{click();vib(30);const isImp=i===imp;
     st.innerHTML=`<div class="spacer"></div><div class="label">Jugador ${i+1}</div><div class="secret ${isImp?"dark":""}">${isImp?`<div class="se">🤫</div><b>¡Sos el impostor!</b><span>No sabés la palabra. Escuchá a los demás y disimulá.</span>`:`<div class="se">🔑</div><span>La palabra secreta es</span><b>${word}</b>`}</div>
@@ -1086,8 +1086,8 @@ function impostor(st){
 
 /* ======================= ¿QUÉ PREFERÍS? ======================= */
 function preferis(st){
-  const qs=shuffle(PREFERIS);let qi=0;
-  const draw=()=>{const [a,b]=qs[qi%qs.length];let va=0,vb=0;
+  const qs=fresco("preferis",PREFERIS);let qi=0;
+  const draw=()=>{const [a,b]=qs[qi%qs.length];visto("preferis",qs[qi%qs.length]);let va=0,vb=0;
     st.innerHTML=`<div class="top"><div class="pill">${qi+1}/${qs.length}</div></div><div class="label">¿Qué preferís?</div><div class="spacer"></div>
       <div class="vs"><button class="opt a" id="oa"><span class="votes" id="va">0</span>${a}</button><div class="or">— o —</div><button class="opt b" id="ob"><span class="votes" id="vb">0</span>${b}</button></div>
       <p class="hint">Cada uno toca lo que elige 👆</p><div class="spacer"></div><button class="btn light" id="nx">Otra pregunta →</button>`;
@@ -1099,7 +1099,7 @@ function preferis(st){
 
 /* ======================= VERDAD O RETO ======================= */
 function verdad(st){
-  const V=shuffle(VERDADES),R=shuffle(RETOS);let vi=0,ri=0,turn=1;
+  const V=fresco("verdades",VERDADES),R=fresco("retos",RETOS);let vi=0,ri=0,turn=1;
   const choose=()=>{st.innerHTML=`<div class="top"><div class="pill">Turno ${turn}</div></div><div class="spacer"></div>
       <div class="who">¿Qué elegís?<small>le toca al que sigue en la ronda 🔄</small></div>
       <div class="vs"><button class="opt b" id="cv">🗣️ Verdad</button><button class="opt a" id="cr">🔥 Reto</button></div>
@@ -1108,7 +1108,7 @@ function verdad(st){
     $("#cx").onclick=async()=>{const run=RUN,b=[$("#cv"),$("#cr")];let k=0,d=60;
       for(let s=0;s<12+(Math.random()*2|0);s++){if(run!==RUN)return;b.forEach(x=>x.style.opacity=.35);b[k%2].style.opacity=1;tone(500+s*30,.05,"square",.05);await wait(d);d*=1.15;k++}
       if(run===RUN)card(k%2===1?"v":"r")}};
-  const card=t=>{ding();vib(30);const isV=t==="v",txt=isV?V[vi++%V.length]:R[ri++%R.length];say(isV?"verdad":"reto");
+  const card=t=>{ding();vib(30);const isV=t==="v",txt=isV?V[vi++%V.length]:R[ri++%R.length];visto(isV?"verdades":"retos",txt);say(isV?"verdad":"reto");
     st.innerHTML=`<div class="top"><div class="pill">Turno ${turn}</div></div><div class="label">${isV?"🗣️ Verdad":"🔥 Reto"}</div>
       <div class="bigcard bump" style="font-size:clamp(25px,7.2vw,34px)">${txt}</div><div class="spacer"></div><button class="btn light" id="nx">✔ ¡Listo! Siguiente</button>`;
     $("#nx").onclick=()=>{turn++;click();choose()}};
@@ -1127,8 +1127,8 @@ function matchOpt(alts,opts){let best=null,bs=0,tie=false;
     if(sc>bs){bs=sc;best=o;tie=false}else if(sc&&sc===bs)tie=true}
   return bs&&!tie?best:null}
 function sabelo(st){
-  const qs=shuffle(TRIVIA).slice(0,10);let i=0,ok=0;
-  const draw=()=>{const [q,good,...bad]=qs[i],opts=shuffle([good,...bad]);let locked=false;
+  const qs=fresco("trivia",TRIVIA).slice(0,10);let i=0,ok=0;
+  const draw=()=>{visto("trivia",qs[i]);const [q,good,...bad]=qs[i],opts=shuffle([good,...bad]);let locked=false;
     st.innerHTML=`<div class="top"><div class="pill">${i+1}/10</div><div class="pill">✔ ${ok}</div></div>
       <div class="bigcard bump" style="min-height:24vh;font-size:clamp(22px,6.6vw,32px)">${q}</div>
       <div class="vs">${opts.map(o=>`<button class="opt q">${o}</button>`).join("")}</div>
@@ -1171,7 +1171,7 @@ function lobo(st){
 /* ======================= 3 EN 5 con jurado ======================= */
 const CONN=new Set("y e o u eh em mm mmm este esto bueno a ver tres cosa cosas que la el los las un una de".split(" "));
 function rapidito(st){
-  const cs=shuffle(RAPIDITO);let i=0,ok=0,played=0;
+  const cs=fresco("rapidito",RAPIDITO);let i=0,ok=0,played=0;
   const ready=()=>{st.innerHTML=`<div class="top"><div class="pill">✔ ${ok} de ${played}</div></div><div class="spacer"></div>
       <div class="who">⚡ Le toca al que sigue<small>cuando toques, aparece la consigna y corren 5 segundos${juryOn()?". El jurado escucha 🎤":""}</small></div><div class="spacer"></div><button class="btn light" id="go">⚡ ¡Mostrar y arrancar!</button>`;$("#go").onclick=run};
   const run=()=>{const r=RUN,t0=Date.now();let txt="";
@@ -1366,6 +1366,7 @@ function tickC(){cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>
 <script src="contrabando.js"></script>
 <script src="frente.js"></script>
 <script src="conoces.js"></script>
+<script src="mas-contenido.js"></script>
 <script src="bolillero.js"></script>
 <script src="calificar.js"></script>
 <script src="mesa.js"></script>
