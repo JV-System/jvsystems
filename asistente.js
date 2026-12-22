@@ -12,7 +12,14 @@
   // texto que ya está en la página, en el idioma elegido
   const w = k => { const e = document.querySelector('[data-i18n="' + k + '"]'); return e ? e.textContent.trim() : ''; };
   let rubro = null; // { id, palabra }: el negocio del que se viene hablando
-  const wa = q => 'https://wa.me/' + TEL + '?text=' + encodeURIComponent(rubro ? t(UI.waR) + rubro.palabra + '. ' + (q ? t(UI.waC) + q : t(UI.waN)) : q ? t(UI.waQ) + q : t(UI.waH));
+  let lista = [];   // lo que el cliente fue sumando: ids de EXTRAS o texto suyo
+  const wa = q => {
+    if (!rubro) return 'https://wa.me/' + TEL + '?text=' + encodeURIComponent(q ? t(UI.waQ) + q : t(UI.waH));
+    const l = [t(UI.waR) + rubro.palabra + '.', '', t(UI.waB), ...t(RUBROS[rubro.id]).map(x => '- ' + x)];
+    if (lista.length) l.push('', t(UI.waL), ...lista.map(x => '- ' + nombreDe(x)));
+    l.push('', q ? t(UI.waC) + q : t(UI.waF));
+    return 'https://wa.me/' + TEL + '?text=' + encodeURIComponent(l.join('\n'));
+  };
 
   const UI = {
     nombre: { es: 'Asistente de JV Systems', en: 'JV Systems assistant', pt: 'Assistente da JV Systems' },
@@ -25,11 +32,24 @@
     rub: { es: '¡Perfecto! Para tu rubro (@) te armamos un sistema a tu medida:', en: 'Perfect! For your business (@) we can build a system made for you:', pt: 'Perfeito! Para o seu negócio (@) montamos um sistema sob medida:' },
     cierre: { es: 'Podés probar estos ejemplos y lo desarrollamos a tu manera:', en: 'Try these examples and we will build yours your way:', pt: 'Teste estes exemplos e desenvolvemos o seu do seu jeito:' },
     waS: { es: 'Verlo directo por WhatsApp', en: 'Talk it over on WhatsApp', pt: 'Ver isso direto pelo WhatsApp' },
-    fin: { es: '¿Qué es lo que más trabajo te da hoy?', en: 'What takes you the most work today?', pt: 'O que mais dá trabalho hoje?' },
+    mas: { es: '¿Qué más necesitarías? Tocá o escribilo:', en: 'What else would you need? Tap or type it:', pt: 'Do que mais você precisaria? Toque ou escreva:' },
+    algo: { es: '¿Algo más? Tocá o escribilo:', en: 'Anything else? Tap or type it:', pt: 'Algo mais? Toque ou escreva:' },
+    anotado: { es: '¡Anotado! Además de lo que te recomendamos, sumamos:', en: 'Noted! On top of what we suggested, we add:', pt: 'Anotado! Além do que recomendamos, somamos:' },
+    resumen: { es: 'Según lo que estuvimos viendo, esto es lo que necesitás:', en: 'Based on what we went over, this is what you need:', pt: 'Pelo que vimos juntos, é disto que você precisa:' },
+    para: { es: 'Sistema a medida para: ', en: 'Custom system for: ', pt: 'Sistema sob medida para: ' },
+    pediste: { es: 'Lo que sumaste vos:', en: 'What you added:', pt: 'O que você somou:' },
+    juan: { es: 'Si te quedan dudas, ¿seguimos por WhatsApp directamente con Juan? ¿Te parece? El resumen ya va escrito, solo tenés que enviarlo.', en: 'If you still have questions, shall we continue on WhatsApp directly with Juan? The summary is already written, just press send.', pt: 'Se ainda tiver dúvidas, vamos continuar pelo WhatsApp direto com o Juan? O resumo já vai escrito, é só enviar.' },
+    aJuan: { es: 'Sí, enviárselo a Juan', en: 'Yes, send it to Juan', pt: 'Sim, enviar ao Juan' },
+    falta: { es: 'Quiero agregar algo', en: 'I want to add something', pt: 'Quero acrescentar algo' },
+    ver: { es: 'Ver mi resumen', en: 'See my summary', pt: 'Ver meu resumo' },
+    dime: { es: 'Dale, escribime qué más necesitás y lo sumo.', en: 'Sure, type what else you need and I will add it.', pt: 'Claro, escreva o que mais precisa e eu somo.' },
+    waB: { es: 'Este es el resumen que armé con el asistente:', en: 'This is the summary I put together with the assistant:', pt: 'Este é o resumo que montei com o assistente:' },
+    waF: { es: '¿Lo vemos?', en: 'Can we go over it?', pt: 'Podemos ver isso?' },
+    waL: { es: 'Además:', en: 'Also:', pt: 'Além disso:' },
+    ph2: { es: '¿Qué más necesitás?', en: 'What else do you need?', pt: 'Do que mais precisa?' },
     demos: { es: 'Demos que te pueden servir:', en: 'Demos worth trying:', pt: 'Demos que podem ajudar:' },
     waR: { es: 'Hola, vi la página. Tengo este negocio: ', en: 'Hi, I saw your website. My business: ', pt: 'Olá, vi o site. Meu negócio: ' },
     waC: { es: 'Quería consultar: ', en: 'I would like to ask: ', pt: 'Queria perguntar: ' },
-    waN: { es: 'Quería saber qué sistema me conviene.', en: 'I would like to know which system suits me.', pt: 'Queria saber qual sistema me convém.' },
     min: { es: 'Achicar la mascota', en: 'Minimize the mascot', pt: 'Minimizar o mascote' },
     enviar: { es: 'Enviar', en: 'Send', pt: 'Enviar' },
     wa: { es: 'Hablar por WhatsApp', en: 'Chat on WhatsApp', pt: 'Falar pelo WhatsApp' },
@@ -45,7 +65,7 @@
     precio: { p: 'precio|cuesta|cuestan|costo|costos|costar|vale|valen|cuanto sale|cuanto salen|cobran|cobras|tarifa|presupuesto|cotiza|cotizacion|barato|caro|price|pricing|cost|costs|how much|quote|preco|custa|custo|orcamento|quanto fica|quanto sai', b: { es: '¿Cuánto cuesta?', en: 'How much does it cost?', pt: 'Quanto custa?' }, r: () => w('faq.a2'), s: ['plazo', 'contrato', 'sistemas'] },
     plazo: { p: 'tarda|tardan|demora|demoran|plazo|plazos|cuanto tiempo|cuando estaria|cuando esta listo|dias|semanas|meses|how long|timeline|deadline|weeks|ready|prazo|quanto tempo|demora|leva', b: { es: '¿Cuánto tarda?', en: 'How long does it take?', pt: 'Quanto tempo leva?' }, r: () => w('faq.a1'), s: ['proceso', 'precio'] },
     proceso: { p: 'como trabajan|como trabajas|como es el proceso|proceso|pasos|como empiezo|como empezamos|empezar|arrancar|contratar|contratarlos|how do you work|process|get started|start|como funciona o processo|processo|etapas|comecar', b: { es: '¿Cómo empezamos?', en: 'How do we start?', pt: 'Como começamos?' }, r: () => [1, 2, 3, 4].map(n => n + '. ' + w('proceso.s' + n + '.title') + '. ' + w('proceso.s' + n + '.desc')).join('\n'), s: ['precio', 'plazo'] },
-    equipos: { p: 'instalar|instalo|instala|equipo|equipos|servidor|celular|celulares|tablet|computadora|android|iphone|app|aplicacion|play store|navegador|install|hardware|phone|device|download|equipamento|equipamentos|baixar|computador', b: { es: '¿Hay que instalar algo?', en: 'Do I need to install anything?', pt: 'Preciso instalar algo?' }, r: () => w('faq.a3'), s: ['conectar', 'precio'] },
+    equipos: { p: 'instalar|instalo|instala|equipo|equipos|servidor|celular|celulares|tablet|computadora|android|iphone|app|aplicacion|play store|navegador|install|hardware|phone|device|download|equipamento|equipamentos|baixar|computador', b: { es: '¿Hay que instalar algo?', en: 'Do I need to install anything?', pt: 'Preciso instalar algo?' }, r: () => w('faq.a3').replace(/^(No|Não)\. /, ''), s: ['conectar', 'precio'] },
     conectar: { p: 'excel|planilla|planillas|google sheets|conectar|conecta|conectan|integrar|integracion|integra|base de datos|tango|xubio|bejerman|otro sistema|sistema actual|migrar|spreadsheet|spreadsheets|integrate|integration|connect|database|migrate|planilha|planilhas|banco de dados', b: { es: '¿Sirve con mi Excel?', en: 'Does it work with my Excel?', pt: 'Funciona com meu Excel?' }, r: () => w('faq.a4'), s: ['proceso', 'tablero'] },
     soporte: { p: 'soporte|soporte tecnico|dificil de usar|facil de usar|me ensenan|nos ensenan|capacitan|capacitacion|aprender a usarlo|despues de la entrega|mantenimiento del sistema|garantia|ajustes|cambios|actualizaciones|si falla|no anda|se rompe|error|support|warranty|after delivery|updates|changes|breaks|suporte|depois da entrega|ajustes|mudancas', b: { es: '¿Y después de la entrega?', en: 'What about after delivery?', pt: 'E depois da entrega?' }, r: () => w('faq.a5'), s: ['contrato', 'quien'] },
     contrato: { p: 'contrato|contratos|firmar|firmamos|por escrito|condiciones|formal|contract|agreement|terms|assinar|condicoes', b: { es: '¿Hay contrato?', en: 'Is there a contract?', pt: 'Existe contrato?' }, r: () => w('faq.a6'), s: ['precio', 'soporte'] },
@@ -75,9 +95,26 @@
   };
   const RUBROS = window.ASISTENTE_RUBROS || {}, PROB = window.ASISTENTE_PROBLEMAS || {};
   for (const id in PROB) TEMAS[id] = { p: PROB[id].p, b: PROB[id].b, r: () => t(PROB[id]), dd: PROB[id].d, wa: 1, s: ['precio', 'proceso'] };
+  // Lo que se puede sumar con un toque. si = si las ideas del rubro ya lo dicen, no se ofrece
+  const EXTRAS = {
+    factura: { si: /factur|comprobante/i, es: 'Facturación', en: 'Invoicing', pt: 'Faturamento' },
+    pedidos: { si: /online|catálogo|pedido/i, es: 'Pedidos online', en: 'Online orders', pt: 'Pedidos online' },
+    cobros: { si: /debe|cuentas|cobr|cuota|abono|pagó|seña/i, es: 'Saber quién me debe', en: 'Who owes me', pt: 'Saber quem me deve' },
+    stock: { si: /stock|material|insumo|repuesto/i, es: 'Control de stock', en: 'Stock control', pt: 'Controle de estoque' },
+    personal: { si: /personal|empleado|equipo de|guardia/i, es: 'Horarios del personal', en: 'Staff hours', pt: 'Horários da equipe' },
+    reparto: { si: /entrega|reparto|env[ií]o|ruta|retiro/i, es: 'Envíos y reparto', en: 'Deliveries', pt: 'Entregas' },
+    ganancia: { si: /cuánto|margen|gan[oaá]|deja|rinde/i, es: 'Ver cuánto gano', en: 'See how much I make', pt: 'Ver quanto ganho' },
+    avisos: { si: /whatsapp|recordatorio/i, es: 'Avisos a clientes', en: 'Customer reminders', pt: 'Avisos a clientes' },
+    ficha: { si: /ficha|historial|historia/i, es: 'Historial de clientes', en: 'Customer history', pt: 'Histórico de clientes' },
+    excel: { si: /excel/i, es: 'Pasar mi Excel', en: 'Move my Excel over', pt: 'Passar meu Excel' },
+    varios: { si: /sucursal/i, es: 'Más de un local', en: 'More than one location', pt: 'Mais de uma loja' }
+  };
+  const ES_EXTRA = { horarios: 'personal', ordenes: 'factura', tienda: 'pedidos', faltastock: 'stock', cobros: 'cobros', ganancia: 'ganancia', conectar: 'excel' };
+  let hablado = []; // lo que ya pidió escribiendo, para no volver a ofrecerlo
+  const nombreDe = x => EXTRAS[x] ? t(EXTRAS[x]) : x;
+
   // qué demo muestra cada sistema y qué problema suele venir con él
   const DEMO = {}; for (const id in TEMAS) if (id !== 'sistemas' && TEMAS[id].d) DEMO[id] = TEMAS[id].d[0];
-  const DUELE = { tienda: 'pedidos', logistica: 'faltastock', turnos: 'faltas', tablero: 'ganancia', ordenes: 'presus', horarios: 'horarios', eventos: 'cobros', planta: 'tiempo' };
   const INICIO = ['sistemas', 'precio', 'plazo', 'tiempo', 'ganancia'];
   const GENERALES = ['sistemas', 'otro', 'quien', 'equipos'];
   const GENERICAS = /^(negocio|empresa|local|comercio|emprendimiento|pyme|duda|dudas|pregunta|consulta|problema|idea|proyecto|sistema|cosa|poco|vez|amigo|amiga|socio|cliente|clientes|empleado|empleados|business|company|question|problem|idea|project|system|shop|store|negocio|duvida|pergunta|loja|web|pagina|app)$/;
@@ -95,7 +132,7 @@
     return f[b.length];
   }
   // corrige palabras mal escritas comparando con las que conoce
-  const COMUNES = /^(cuando|cuanto|cuanta|quiero|puedo|puede|pueden|tengo|tienen|tenes|hacen|hacer|donde|sobre|algun|alguna|otros|otras|tambien|necesito|quisiera|gente|mucho|muchos|mucha|cosas|cosa|estan|would|could|which|their|there|about|quero|posso|minha|cuotas|nuevo|nueva|menos|porque|parte|puesto|mejor|comprar|cuenta|cuentas|carta|personas|duda|dudas|problemas|entiendo|manana|ayuda|saber|dinero|ventas|venta|ahora|sistema|sistemas|clientes|cliente|internet|trabajo|trabajan|funciona|funcionan|gusta|usarlo|tiempo|idiomas)$/;
+  const COMUNES = /^(cuando|cuanto|cuanta|quiero|puedo|puede|pueden|tengo|tienen|tenes|hacen|hacer|donde|sobre|algun|alguna|otros|otras|tambien|necesito|quisiera|gente|mucho|muchos|mucha|cosas|cosa|estan|would|could|which|their|there|about|quero|posso|minha|cuotas|nuevo|nueva|menos|porque|parte|puesto|mejor|comprar|cuenta|cuentas|carta|personas|duda|dudas|problemas|entiendo|manana|ayuda|saber|dinero|ventas|venta|ahora|sistema|sistemas|clientes|cliente|internet|trabajo|trabajan|funciona|funcionan|gusta|usarlo|tiempo|idiomas|controlar|control|preciso|precisa|precisamos|insumos|avisar|avise|mandar|etiquetas)$/;
   function corregir(q) {
     return ' ' + q.trim().split(' ').map(x => {
       if (x.length < 5 || COMUNES.test(x) || VOCAB.includes(x)) return x;
@@ -161,6 +198,7 @@
   .asi-n{position:absolute;right:-4px;top:-10px;z-index:3;width:30px;height:30px;padding:0;border:1px solid #b9c4d4;border-radius:50%;background:#fff;color:#1c2736;cursor:pointer;display:grid;place-items:center;opacity:0;transition:opacity .15s}.asi-n svg{width:14px;height:14px;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
   .asi-w0:hover .asi-n,.asi-n:focus-visible{opacity:1}
   .asi-w0.mini{width:54px;transform:none}.asi-w0.mini .asi-n{display:none}
+  .asi-l .asi-t::before{content:'+ '}.asi-l .asi-t[aria-pressed=true]{background:#1d4fc4;border-color:#1d4fc4;color:#fff}.asi-l .asi-t[aria-pressed=true]::before{content:'✓ '}
   .asi-w0.mini .asi-b{aspect-ratio:1;border-radius:50%;overflow:hidden;background:#dfe9ff;border:2px solid #fff;box-shadow:0 4px 14px rgba(10,20,40,.35);animation:none;filter:none}
   .asi-w0.mini .asi-b img{width:164%;height:auto;inset:auto;left:-28%;top:-2%}
   .asi-g{position:absolute;right:calc(100% + 2px);top:10px;white-space:nowrap;background:#fff;color:#0f1a2b;border:1px solid #cfd8e5;border-radius:12px 12px 2px 12px;padding:.5rem .75rem;font:600 .9rem var(--font);box-shadow:0 6px 18px rgba(10,20,40,.16)}
@@ -202,6 +240,39 @@
   const fila = (hijos, titulo) => { const d = el('div', 'asi-l'); if (titulo) d.append(el('small', '', titulo)); d.append(...hijos); msj.append(d); };
   const chips = ids => ids.map(id => { const b = el('button', '', t(TEMAS[id].b)); b.type = 'button'; b.onclick = () => { decir(t(TEMAS[id].b)); responder([id], t(TEMAS[id].b)); }; return b; });
   let ultimo = null;
+  // los enlaces de WhatsApp llevan siempre la lista al día
+  const aWa = (q, txt) => { const a = link(wa(q), txt, 'asi-w'); a.pregunta = q; return a; };
+  function alDia() {
+    msj.querySelectorAll('.asi-w').forEach(a => { a.href = wa(a.pregunta); });
+    msj.querySelectorAll('.asi-v').forEach(b => { b.textContent = t(UI.ver) + (lista.length ? ' (+' + lista.length + ')' : ''); });
+    msj.querySelectorAll('[data-x]').forEach(b => b.setAttribute('aria-pressed', lista.includes(b.dataset.x)));
+    pieA.href = wa(); inp.placeholder = t(rubro ? UI.ph2 : UI.ph); inp.setAttribute('aria-label', inp.placeholder);
+  }
+  function sumar(titulo, q) {
+    const R = RUBROS[rubro.id], dicho = R.es.join(' '), vende = /^(tienda|logistica)$/.test(R.d[0]), ids = Object.keys(EXTRAS).filter(k => !EXTRAS[k].si.test(dicho) && !lista.includes(k) && !hablado.includes(k) && (vende || !/^(pedidos|stock|reparto)$/.test(k))).slice(0, 5);
+    if (ids.length) fila(ids.map(k => { const b = el('button', 'asi-t', nombreDe(k)); b.type = 'button'; b.dataset.x = k; b.onclick = () => { lista = lista.includes(k) ? lista.filter(y => y !== k) : [...lista, k]; alDia(); }; return b; }), t(titulo));
+    const v = el('button', 'asi-v'); v.type = 'button'; v.onclick = () => { decir(t(UI.ver)); resumen(); }; fila([v, aWa(q, t(UI.waS)), ...chips(['precio'])]);
+  }
+  // cierre: todo lo hablado en un solo mensaje, listo para mandarle a Juan
+  function resumen() {
+    const p = el('p', 'asi-r'); p.append(t(UI.resumen) + '\n\n', el('strong', '', t(UI.para) + rubro.palabra), '\n' + t(RUBROS[rubro.id]).map(x => '• ' + x).join('\n'));
+    if (lista.length) p.append('\n\n', el('strong', '', t(UI.pediste)), '\n' + lista.map(x => '✓ ' + nombreDe(x)).join('\n'));
+    msj.append(p, el('p', 'asi-r', t(UI.juan)));
+    const m = el('button', '', t(UI.falta)); m.type = 'button'; m.onclick = () => { decir(t(UI.falta)); msj.append(el('p', 'asi-r', t(UI.dime))); bajar(); inp.focus(); };
+    fila([aWa('', t(UI.aJuan)), m]); alDia(); msj.scrollTop = msj.scrollHeight; // que el botón para enviar quede a la vista
+  }
+  // «también necesito controlar la caja» → «Controlar la caja»
+  function pedido(txt) {
+    const f = txt.trim().replace(/[.!\s]+$/, '').replace(/^((y|e|and|también|tambien|además|ademas|also|também|tambem|sí|si|yes|sim)[\s,]+)+/i, '').replace(/^(i also need|i also want|me gustaría|me gustaria|necesitaría|necesitaria|necesito|quisiera|quiero|querría|i need|i want|i would like|i'd like|preciso|gostaria de|quero)\s+(?!que\b)(?:(?:tener|to|de|poder)\s+)?/i, '');
+    return f ? f[0].toUpperCase() + f.slice(1) : txt;
+  }
+  function anotar(ids, q) {
+    const x = pedido(q), T = ids.map(i => TEMAS[i]).find(Boolean); if (!lista.some(y => limpio(y) === limpio(x))) lista.push(x); hablado.push(...ids.map(i => ES_EXTRA[i]).filter(Boolean));
+    if (T) msj.append(el('p', 'asi-r', T.r()));
+    msj.append(el('p', 'asi-r', t(UI.anotado) + '\n' + lista.map(y => '✓ ' + nombreDe(y)).join('\n')));
+    const d = ids.find(i => DEMO[i]); if (d) fila([link(DEMO[d].u, t(TEMAS[d].b))], t(UI.demos));
+    sumar(UI.algo); alDia(); bajar();
+  }
   function decir(txt) { const p = el('p', 'asi-u', txt); msj.append(p); ultimo = p; }
   // deja a la vista la pregunta con su respuesta debajo
   function bajar() { if (ultimo) msj.scrollTop = ultimo.offsetTop - msj.offsetTop - 12; }
@@ -209,14 +280,14 @@
   function responder(ids, q) {
     if (!ids.length) {
       msj.append(el('p', 'asi-r', t(UI.nose)));
-      fila([link(wa(q), t(UI.mandar), 'asi-w')]); fila(chips(['sistemas', 'precio', 'proceso']), t(UI.otra));
+      fila([aWa(q, t(UI.mandar))]); fila(chips(['sistemas', 'precio', 'proceso']), t(UI.otra));
     } else {
       let demos = [], sig = [], ws = false, esRubro = false; const links = [];
       ids.forEach(id => {
         if (id === '#') {
-          const R = RUBROS[rubro.id]; esRubro = ws = true;
+          const R = RUBROS[rubro.id]; esRubro = true;
           msj.append(el('p', 'asi-r', t(UI.rub).replace('@', rubro.palabra) + '\n' + t(R).map(x => '• ' + x).join('\n')));
-          demos.push(...R.d.filter(d => DEMO[d]).slice(0, 2)); sig.push(...R.d.map(d => DUELE[d]).slice(0, 2), 'precio');
+          demos.push(...R.d.filter(d => DEMO[d]).slice(0, 2));
         } else {
           const T = TEMAS[id]; msj.append(el('p', 'asi-r', T.r()));
           if (id === 'sistemas') T.d.forEach(d => links.push(link(d.u, w(d.k))));
@@ -227,17 +298,17 @@
       });
       demos = unicos(demos).slice(0, 2); sig = unicos(sig).filter(s => !ids.includes(s));
       demos.forEach(d => links.push(link(DEMO[d].u, t(TEMAS[d].b))));
+      if (esRubro) sumar(UI.mas, ids.length > 1 ? q : '');
       if (links.length) fila(links, !demos.length ? '' : t(esRubro ? UI.cierre : UI.demos));
-      if (ws) fila([link(wa(q), t(esRubro ? UI.waS : UI.wa), 'asi-w')]);
-      if (sig.length) fila(chips(sig.slice(0, 3)), t(esRubro ? UI.fin : UI.otra));
+      if (!esRubro) { if (ws) fila([aWa(q, t(UI.wa))]); if (sig.length) fila(chips(sig.slice(0, 3)), t(UI.otra)); }
     }
-    pieA.href = wa(); bajar();
+    alDia(); bajar();
   }
   function idioma() {
     nom.textContent = t(UI.nombre); sub.textContent = t(UI.sub); globo.textContent = t(UI.globo);
     panel.setAttribute('aria-label', t(UI.nombre)); boton.setAttribute('aria-label', t(UI.abrir)); x.setAttribute('aria-label', t(UI.cerrar)); mini.setAttribute('aria-label', t(UI.min)); mini.title = t(UI.min);
-    inp.placeholder = t(UI.ph); inp.setAttribute('aria-label', t(UI.ph)); env.textContent = t(UI.enviar); pieA.textContent = t(UI.wa); pieA.href = wa();
-    msj.textContent = ''; ultimo = rubro = null; msj.append(el('p', 'asi-r', t(UI.hola))); fila(chips(INICIO));
+    env.textContent = t(UI.enviar); pieA.textContent = t(UI.wa);
+    msj.textContent = ''; ultimo = rubro = null; lista = []; hablado = []; msj.append(el('p', 'asi-r', t(UI.hola))); fila(chips(INICIO)); alDia();
   }
   function abrir(si) {
     panel.hidden = !si; caja.hidden = si; girar(); globo.hidden = true; boton.setAttribute('aria-expanded', si);
@@ -263,7 +334,7 @@
     pend = 0; if (caja.hidden || caja.classList.contains('mini')) return;
     const W = caja.offsetWidth, H = caja.offsetHeight, cs = getComputedStyle(caja), R = innerWidth - parseFloat(cs.right), B = innerHeight - parseFloat(cs.bottom), izq = R - W + 6, arr = B - H + 6;
     const choca = r => r.width && r.right > izq && r.left < R && r.bottom > arr && r.top < B;
-    caja.classList.toggle('borde', [...document.querySelectorAll('section h1,section h2,section h3,section p,section a,section img,section li,section label,section input,section textarea,section button,section summary,footer p')].some(e => {
+    caja.classList.toggle('borde', [...document.querySelectorAll('section h1,section h2,section h3,section p,section figcaption,section a,section img,section li,section label,section input,section textarea,section button,section summary,footer p')].some(e => {
       if (e.closest('.asi-p') || (e.tagName === 'IMG' && innerWidth < 768) || !choca(e.getBoundingClientRect())) return false;
       if (/^(IMG|INPUT|TEXTAREA|BUTTON)$/.test(e.tagName)) return true;
       const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()].some(choca);
@@ -277,7 +348,29 @@
   try { if (localStorage.getItem('jvsMini')) achicar(true); } catch (e) {}
   boton.onclick = () => { if (caja.classList.contains('mini')) achicar(false); abrir(true); }; x.onclick = () => abrir(false);
   panel.addEventListener('keydown', e => { if (e.key === 'Escape') abrir(false); });
-  form.onsubmit = e => { e.preventDefault(); const q = inp.value.trim(); if (!q) return; inp.value = ''; decir(q); const b = buscar(q); if (b.rub) rubro = { id: b.rub, palabra: b.palabra }; responder(b.ids, q); };
+  // Con el negocio ya dicho, lo que escribe puede ser otro negocio, una pregunta o algo que quiere sumar
+  const DUDA = /\?|^ (cuant|como |cuando |donde |quien |cual |por que |se puede |puedo |podes |pueden |tienen |hacen |trabajan |sirve |es (muy )?(caro|dificil|facil)|hay |que (hacen|sistemas|incluye|pasa|es|son|onda|tipo|puede)|how |what |when |where |who |can |do you |does |is it |quanto |quando |onde |quem |qual |posso |voces |o que )/;
+  const CHARLA = ['precio', 'pago', 'plazo', 'contrato', 'contacto', 'saludo', 'gracias', 'bot', 'dale', 'quien', 'proceso', 'chico', 'sistemas', 'cual', 'otro'];
+  const BASTA = /^ (no|nada|nada mas|no nada mas|no gracias|eso es todo|eso solo|solo eso|con eso|listo|ya esta|nothing|nothing else|no thanks|that is all|thats all|that s all|nao|so isso|e so isso|mais nada|nada mais)( gracias| thanks| obrigad[oa])? $/;
+  const PERDIDO = /(no entiendo|no entendi|ayuda|no se |don t understand|help |nao entendi)/;
+  const COMODIN = /^(general|venta|artesano|alquiler)$/;
+  function destino(q, b) {
+    const n = limpio(q), duda = DUDA.test(q.includes('?') ? '?' : n), suma = / (tambien|ademas|necesito|necesitaria|quiero|quisiera|also|need|want|tambem|preciso|quero) /.test(n);
+    if (!rubro) return b.rub ? 'rubro' : 'tema';
+    if (BASTA.test(n) || (/ (resumen|summary|resumo) /.test(n) && n.length < 40)) return 'listo';
+    if (b.rub && !suma && !(COMODIN.test(b.rub) && !COMODIN.test(rubro.id)) && (/ (tengo|tenemos|abri|manejo|soy|somos|mi negocio|i have|i own|i run|i am|i m|my business|tenho|temos|sou) /.test(n) || (duda && b.ids.length === 1) || (n.trim().split(' ').length < 3 && /(eria|ria|hotel|taller|gimnasio|kiosco|bar|restaurante|clinica|escuela|consultorio|estudio|gym|shop|store|salon|salao|loja) $/.test(n)))) return 'rubro';
+    if (b.ids[0] === 'dale') return 'listo';
+    if (duda || PERDIDO.test(n) || b.ids.some(i => CHARLA.includes(i) && !(suma && i === 'contacto' && !/ (hablar|llamar|contactar|comunicar|talk|call|falar|ligar) /.test(n))) || n.trim().length < 3) return 'tema';
+    return 'suma';
+  }
+  form.onsubmit = e => {
+    e.preventDefault(); const q = inp.value.trim(); if (!q) return; inp.value = ''; decir(q);
+    const b = buscar(q), d = destino(q, b), ids = b.ids.filter(i => i !== '#');
+    if (d === 'rubro') { if (!rubro || rubro.palabra !== b.palabra) lista = [], hablado = []; rubro = { id: b.rub, palabra: b.palabra }; responder(b.ids, q); }
+    else if (d === 'suma') anotar(ids, q);
+    else if (d === 'listo') resumen();
+    else responder(ids, q);
+  };
   idioma();
   new MutationObserver(idioma).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   // el globito aparece una sola vez por visita y se va solo
