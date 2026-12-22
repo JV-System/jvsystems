@@ -376,7 +376,6 @@
   </a>
   <div class="nav-links">
     <a href="#sistemas" data-i18n="nav.sis">Sistemas</a>
-    <a href="#marcacion" data-i18n="nav.marc">Marcación</a>
     <a href="#bi" data-i18n="nav.bi">Dashboards</a>
     <a href="#proceso" data-i18n="nav.proceso">Proceso</a>
     <a href="#sobre" data-i18n="nav.sobre">Nosotros</a>
@@ -398,7 +397,6 @@
 <!-- MENÚ MÓVIL -->
 <div class="nav-mobile-menu" id="navMobileMenu">
   <a href="#sistemas" data-i18n="nav.sis" onclick="cerrarMenu()">Sistemas</a>
-  <a href="#marcacion" data-i18n="nav.marc" onclick="cerrarMenu()">Marcación</a>
   <a href="#bi"       data-i18n="nav.bi" onclick="cerrarMenu()">Dashboards</a>
   <a href="#proceso"  data-i18n="nav.proceso" onclick="cerrarMenu()">Proceso</a>
   <a href="#sobre"    data-i18n="nav.sobre" onclick="cerrarMenu()">Nosotros</a>
@@ -422,7 +420,7 @@
     </div>
   </div>
   <figure class="hero-foto">
-    <img src="img/sis-ordenpro.webp?v=2" width="1400" height="816" fetchpriority="high" alt="Pantalla de facturación de OrdenPro, con órdenes cobradas y pendientes" />
+    <img src="img/sis-ordenpro.webp?v=6" width="1200" height="740" fetchpriority="high" alt="Facturación de OrdenPro con órdenes cobradas y pendientes y, en el celular, la firma del cliente" />
     <figcaption><span data-i18n="hero.pie">OrdenPro, el sistema que desarrollamos para una empresa de servicios técnicos. Los datos son de ejemplo.</span> <a href="/ordenpro/" target="_blank" rel="noopener" class="enlace" data-i18n="hero.demo">Entrá y probalo</a></figcaption>
   </figure>
 </section>
@@ -433,37 +431,37 @@
   <p class="sis-intro" data-i18n="sis.desc">La mayoría salió de un problema puntual de un negocio. Donde había información de clientes, pusimos datos de ejemplo.</p>
   <div class="sis-grilla">
     <article class="sis-item">
-      <div class="sis-foto"><img src="img/sis-ordenes.webp?v=3" width="1200" height="675" loading="lazy" alt="OrdenPro: historial de órdenes de servicio" /></div>
+      <div class="sis-foto"><img src="img/sis-ordenes.webp?v=6" width="1200" height="675" loading="lazy" alt="Órdenes de trabajo con su estado de cobro y, en el celular, la firma del cliente" /></div>
       <h3 data-i18n="sis.a.h">Órdenes y facturación</h3>
       <p data-i18n="sis.a.p1">El técnico carga la orden desde el celular, el cliente firma en la pantalla y la factura de AFIP sale del mismo sistema.</p>
       <a href="/ordenpro/" target="_blank" rel="noopener" class="enlace" data-i18n="sis.a.l">Probar OrdenPro</a>
     </article>
     <article class="sis-item">
-      <div class="sis-foto"><img src="img/sis-tienda.webp?v=3" width="1200" height="675" loading="lazy" alt="Tienda online con productos, precios y ofertas" /></div>
+      <div class="sis-foto"><img src="img/sis-tienda.webp?v=6" width="1200" height="675" loading="lazy" alt="Productos con precio y stock y, en el celular, el carrito para pagar con Mercado Pago" /></div>
       <h3 data-i18n="sis.b.h">Tienda online</h3>
       <p data-i18n="sis.b.p1">El cliente elige, arma el carrito y paga con Mercado Pago. El dueño cambia precios y stock, y ve qué se vende y qué no.</p>
       <a href="https://wa.me/543434728484?text=Hola%2C%20vi%20la%20p%C3%A1gina%20y%20quer%C3%ADa%20consultar%20por%20un%20sistema%20para%20mi%20negocio." target="_blank" rel="noopener" class="enlace wa-link" data-i18n="sis.b.l">Consultar por una tienda</a>
     </article>
     <article class="sis-item">
-      <div class="sis-foto"><img src="img/sis-turnos.webp?v=3" width="1200" height="675" loading="lazy" alt="Agenda de turnos con recordatorios por WhatsApp" /></div>
+      <div class="sis-foto"><img src="img/sis-turnos.webp?v=6" width="1200" height="675" loading="lazy" alt="Agenda del día y, en el celular, la elección del horario" /></div>
       <h3 data-i18n="sis.c.h">Turnos online</h3>
       <p data-i18n="sis.c.p1">El cliente reserva solo, sin llamar. El negocio ve la agenda del día, los cobros y a quién hay que recordarle el turno.</p>
       <a href="/barberpro/demo/" target="_blank" rel="noopener" class="enlace" data-i18n="sis.c.l">Probar la demo de turnos</a>
     </article>
     <article class="sis-item">
-      <div class="sis-foto"><img src="img/sis-horas.webp?v=3" width="1200" height="675" loading="lazy" alt="Panel de asistencia con el mapa de marcaciones del equipo" /></div>
+      <div class="sis-foto"><img src="img/sis-horas.webp?v=6" width="1200" height="675" loading="lazy" alt="Lista de quién llegó con sus horas y, en el celular, el botón para marcar la entrada" /></div>
       <h3 data-i18n="sis.d.h">Control de horarios</h3>
-      <p data-i18n="sis.d.p1">Cada empleado marca desde su teléfono. En la oficina ven quién llegó, dónde está y cuántas horas lleva cada proyecto.</p>
-      <a href="#marcacion" class="enlace" data-i18n="sis.d.l">Ver cómo se marca</a>
+      <p data-i18n="sis.d.p1">Marcan con el celular o en un lector en la entrada. En la oficina ven quién llegó y cuántas horas lleva cada proyecto.</p>
+      <a href="https://wa.me/543434728484?text=Hola%2C%20vi%20la%20p%C3%A1gina%20y%20quer%C3%ADa%20consultar%20por%20el%20control%20de%20horarios." target="_blank" rel="noopener" class="enlace" data-i18n="sis.d.l">Consultar por control de horarios</a>
     </article>
     <article class="sis-item">
-      <div class="sis-foto"><img src="img/sis-logistica.webp" width="1200" height="675" loading="lazy" alt="Sistema de logística: carga de un camión con control de peso y estado de la flota" /></div>
+      <div class="sis-foto"><img src="img/sis-logistica.webp?v=6" width="1200" height="675" loading="lazy" alt="Depósito en 3D con un autoelevador y, en el celular del chofer, la próxima entrega" /></div>
       <h3 data-i18n="sis.e.h">Logística y flota</h3>
       <p data-i18n="sis.e.p1">Desde que entra la mercadería hasta que el cliente firma: depósito, pedidos, carga del camión, reparto y seguimiento.</p>
       <a href="/logistica/" target="_blank" rel="noopener" class="enlace" data-i18n="sis.e.l">Probar la demo de logística</a>
     </article>
     <article class="sis-item">
-      <div class="sis-foto"><img src="img/sis-eventos.webp?v=4" width="1200" height="675" loading="lazy" alt="Organizador de fiestas: plano del salón con las mesas y los invitados" /></div>
+      <div class="sis-foto"><img src="img/sis-eventos.webp?v=6" width="1200" height="675" loading="lazy" alt="Plano de mesas de una fiesta y, en el celular, la invitación con código QR" /></div>
       <h3 data-i18n="sis.h.h">Fiestas y eventos</h3>
       <p data-i18n="sis.h.p1">Invitados, plano de mesas, gastos, tareas e ingreso con QR. Para que la familia organice bodas, cumpleaños y 15 en un solo lugar.</p>
       <a href="/eventos/" target="_blank" rel="noopener" class="enlace" data-i18n="sis.h.l">Probar la demo de eventos</a>
@@ -487,30 +485,16 @@
   </div>
 </section>
 
-<!-- MARCACIÓN -->
-<section class="blq gris" id="marcacion">
-  <div class="dos">
-    <div>
-      <h2 data-i18n="marc.title">Tu equipo marca donde trabaja</h2>
-      <p class="blq-intro" data-i18n="marc.desc">Las horas se suman solas y a fin de mes no hay que pasar planillas a mano.</p>
-    </div>
-    <div class="lista">
-      <div><h3 data-i18n="marc.app.h">Con el celular</h3><p data-i18n="marc.app.p">Para los que andan en obras, en la calle o en varias sedes. Cada uno marca desde su teléfono y queda registrado dónde estaba. Si querés, también con foto. No hay que comprar equipos.</p></div>
-      <div><h3 data-i18n="marc.hw.h">Con un lector en la entrada</h3><p data-i18n="marc.hw.p">Para plantas, oficinas y comercios. Puede ser tarjeta o llavero, huella o reconocimiento facial. En un taller con las manos engrasadas conviene la tarjeta; te ayudamos a elegir.</p></div>
-    </div>
-  </div>
-</section>
-
 <!-- TABLEROS -->
 <section class="blq oscuro" id="bi">
   <div class="dos">
     <h2 data-i18n="bi.title">Los números del negocio en una sola pantalla</h2>
     <div>
       <p class="blq-intro" data-i18n="bi.desc">Ventas, entregas, personal y gastos, sin esperar a que alguien arme el informe. Lo conectamos con lo que ya usás: Excel, Google Sheets, tu sistema de gestión o una base de datos.</p>
-      <a href="sabores/dashboard-preview.html" target="_blank" rel="noopener" class="enlace" data-i18n="bi.openBtn">Abrir el tablero de ejemplo</a>
+      <a href="/tablero/" target="_blank" rel="noopener" class="enlace" data-i18n="bi.openBtn">Abrir el tablero de ejemplo</a>
     </div>
   </div>
-  <img class="tablero" src="img/sis-tablero.webp?v=3" width="1800" height="489" loading="lazy" alt="Tablero de ventas con ingresos, órdenes y tendencia diaria, con datos de ejemplo" />
+  <img class="tablero" src="img/sis-tablero.webp?v=6" width="1800" height="970" loading="lazy" alt="Tablero de ventas de una distribuidora de ejemplo: lo vendido, el margen, la evolución diaria y el objetivo por sucursal" />
 </section>
 
 <!-- PROCESO -->
@@ -695,12 +679,12 @@ const I18N = {
     'sis.c.h': "Online bookings",
     'sis.c.p1': "Customers book on their own, without calling. The business sees the day, the payments and who needs a reminder.",
     'sis.d.h': "Time tracking",
-    'sis.d.p1': "Each employee clocks in from their phone. The office sees who arrived, where they are and the hours on each project.",
+    'sis.d.p1': "They clock in by phone or with a reader at the entrance. The office sees who arrived and the hours on each project.",
     'sis.e.l': "Try the logistics demo",
     'sis.e.h': "Logistics and fleet",
     'sis.e.p1': "From goods arriving to the customer signing: warehouse, orders, truck loading, delivery and tracking.",
     'sis.b.l': "Ask about a store",
-    'sis.d.l': "See how it works",
+    'sis.d.l': "Ask about time tracking",
     'sis.h.h': "Parties and events",
     'sis.h.p1': "Guests, table plan, expenses, tasks and QR check-in. For families to organize weddings and birthdays in one place.",
     'sis.h.l': "Try the events demo",
@@ -723,12 +707,6 @@ const I18N = {
     'sobre.title': "You talk to the person who builds your system",
     'sobre.p1': "Behind JV Systems is Juan Villanueva, who listens to the problem, builds the system and answers when something is not working.",
     'sobre.p2': "There are no salespeople or help desk in between, so you do not have to explain everything twice.",
-    'marc.title': "Your team clocks in where they work",
-    'marc.desc': "Hours add up on their own, so nobody has to copy timesheets at the end of the month.",
-    'marc.app.h': "From the phone",
-    'marc.app.p': "For people on site, on the road or across several branches. Each person clocks in from their phone and the location is recorded. A photo too, if you want. No equipment to buy.",
-    'marc.hw.h': "With a reader at the entrance",
-    'marc.hw.p': "For plants, offices and shops. It can be a card or key fob, fingerprint or facial recognition. In a workshop with greasy hands a card works best; we help you choose.",
     'bi.title': "Your business numbers on one screen",
     'bi.desc': "Sales, deliveries, staff and expenses, without waiting for someone to put the report together. We connect it to what you already use: Excel, Google Sheets, your management system or a database.",
     'bi.openBtn': "Open the sample dashboard",
@@ -789,12 +767,12 @@ const I18N = {
     'sis.c.h': "Agendamento online",
     'sis.c.p1': "O cliente agenda sozinho, sem ligar. O negócio vê a agenda do dia, os pagamentos e quem precisa de lembrete.",
     'sis.d.h': "Controle de ponto",
-    'sis.d.p1': "Cada funcionário marca pelo telefone. No escritório veem quem chegou, onde está e quantas horas leva cada projeto.",
+    'sis.d.p1': "Marcam pelo celular ou num leitor na entrada. No escritório veem quem chegou e quantas horas leva cada projeto.",
     'sis.e.l': "Testar a demo de logística",
     'sis.e.h': "Logística e frota",
     'sis.e.p1': "Da entrada da mercadoria até a assinatura do cliente: depósito, pedidos, carga do caminhão, entrega e rastreamento.",
     'sis.b.l': "Consultar sobre uma loja",
-    'sis.d.l': "Ver como funciona",
+    'sis.d.l': "Consultar sobre controle de ponto",
     'sis.h.h': "Festas e eventos",
     'sis.h.p1': "Convidados, mapa de mesas, gastos, tarefas e entrada com QR. Para a família organizar casamentos e aniversários em um só lugar.",
     'sis.h.l': "Testar a demo de eventos",
@@ -817,12 +795,6 @@ const I18N = {
     'sobre.title': "Você fala com quem desenvolve seu sistema",
     'sobre.p1': "Por trás da JV Systems está Juan Villanueva, que ouve o problema, desenvolve o sistema e responde quando algo não funciona.",
     'sobre.p2': "Não há vendedores nem central de atendimento no meio, então você não precisa explicar tudo duas vezes.",
-    'marc.title': "Sua equipe marca onde trabalha",
-    'marc.desc': "As horas se somam sozinhas e no fim do mês ninguém precisa passar planilhas à mão.",
-    'marc.app.h': "Pelo celular",
-    'marc.app.p': "Para quem trabalha em obras, na rua ou em várias unidades. Cada um marca pelo telefone e fica registrado onde estava. Se quiser, também com foto. Não é preciso comprar equipamentos.",
-    'marc.hw.h': "Com um leitor na entrada",
-    'marc.hw.p': "Para fábricas, escritórios e lojas. Pode ser cartão ou chaveiro, digital ou reconhecimento facial. Numa oficina com as mãos engraxadas o cartão é melhor; ajudamos você a escolher.",
     'bi.title': "Os números do negócio em uma só tela",
     'bi.desc': "Vendas, entregas, equipe e despesas, sem esperar que alguém monte o relatório. Conectamos com o que você já usa: Excel, Google Sheets, seu sistema de gestão ou um banco de dados.",
     'bi.openBtn': "Abrir o painel de exemplo",

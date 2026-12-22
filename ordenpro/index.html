@@ -18,11 +18,11 @@
 <!-- Open Graph -->
 <meta property="og:title" content="OrdenPro — Sistema de Órdenes de Servicio · por JV Systems" />
 <meta property="og:description" content="Sistema digital de gestión de órdenes de servicio, facturación y seguimiento técnico." />
-<meta property="og:image" content="https://jvsystems.com.ar/branca/branca-logo.png" />
-<meta property="og:url" content="https://jvsystems.com.ar/branca/" />
+<meta property="og:image" content="https://jvsystems.com.ar/ordenpro/jvs-logo.png" />
+<meta property="og:url" content="https://jvsystems.com.ar/ordenpro/" />
 <meta property="og:type" content="website" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:image" content="https://jvsystems.com.ar/branca/branca-logo.png" />
+<meta name="twitter:image" content="https://jvsystems.com.ar/ordenpro/jvs-logo.png" />
 <!-- manifest deshabilitado en demo -->
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -1070,7 +1070,7 @@
 
     /* LISTA DE ORDENES — nunca tenia margen para la barra inferior fija;
        la ultima tarjeta quedaba tapada (mas notorio cuando se cierra el
-       banner de "Instalar Branca App", que ocupa espacio propio arriba
+       banner de "Instalar OrdenPro", que ocupa espacio propio arriba
        de la barra mientras esta visible). */
     .order-list { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
 
@@ -1784,7 +1784,7 @@
 <style id="opdemo-fix">
   .header-branca-fb .fb-brand { white-space: nowrap; }
   .header-branca-fb .fb-srl   { white-space: nowrap; }
-  .header-branca-img { max-height: 40px; }
+  .header-branca-img { max-height: 31px; margin-top: 2px; }
   @media (max-width: 768px) {
     #app-version-tag { display: none !important; }
     .header-branca-box { padding: 0 12px !important; min-width: 0 !important; flex: 0 1 auto; }
@@ -1922,13 +1922,13 @@
   <div class="logo-area">
     <div class="header-branca-box">
       <img
-        src="demo-tenant-logo.png"
-        alt="Industrias Demo S.A."
+        src="logo-demo.png"
+        alt="JV Systems"
         class="header-branca-img"
         onerror="this.style.display='none';document.getElementById('header-branca-fb').style.display='flex'">
       <div id="header-branca-fb" class="header-branca-fb" style="display:none">
-        <span class="fb-brand">INDUSTRIAS DEMO</span>
-        <span class="fb-srl">S.A.</span>
+        <span class="fb-brand">JV Systems</span>
+        <span class="fb-srl">Soluciones Digitales</span>
       </div>
     </div>
     <span id="app-version-tag" style="font-size:10px;color:#94a3b8;font-weight:600;letter-spacing:0.3px;margin-left:6px;white-space:nowrap;"></span>
@@ -2356,7 +2356,7 @@
 /* ====== ORDENPRO · DEMO BUILD (white-label, sin nube) ======================
    - Firebase / Cloud Functions deshabilitados (nada sube ni baja).
    - localStorage sembrado con datos ficticios estandar.
-   - Marca: OrdenPro - por JV Systems. Empresa demo: Industrias Demo S.A.
+   - Marca: OrdenPro - por JV Systems. Empresa demo: JV Systems
 ========================================================================== */
 (function(){
   try {
@@ -5137,18 +5137,18 @@ function renderTabComprobante() {
           <div class="comp-logo-area">
             <div class="comp-logo-box">
               <img
-                src="comp-logo.png"
-                alt="Industrias Demo S.A."
+                src="logo-demo.png"
+                alt="JV Systems"
                 class="comp-branca-logo"
                 onerror="this.style.display='none';document.getElementById('comp-logo-fb').style.display='block'">
               <div id="comp-logo-fb" class="comp-logo-fb" style="display:none">
-                <div class="brand" style="color:#0A1628">INDUSTRIAS DEMO</div>
-                <div class="srl">S.A.</div>
+                <div class="brand" style="color:#0A1628">JV Systems</div>
+                <div class="srl">Soluciones Digitales</div>
               </div>
             </div>
             <div class="comp-addr">
               Parque Industrial Ruta 9 Km 42 &middot; Ciudad Demo, Provincia<br>
-              Tel: 011-4000-0000 &middot; www.industriasdemo.com.ar
+              Tel: 011-4000-0000 &middot; www.jvsystems.com.ar
             </div>
           </div>
           <div class="comp-num">
@@ -5250,7 +5250,7 @@ function renderTabComprobante() {
                   ${o.firmaTecnico ? `<img src="${o.firmaTecnico}" style="max-height:70px;max-width:180px;display:block;margin:0 auto;">` : `<div style="height:60px;"></div>`}
                   <div style="border-top:1px solid #ccc;padding-top:8px;margin-top:6px;">
                     <div style="font-size:12px;font-weight:600;">${esc(o.tecnicoNombre||o.responsable||'Técnico responsable')}</div>
-                    <div style="font-size:11px;color:var(--text-muted);">Ingeniería Branca SRL</div>
+                    <div style="font-size:11px;color:var(--text-muted);">JV Systems</div>
                   </div>
                 </td>
                 <td style="width:50%;text-align:center;padding:0 0 0 32px;vertical-align:bottom;border-left:1px solid #eee;">
@@ -5779,7 +5779,7 @@ function renderFactRow(o) {
       // Tipo comprobante + empresa
       + '<div style="background:#0A1628;border-radius:10px 10px 0 0;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;">'
       + '<div style="color:#7EB3F7;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">Comprobante de Venta</div>'
-      + '<div style="color:#fff;font-size:12px;font-weight:700;">Industrias Demo S.A.</div>'
+      + '<div style="color:#fff;font-size:12px;font-weight:700;">JV Systems</div>'
       + '</div>'
       // Campos encabezado
       + '<div style="background:#fff;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 10px 10px;padding:14px 14px 10px;">'
@@ -6318,7 +6318,7 @@ function generarFacturaPDF(oid) {
     + '<\/style><\/head><body>'
     + '<div style="border:1px solid #ddd;border-radius:10px;overflow:hidden;max-width:680px;margin:0 auto;">'
     + '<div class="fact-header">'
-    + '<div><img src="branca-logo.png" class="fact-logo" onerror="this.style.display=\'none\'"><\/div>'
+    + '<div><img src="logo-demo.png" class="fact-logo" onerror="this.style.display=\'none\'"><\/div>'
     + '<div style="text-align:right;">'
     + '<div style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#aaa;">Factura de servicio<\/div>'
     + '<div style="font-size:26px;font-weight:800;color:#F5A623;">' + esc(f.nroFactura) + '<\/div>'
@@ -6366,7 +6366,7 @@ function enviarMailFactura(oid) {
   const f = o.facturacion;
   const fmt = function(n){ return '$ ' + (n||0).toLocaleString('es-AR', {minimumFractionDigits:2}); };
   const dest = o.email || '';
-  const asunto = encodeURIComponent('Factura ' + f.nroFactura + ' — ' + (o.empresa||'') + ' — Ingeniería Branca SRL');
+  const asunto = encodeURIComponent('Factura ' + f.nroFactura + ' — ' + (o.empresa||'') + ' — JV Systems');
   const cuerpo = encodeURIComponent(
     'Estimado/a ' + (o.contacto||o.empresa||'cliente') + ',\n\n'
     + 'Adjuntamos la factura correspondiente al servicio técnico realizado.\n\n'
@@ -6383,8 +6383,8 @@ function enviarMailFactura(oid) {
     + '  TOTAL:         ' + fmt(f.total||0) + '\n\n'
     + '  Condición de pago: ' + (f.condPago||'Contado') + '\n\n'
     + 'Ante cualquier consulta no dude en contactarnos.\n\n'
-    + 'Ingeniería Branca SRL\n'
-    + 'Tel: 011-4000-0000 · www.industriasdemo.com.ar'
+    + 'JV Systems\n'
+    + 'Tel: 011-4000-0000 · www.jvsystems.com.ar'
   );
   showToast('📧 Abriendo cliente de correo...');
   location.href = 'mailto:' + dest + '?subject=' + asunto + '&body=' + cuerpo;
@@ -7848,7 +7848,7 @@ document.addEventListener('visibilitychange', function() {
 ">
   <img src="icon-192.png" style="width:40px;height:40px;border-radius:10px;flex-shrink:0" onerror="this.style.display='none'">
   <div style="flex:1;min-width:0">
-    <div style="font-weight:700;font-size:14px">Instalar Branca App</div>
+    <div style="font-weight:700;font-size:14px">Instalar OrdenPro</div>
     <div style="font-size:11px;opacity:.75;margin-top:2px">Accedé sin internet, más rápido</div>
   </div>
   <button id="pwa-install-btn" style="
@@ -8445,7 +8445,7 @@ function _mostrarWAModal(o) {
   const modal = document.createElement('div');
   modal.id = 'wa-modal';
   modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
-  const msgDefault = 'Hola ' + (o.contacto||o.empresa||'') + ', le informamos que la orden de servicio ' + o.numero + ' correspondiente a su equipo (' + (o.marca||'') + ' ' + (o.modelo||'') + ') ha sido finalizada. Ante cualquier consulta no dude en contactarnos. — Ingeniería Branca SRL';
+  const msgDefault = 'Hola ' + (o.contacto||o.empresa||'') + ', le informamos que la orden de servicio ' + o.numero + ' correspondiente a su equipo (' + (o.marca||'') + ' ' + (o.modelo||'') + ') ha sido finalizada. Ante cualquier consulta no dude en contactarnos. — JV Systems';
   modal.innerHTML = `
     <div style="background:white;border-radius:16px;padding:24px 28px;max-width:440px;width:100%;box-shadow:0 16px 48px rgba(0,0,0,.25);">
       <div style="font-size:18px;font-weight:800;color:#0A1628;margin-bottom:6px;">📲 Notificar al cliente</div>
@@ -8605,8 +8605,8 @@ function mostrarModalEmail(o) {
   const modal = document.createElement('div');
   modal.id = 'email-modal';
   modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
-  const asunto = 'Orden de servicio ' + (o.numero||'') + ' — Ingeniería Branca SRL';
-  const cuerpo = 'Estimado/a ' + (o.contacto||o.empresa||'cliente') + ',\n\nLe informamos que la orden de servicio ' + (o.numero||'') + ' correspondiente al equipo ' + (o.marca||'') + ' ' + (o.modelo||'') + ' ha sido procesada.\n\nAdjuntamos el comprobante en PDF. Ante cualquier consulta no dude en contactarnos.\n\nSaludos,\nIndustrias Demo S.A.\nTel: 011-4000-0000\nwww.industriasdemo.com.ar';
+  const asunto = 'Orden de servicio ' + (o.numero||'') + ' — JV Systems';
+  const cuerpo = 'Estimado/a ' + (o.contacto||o.empresa||'cliente') + ',\n\nLe informamos que la orden de servicio ' + (o.numero||'') + ' correspondiente al equipo ' + (o.marca||'') + ' ' + (o.modelo||'') + ' ha sido procesada.\n\nAdjuntamos el comprobante en PDF. Ante cualquier consulta no dude en contactarnos.\n\nSaludos,\nJV Systems\nTel: 011-4000-0000\nwww.jvsystems.com.ar';
   modal.innerHTML = `
     <div style="background:white;border-radius:16px;padding:24px 28px;max-width:460px;width:100%;box-shadow:0 16px 48px rgba(0,0,0,.25);">
       <div style="font-size:18px;font-weight:800;color:#0A1628;margin-bottom:6px;">✉ Enviar por email</div>
@@ -8751,7 +8751,7 @@ function abrirModalXubio(oid) {
       <div style="padding:20px 24px;">
         <div style="${r2}">
           <div><label style="${lbl}">Punto de venta</label><select id="xb-pv" style="${inp}">
-            <option value="00001">00001 · Ingeniería Branca SRL</option>
+            <option value="00001">00001 · JV Systems</option>
             <option value="00002">00002 · No default</option>
             <option value="00003">00003 · Real</option>
           </select></div>

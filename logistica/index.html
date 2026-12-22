@@ -3,232 +3,265 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Sistema de logística: depósito, pedidos, flota y entregas | JV Systems</title>
-<meta name="description" content="Probá la demo: ingreso de mercadería, stock por ubicación, pedidos, carga de camiones, reparto con firma y seguimiento por lote." />
+<title>Sistema de logística: depósito en 3D, pedidos, flota y entregas | JV Systems</title>
+<meta name="description" content="Probá la demo: depósito en 3D, ingreso de mercadería, pedidos, carga de camiones, reparto en el mapa, firma y seguimiento por lote." />
 <link rel="canonical" href="https://jvsystems.com.ar/logistica/" />
-<meta name="theme-color" content="#0b1019" />
+<meta name="theme-color" content="#0b5d3b" />
 <link rel="icon" type="image/png" href="../jvs-icon.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" />
 <style>
-  :root { --tinta:#141a24; --gris:#4a5465; --linea:#d9dee6; --suave:#eceff3; --ambar:#f59e0b; --ok:#14683c; --alerta:#9a5200; --mal:#b3261e; --azul:#1d4f91; --margen:max(1.25rem, calc((100vw - 1240px) / 2)); }
+  :root { --tinta:#17201c; --gris:#4c5852; --linea:#d3d9d4; --suave:#e8ece9; --verde:#0b5d3b; --cartel:#ffc800; --azul:#14549c; --ok:#0b5d3b; --alerta:#8f4d00; --mal:#b3231b; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Inter', system-ui, sans-serif; color: var(--tinta); background: #f2f4f7; line-height: 1.5; }
-  button, input, select { font: inherit; color: inherit; } button { cursor: pointer; }
-  :is(a, button, input, select, canvas):focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
-  [hidden] { display: none !important; }
-  .barra { position: sticky; top: 0; z-index: 5; background: #0b1019; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: .6rem 1.5rem; padding: .7rem var(--margen); flex-wrap: wrap; }
-  .barra a { color: #fff; text-decoration: none; font-weight: 700; display: flex; align-items: center; gap: .55rem; }
-  .barra img { width: 30px; height: 30px; }
-  .vistas { display: flex; gap: .2rem; overflow-x: auto; scrollbar-width: none; }
-  .vistas button { background: none; border: 0; color: #b7c0ce; padding: .55rem .85rem; border-radius: 8px; font-weight: 600; min-height: 44px; white-space: nowrap; }
-  .vistas button[aria-selected="true"] { background: #fff; color: var(--tinta); }
-  main { padding: 2rem var(--margen) 4rem; min-height: 78vh; }
-  .cab { display: flex; justify-content: space-between; align-items: flex-end; gap: .8rem 1.5rem; flex-wrap: wrap; margin-bottom: 1.3rem; }
-  h2 { font-size: 1.7rem; letter-spacing: -.02em; line-height: 1.2; } .cab p, .nota { color: var(--gris); }
-  h3 { font-size: 1.1rem; margin-bottom: .8rem; }
-  .caja { background: #fff; border: 1px solid var(--linea); border-radius: 10px; padding: 1.2rem 1.3rem; }
-  .cols { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 1.4rem; align-items: start; } .cols > div:not(.caja) { display: grid; gap: 1.4rem; }
-  .pasos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: #fff; border: 1px solid var(--linea); border-radius: 10px; overflow: hidden; margin-bottom: 1.4rem; }
-  .pasos button { background: none; border: 0; text-align: left; padding: 1rem 1.2rem; } .pasos button + button { border-left: 1px solid var(--linea); } .pasos button:hover { background: #f7f8fa; }
-  .pasos b { display: block; font-size: 2rem; line-height: 1.15; font-variant-numeric: tabular-nums; } .pasos strong { display: block; } .pasos span { color: var(--gris); }
-  table { width: 100%; border-collapse: collapse; } th { text-align: left; font-weight: 600; color: var(--gris); font-size: .92rem; padding: .5rem .5rem .5rem 0; border-bottom: 1px solid var(--linea); }
-  td { padding: .7rem .6rem .7rem 0; border-bottom: 1px solid var(--suave); vertical-align: middle; } tr:last-child td { border-bottom: 0; } td small { display: block; color: var(--gris); font-size: .9rem; } .num { text-align: right; font-variant-numeric: tabular-nums; }
-  .est { font-weight: 600; } .c-ok { color: var(--ok); } .c-al { color: var(--alerta); } .c-mal { color: var(--mal); } .c-az { color: var(--azul); }
-  .boton { border: 0; border-radius: 8px; background: var(--ambar); color: #0b1019; font-weight: 600; padding: .75rem 1.2rem; min-height: 46px; text-decoration: none; display: inline-block; } .boton:hover { background: #fbb034; } .boton:disabled { background: #dde1e7; color: #5b6575; cursor: not-allowed; }
-  .chico { background: #fff; border: 1px solid #aab3c0; border-radius: 7px; padding: .4rem .75rem; font-weight: 600; min-height: 42px; white-space: nowrap; } .chico:hover { background: #eef1f5; }
-  .linkb { background: none; border: 0; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; padding: .5rem 0; }
-  label { display: block; font-weight: 600; margin-bottom: .3rem; } .campo { margin-bottom: 1rem; } .par { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
-  input:not([type=checkbox]), select { width: 100%; min-height: 46px; padding: .55rem .75rem; border: 1px solid #aab3c0; border-radius: 8px; background: #fff; }
-  .lista { list-style: none; } .lista li { padding: .6rem 0; border-bottom: 1px solid var(--suave); display: flex; justify-content: space-between; gap: 1rem; align-items: center; } .lista li:last-child { border: 0; } .lista time { color: var(--gris); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .aviso { border-radius: 8px; padding: .8rem 1rem; margin-bottom: 1.2rem; font-weight: 600; background: #dff1e6; color: #0d4a2a; } .aviso.mal { background: #fbe2e0; color: #7d1a14; }
-  .rack { display: grid; grid-template-columns: 1.4rem repeat(6, minmax(0, 1fr)); gap: .4rem; align-items: stretch; } .rack + .rack { margin-top: .4rem; } .rack > b { align-self: center; }
-  .hueco { border: 1px dashed #aab3c0; border-radius: 6px; background: none; min-height: 62px; padding: .4rem .5rem; text-align: left; font-size: .88rem; line-height: 1.3; overflow: hidden; color: var(--gris); } .hueco.lleno { border: 0; background: #dbe6f4; color: #12315a; } .hueco.vence { background: #ffe0a8; color: #5c3200; } .hueco.sel { box-shadow: 0 0 0 3px var(--tinta); } .hueco b { display: block; }
-  .carga { height: 14px; background: var(--suave); border-radius: 7px; overflow: hidden; margin: .4rem 0 .5rem; } .carga i { display: block; height: 100%; background: var(--azul); } .carga.pasa i { background: var(--mal); }
-  .elige { display: flex; gap: .8rem; align-items: center; padding: .7rem 0; border-bottom: 1px solid var(--suave); font-weight: 400; margin: 0; cursor: pointer; } .elige input { width: 22px; height: 22px; accent-color: var(--azul); flex-shrink: 0; } .elige span { flex: 1; } .elige small { display: block; color: var(--gris); font-size: .9rem; }
-  .viaje + .viaje { border-top: 1px solid var(--linea); margin-top: 1.1rem; padding-top: 1.1rem; } .viaje header { display: flex; justify-content: space-between; gap: 1rem; align-items: center; flex-wrap: wrap; }
-  .tel { max-width: 440px; margin: 0 auto; } .tel .caja + .caja { margin-top: 1rem; } .firma { width: 100%; height: 150px; border: 1px solid #aab3c0; border-radius: 8px; touch-action: none; background: #fff; display: block; }
-  .linea { list-style: none; border-left: 3px solid var(--azul); margin-left: .4rem; } .linea li { padding: 0 0 1.2rem 1.3rem; position: relative; } .linea li::before { content: ''; position: absolute; left: -8px; top: .4rem; width: 13px; height: 13px; border-radius: 50%; background: var(--azul); } .linea li:last-child { padding-bottom: 0; } .linea small { display: block; color: var(--gris); font-size: .95rem; }
-  .cierre { background: #0b1019; color: #fff; padding: 3.2rem var(--margen); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.5rem 4rem; } .cierre h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); } .cierre p { color: #c3cbd7; font-size: 1.08rem; margin-bottom: 1.2rem; max-width: 42rem; }
-  @media (max-width: 900px) {
-    .cols, .cierre { grid-template-columns: minmax(0, 1fr); } .barra { padding: .6rem 1rem; } .vistas { width: 100%; } main { padding-top: 1.5rem; }
-    .pasos { grid-template-columns: 1fr 1fr; } .pasos button + button { border-left: 0; } .pasos button { border-bottom: 1px solid var(--linea); } .pasos button:nth-child(even) { border-left: 1px solid var(--linea); } .pasos button:last-child { grid-column: 1 / -1; border-bottom: 0; }
-    .rack { grid-template-columns: 1.2rem repeat(3, minmax(0, 1fr)); } .rack > b { grid-row: span 2; }
-  }
-  @media (max-width: 560px) {
-    .t thead { display: none; } .t tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem .8rem; padding: .8rem 0; border-bottom: 1px solid var(--suave); } .t td { border: 0; padding: 0; } .t td:nth-child(even) { text-align: right; }
-  }
+  body { font-family: 'Overpass', system-ui, sans-serif; font-size: 1.03rem; color: var(--tinta); background: #f1f3f0; line-height: 1.45; }
+  button, input, select { font: inherit; color: inherit; } button { cursor: pointer; } [hidden] { display: none !important; }
+  :is(a, button, input, select, canvas):focus-visible { outline: 3px solid var(--cartel); outline-offset: 2px; box-shadow: 0 0 0 2px var(--tinta); }
+  .todo { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; }
+  .ruta { background: var(--verde); color: #fff; padding: 10px; } .ruta > div { position: sticky; top: 10px; border: 2px solid #fff; border-radius: 12px; padding: 1.1rem .7rem; min-height: calc(100vh - 20px); display: flex; flex-direction: column; }
+  .ruta a { color: #fff; text-decoration: none; font-weight: 800; display: flex; gap: .6rem; align-items: center; padding: 0 .5rem 1rem; } .ruta img { width: 32px; height: 32px; background: #0b1019; border-radius: 7px; padding: 2px; }
+  .vistas { display: grid; gap: .15rem; } .vistas button { background: none; border: 0; border-radius: 8px; text-align: left; font-weight: 700; font-size: 1.12rem; padding: .7rem .7rem .55rem; min-height: 46px; display: flex; justify-content: space-between; } .vistas button:hover { background: rgba(255,255,255,.13); } .vistas button[aria-selected=true] { background: #fff; color: var(--verde); } .vistas b { font-variant-numeric: tabular-nums; }
+  .ruta .linkb { color: #fff; margin-top: auto; padding-left: .7rem; }
+  main { padding: 1.7rem clamp(1rem, 2.6vw, 2.6rem) 3rem; min-width: 0; }
+  .cab { display: flex; justify-content: space-between; align-items: flex-end; gap: .8rem 1.5rem; flex-wrap: wrap; margin-bottom: 1.2rem; } h1 { font-size: 2.1rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; } .cab p, .nota { color: var(--gris); }
+  h2 { font-size: 1.2rem; font-weight: 800; margin-bottom: .6rem; line-height: 1.25; } .caja { background: #fff; border-radius: 6px; padding: 1.15rem 1.25rem; min-width: 0; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 1.1rem; align-items: start; } .pila { display: grid; gap: 1.1rem; min-width: 0; }
+  table { width: 100%; border-collapse: collapse; } th { text-align: left; font-weight: 700; color: var(--gris); font-size: .94rem; padding: .45rem .5rem .45rem 0; border-bottom: 2px solid var(--tinta); } td { padding: .65rem .6rem .6rem 0; border-bottom: 1px solid var(--suave); } tr:last-child td { border: 0; } small { display: block; color: var(--gris); font-size: .92rem; } .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .est { font-weight: 700; } .c-ok { color: var(--ok); } .c-al { color: var(--alerta); } .c-mal { color: var(--mal); } .c-az { color: var(--azul); }
+  .boton { border: 2px solid var(--tinta); border-radius: 7px; background: var(--cartel); color: var(--tinta); font-weight: 800; padding: .65rem 1.15rem .55rem; min-height: 46px; text-decoration: none; display: inline-block; } .boton:hover { background: #ffd84a; } .boton:disabled { background: #e2e6e3; border-color: #c4ccc7; color: #5e6a64; cursor: not-allowed; }
+  .chico { background: #fff; border: 1px solid #93a099; border-radius: 6px; padding: .4rem .75rem .3rem; font-weight: 700; min-height: 42px; white-space: nowrap; } .chico:hover, .chico[aria-pressed=true] { background: var(--tinta); color: #fff; border-color: var(--tinta); }
+  .linkb { background: none; border: 0; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; padding: .5rem 0; text-align: left; }
+  label { display: block; font-weight: 700; margin-bottom: .25rem; } .campo { margin-bottom: .9rem; } .par { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; } input:not([type=checkbox]), select { width: 100%; min-height: 46px; padding: .5rem .7rem; border: 1px solid #93a099; border-radius: 6px; background: #fff; }
+  .lista { list-style: none; } .lista li { padding: .6rem 0 .55rem; border-bottom: 1px solid var(--suave); display: flex; justify-content: space-between; gap: 1rem; align-items: center; } .lista li:last-child { border: 0; } .lista time { color: var(--gris); white-space: nowrap; }
+  .aviso { border-radius: 6px; padding: .8rem 1rem .7rem; margin-bottom: 1.1rem; font-weight: 700; background: var(--tinta); color: #fff; } .aviso.mal { background: var(--mal); }
+  /* mapa */
+  .mapa { display: block; width: 100%; background: #e4e9e2; border-radius: 6px; } .mapa text { font: 700 15px 'Overpass', sans-serif; fill: var(--tinta); } .mapa .zona { fill: #66736c; font-size: 17px; letter-spacing: .02em; }
+  .viaje + .viaje { border-top: 1px solid var(--linea); margin-top: 1rem; padding-top: 1rem; } .viaje header { display: flex; gap: .7rem; align-items: center; } .viaje header span { margin-left: auto; } .placa { color: #fff; font-weight: 800; border-radius: 5px; padding: .3rem .5rem .15rem; min-width: 2.3rem; text-align: center; line-height: 1.2; }
+  .trayecto { height: 6px; background: var(--suave); border-radius: 3px; margin: .6rem 0 .5rem; position: relative; } .trayecto i { position: absolute; inset: 0 auto 0 0; border-radius: 3px; } .trayecto b { position: absolute; top: -4px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; border: 3px solid #fff; background: #93a099; } .trayecto b.si { background: var(--ok); }
+  .tira { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: #fff; border-radius: 6px; margin-bottom: 1.1rem; } .tira button { background: none; border: 0; text-align: left; padding: .85rem 1.1rem .7rem; } .tira button + button { border-left: 1px solid var(--linea); } .tira button:hover { background: #fafbf9; } .tira b { font-size: 1.8rem; font-weight: 800; margin-right: .45rem; font-variant-numeric: tabular-nums; }
+  /* depósito */
+  .escena { position: relative; border-radius: 6px; overflow: hidden; background: #cfd8d2; height: clamp(360px, 62vh, 640px); } .escena canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; } .mandos { position: absolute; right: .8rem; top: .8rem; display: flex; gap: .4rem; } .mandos .chico { min-width: 44px; } .cartel { position: absolute; left: .8rem; top: .8rem; background: var(--verde); color: #fff; border-radius: 8px; box-shadow: inset 0 0 0 2px var(--verde), inset 0 0 0 4px #fff; padding: .75rem 1rem .6rem; font-weight: 700; max-width: calc(100% - 230px); }
+  .muestra { width: 16px; height: 16px; border-radius: 3px; display: inline-block; vertical-align: -2px; margin-right: .5rem; } .prodb { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--suave); padding: .6rem .3rem .5rem; display: flex; justify-content: space-between; gap: .8rem; text-align: left; min-height: 44px; } .prodb:hover { background: #f5f7f4; } .prodb[aria-pressed=true] { background: var(--tinta); color: #fff; border-radius: 5px; }
+  .plano { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; margin-bottom: .9rem; } .plano button { border: 1px solid #b9c3bd; border-radius: 4px; background: #fff; min-height: 44px; font-size: .85rem; padding: .3rem .1rem; line-height: 1.2; overflow: hidden; } .plano button.lleno { color: #fff; border: 0; font-weight: 700; } .plano button.sel { box-shadow: 0 0 0 3px var(--cartel), 0 0 0 5px var(--tinta); }
+  /* carga */
+  .elige { display: flex; gap: .8rem; align-items: center; padding: .65rem 0; border-bottom: 1px solid var(--suave); font-weight: 400; margin: 0; cursor: pointer; } .elige input { width: 22px; height: 22px; accent-color: var(--verde); flex-shrink: 0; } .elige span { flex: 1; } .camion { display: block; width: 100%; margin: .4rem 0; } .camion text { font: 700 14px 'Overpass', sans-serif; }
+  /* chofer */
+  .tel { max-width: 420px; margin: 0 auto; background: var(--tinta); border-radius: 34px; padding: 12px; } .tel > div { background: #f1f3f0; border-radius: 24px; padding: 1.1rem .9rem; display: grid; gap: .9rem; min-height: 620px; align-content: start; } .firma { width: 100%; height: 150px; border: 1px solid #93a099; border-radius: 6px; touch-action: none; background: #fff; display: block; }
+  .linea { list-style: none; border-left: 4px solid var(--verde); margin-left: .5rem; } .linea li { padding: 0 0 1.2rem 1.4rem; position: relative; } .linea li::before { content: ''; position: absolute; left: -10px; top: .2rem; width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 3px solid var(--verde); } .linea li:last-child { padding-bottom: 0; }
+  .cierre { background: var(--tinta); color: #fff; padding: 2.6rem clamp(1rem, 2.6vw, 2.6rem); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.2rem 3rem; } .cierre h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); } .cierre p { color: #ccd5d0; font-size: 1.1rem; margin-bottom: 1.1rem; max-width: 42rem; }
+  @media (max-width: 1080px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 820px) { .todo { display: block; } .ruta { position: sticky; top: 0; z-index: 6; padding: 5px; } .ruta > div { position: static; min-height: 0; padding: .5rem; border-radius: 9px; } .ruta a { padding: 0 .3rem .4rem; } .vistas { display: flex; overflow-x: auto; scrollbar-width: none; } .vistas button { white-space: nowrap; font-size: 1rem; padding: .55rem .7rem .4rem; min-height: 42px; gap: .5rem; } .ruta .linkb { position: absolute; right: 18px; top: 8px; margin: 0; } .cierre { grid-template-columns: minmax(0, 1fr); } .tira { grid-template-columns: 1fr 1fr; } .tira button { border-bottom: 1px solid var(--linea); } .tira button:nth-child(odd) { border-left: 0; } .tira button:last-child { grid-column: 1/-1; border-bottom: 0; } h1 { font-size: 1.75rem; } .escena { height: 400px; } .cartel { top: auto; bottom: .8rem; max-width: calc(100% - 1.6rem); } .mapa text { font-size: 24px; } .mapa .zona { font-size: 26px; } }
+  @media (max-width: 560px) { .t thead { display: none; } .t tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem .8rem; padding: .8rem 0; border-bottom: 1px solid var(--suave); } .t td { border: 0; padding: 0; } .t td:nth-child(even) { text-align: right; } .camion text { font-size: 22px; } }
 </style>
 </head>
 <body>
-<header class="barra">
-  <a href="../"><img src="../jvs-icon.png" alt="" />JV Systems</a>
-  <div class="vistas" role="tablist" aria-label="Partes del sistema" id="vistas"></div>
-</header>
-<main><div id="aviso" role="status" aria-live="polite"></div><div id="vista"></div></main>
-<section class="cierre">
-  <h2>¿Tenés un depósito o una flota?</h2>
-  <div><p>Lo armamos según cómo trabajan ustedes: con sus productos, sus camiones y sus recorridos. Se puede empezar por una parte, como el depósito o el reparto, y sumar el resto después. Esta demo guarda todo solo en tu navegador: no se envía ningún dato.</p>
-  <a class="boton" target="_blank" rel="noopener" href="https://wa.me/543434728484?text=Hola%2C%20vi%20la%20demo%20de%20log%C3%ADstica%20y%20quer%C3%ADa%20consultar%20para%20mi%20empresa.">Consultar por WhatsApp</a></div>
-</section>
+<div class="todo">
+<aside class="ruta"><div><a href="../"><img src="../jvs-icon.png" alt="" />JV Systems</a><div class="vistas" role="tablist" aria-label="Partes del sistema" id="vistas"></div><button class="linkb" data-a="reset">Reiniciar demo</button></div></aside>
+<div><main><div id="aviso" role="status" aria-live="polite"></div><div id="vista"></div></main>
+<section class="cierre"><h2>¿Tenés un depósito o una flota?</h2><div><p>Lo armamos según cómo trabajan ustedes: con sus estanterías, sus camiones y sus recorridos. Se puede empezar por el depósito o por el reparto y sumar el resto después. En esta demo el movimiento está simulado y todo queda en tu navegador.</p><a class="boton" target="_blank" rel="noopener" href="https://wa.me/543434728484?text=Hola%2C%20vi%20la%20demo%20de%20log%C3%ADstica%20y%20quer%C3%ADa%20consultar%20para%20mi%20empresa.">Consultar por WhatsApp</a></div></section></div>
+</div>
 <script>
-const $ = id => document.getElementById(id);
-const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CLAVE = 'jvs-logistica-demo-1', DIA = 864e5;
-const PROD = { YER: ['Yerba 1 kg, caja x10', 11, 40], ACE: ['Aceite 1,5 l, caja x8', 13, 30], AZU: ['Azúcar 1 kg, fardo x10', 10, 40], FID: ['Fideos 500 g, caja x20', 11, 30], LEC: ['Leche 1 l, caja x12', 13, 50], GAL: ['Galletitas, caja x24', 6, 25] };
-const CAMION = { C1: ['Camión 01', 3500, 'Ramiro Paz'], C2: ['Camión 02', 1500, 'Elena Duarte'], C3: ['Utilitario 03', 600, 'Iván Costa'] };
-const UBIC = ['A', 'B', 'C'].flatMap(f => [1, 2, 3, 4, 5, 6].map(n => f + n));
-const nom = p => PROD[p][0], fecha = t => new Date(t).toLocaleDateString('es-AR', { day: 'numeric', month: 'numeric', year: 'numeric' });
-const cuando = t => new Date(t).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+const SRI3 = 'sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu';
+const $ = id => document.getElementById(id), esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CLAVE = 'jvs-logistica-demo-2', DIA = 864e5;
+// nombre, kilos por bulto, mínimo, color de la carga
+const PROD = { YER: ['Yerba 1 kg, caja x10', 11, 120, '#2f7d4f'], ACE: ['Aceite 1,5 l, caja x8', 13, 90, '#c98a12'], AZU: ['Azúcar 1 kg, fardo x10', 10, 60, '#5b6f86'], FID: ['Fideos 500 g, caja x20', 11, 90, '#b4532a'], LEC: ['Leche 1 l, caja x12', 13, 100, '#2b6cb0'], GAL: ['Galletitas, caja x24', 6, 60, '#8a4f7d'] };
+const CAMION = { C1: ['Camión 01', 3500, 'Ramiro Paz', '#14549c', 84210, 90000, 74], C2: ['Camión 02', 1500, 'Elena Duarte', '#b3231b', 61840, 62500, 210], C3: ['Utilitario 03', 600, 'Iván Costa', '#6b3fa0', 38120, 45000, 18], C4: ['Utilitario 04', 600, 'Sol Medina', '#a35400', 22950, 30000, 301] };
+const UBIC = ['A', 'B', 'C'].flatMap(f => [1, 2, 3, 4, 5, 6].flatMap(c => [1, 2, 3].map(n => `${f}-0${c}-${n}`)));
+const GX = [90, 210, 330, 450, 570, 690, 810], GY = [80, 180, 280, 380, 480, 570], BASE = [90, 480], KM = .018, VEL = 34;
+const ZONAS = { 'Villa Norte': [[330, 80], [450, 80], [570, 80], [450, 180]], Centro: [[450, 280], [330, 280], [570, 280], [450, 380]], 'San Marcos': [[690, 180], [810, 80], [810, 180], [690, 280]], 'Puerto Viejo': [[810, 280], [810, 380], [690, 380], [810, 480]], 'Barrio Sur': [[330, 570], [450, 570], [570, 480], [690, 570]] };
+const nom = p => PROD[p][0], simple = p => nom(p).split(', ')[0], col = p => PROD[p][3], fecha = t => new Date(t).toLocaleDateString('es-AR'), cuando = t => new Date(t).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
 const kilos = p => p.items.reduce((a, i) => a + i.c * PROD[i.p][1], 0), kg = n => n.toLocaleString('es-AR') + ' kg', bultos = n => n === 1 ? '1 bulto' : n + ' bultos';
-
 function ejemplo() {
-  const h = Date.now(), L = (lote, p, c, ini, ub, v, d) => ({ lote, p, c, ini, ub, vence: h + v * DIA, t: h - d * DIA });
-  const P = (id, cli, loc, estado, items, extra) => ({ id, cli, loc, estado, items: items.map(([p, c]) => ({ p, c })), lotes: [], t: h - 5 * 36e5, ...extra });
-  const D = { n: { lote: 1009, ped: 508, via: 72 }, lotes: [L('L1001','YER',64,80,'A1',240,9), L('L1002','ACE',48,60,'A2',300,8), L('L1003','LEC',22,60,'A4',12,7), L('L1004','LEC',60,60,'A5',70,2), L('L1005','AZU',18,50,'B1',400,8), L('L1006','FID',55,70,'B3',365,6), L('L1007','GAL',40,40,'C2',150,3)],
-    pedidos: [ P('P507','Almacén Doña Rosa','Villa Norte','nuevo',[['YER',6],['LEC',8]]), P('P506','Autoservicio El Puente','San Marcos','nuevo',[['AZU',24],['ACE',6]]), P('P505','Kiosco La Esquina','Centro','nuevo',[['GAL',5]]),
-      P('P504','Súper Los Tilos','Villa Norte','preparado',[['FID',15],['YER',10]],{ lotes: [{ lote:'L1006', p:'FID', c:15 },{ lote:'L1001', p:'YER', c:10 }] }), P('P503','Despensa Marta','Puerto Viejo','preparado',[['LEC',18]],{ lotes: [{ lote:'L1003', p:'LEC', c:18 }] }),
-      P('P502','Comedor Las Flores','Centro','viaje',[['LEC',20],['ACE',12]],{ via:'V71', lotes: [{ lote:'L1003', p:'LEC', c:20 },{ lote:'L1002', p:'ACE', c:12 }] }), P('P501','Mercadito Sur','Barrio Sur','entregado',[['YER',6],['AZU',32]],{ via:'V71', recibe:'Nora Gil', fin: h - 36e5, lotes: [{ lote:'L1001', p:'YER', c:6 },{ lote:'L1005', p:'AZU', c:32 }] }) ],
-    viajes: [{ id: 'V71', cam: 'C2', peds: ['P501', 'P502'], estado: 'ruta', t: h - 2 * 36e5 }], mov: [] };
+  const h = Date.now(), D = { n: { lote: 1000, ped: 512, via: 73 }, lotes: [], pedidos: [], viajes: [], mov: [] };
+  const L = (p, c, ini, ub, v, d) => D.lotes.push({ lote: 'L' + ++D.n.lote, p, c, ini, ub, vence: h + v * DIA, t: h - d * DIA });
+  L('YER',64,80,'A-01-1',240,9); L('ACE',38,60,'B-01-1',300,8); L('LEC',22,60,'C-01-1',12,7); L('LEC',60,60,'C-02-1',70,2); L('AZU',18,50,'A-04-1',400,8); L('FID',45,70,'B-04-1',365,6); L('GAL',40,40,'C-04-1',150,3);
+  [['YER',80,'A-01-2'],['YER',80,'A-02-1'],['YER',80,'A-02-2'],['YER',80,'A-03-1'],['ACE',60,'B-01-2'],['ACE',60,'B-02-1'],['ACE',60,'B-02-3'],['FID',70,'B-05-1'],['FID',70,'B-05-2'],['FID',70,'B-06-1'],['LEC',60,'C-01-2'],['LEC',60,'C-03-1'],['GAL',40,'C-05-1'],['GAL',40,'C-05-2'],['GAL',40,'C-06-3'],['YER',80,'A-06-3'],['ACE',60,'B-03-2'],['FID',70,'A-05-2']].forEach(([p, c, u], i) => L(p, c, c, u, 120 + i * 13, 1 + i % 6));
+  const P = (id, cli, zona, k, estado, items, x) => D.pedidos.push({ id, cli, zona, xy: ZONAS[zona][k], estado, items: items.map(([p, c]) => ({ p, c })), lotes: [], t: h - 5 * 36e5, ...x }), l = (lote, p, c) => ({ lote, p, c, ub: D.lotes.find(y => y.lote === lote).ub });
+  P('P511','Almacén Doña Rosa','Villa Norte',0,'nuevo',[['YER',16],['LEC',18]]); P('P510','Autoservicio El Puente','San Marcos',0,'nuevo',[['AZU',44],['ACE',16]]); P('P509','Kiosco La Esquina','Centro',1,'nuevo',[['GAL',15]]);
+  P('P508','Súper Los Tilos','Villa Norte',2,'preparado',[['FID',15],['YER',10]],{ lotes: [l('L1006','FID',15), l('L1001','YER',10)] }); P('P507','Despensa Marta','Puerto Viejo',2,'preparado',[['LEC',18]],{ lotes: [l('L1003','LEC',18)] });
+  P('P506','Rotisería El Fogón','San Marcos',2,'viaje',[['ACE',10]],{ via: 'V72', lotes: [l('L1002','ACE',10)] }); P('P505','Minimercado Lucero','Puerto Viejo',1,'viaje',[['FID',10]],{ via: 'V72', lotes: [l('L1006','FID',10)] });
+  P('P504','Comedor Las Flores','Centro',3,'viaje',[['LEC',20],['ACE',12]],{ via: 'V71', lotes: [l('L1003','LEC',20), l('L1002','ACE',12)] }); P('P503','Mercadito Sur','Barrio Sur',0,'entregado',[['YER',6],['AZU',32]],{ via: 'V71', recibe: 'Nora Gil', fin: h - 18e5, lotes: [l('L1001','YER',6), l('L1005','AZU',32)] });
+  D.viajes = [{ id: 'V71', cam: 'C2', peds: ['P503', 'P504'], estado: 'ruta', s: 420, t: h - 36e5 }, { id: 'V72', cam: 'C3', peds: ['P505', 'P506'], estado: 'ruta', s: 60, t: h - 6e5 }];
   const m = (t, tx, ped, lotes) => D.mov.push({ t, tx, ped, lotes });
-  D.lotes.forEach(l => m(l.t, `Ingresaron ${l.ini} bultos de ${nom(l.p)} a ${l.ub}`, '', [l.lote]));
-  D.pedidos.forEach(p => { m(p.t, `Pedido de ${p.cli}`, p.id, []); if (p.lotes.length) m(p.t + 36e5, `Se preparó el pedido de ${p.cli}`, p.id, p.lotes.map(x => x.lote)); if (p.via) m(h - 2 * 36e5, `Salió a reparto en ${CAMION.C2[0]} con ${CAMION.C2[2]}`, p.id, p.lotes.map(x => x.lote)); if (p.fin) m(p.fin, `Entregado a ${p.cli}. Recibió ${p.recibe}`, p.id, p.lotes.map(x => x.lote)); });
-  D.mov.sort((a, b) => b.t - a.t);
-  return D;
+  D.lotes.forEach(x => m(x.t, `Ingresaron ${x.ini} bultos de ${simple(x.p)} a ${x.ub}`, '', [x.lote]));
+  D.pedidos.forEach(p => { const q = p.lotes.map(x => x.lote), v = D.viajes.find(x => x.id === p.via); m(p.t, `Pedido de ${p.cli}`, p.id, []); if (q.length) m(p.t + 36e5, `Se preparó el pedido de ${p.cli}`, p.id, q); if (v) m(v.t, `Salió a reparto en ${CAMION[v.cam][0]} con ${CAMION[v.cam][2]}`, p.id, q); if (p.fin) m(p.fin, `Entregado a ${p.cli}. Recibió ${p.recibe}`, p.id, q); });
+  D.mov.sort((a, b) => b.t - a.t); return D;
 }
-let D; try { D = JSON.parse(localStorage.getItem(CLAVE)); } catch (e) {} if (!D || !D.lotes) D = ejemplo();
-const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(D)); } catch (e) {} };
-const mov = (tx, ped = '', lotes = []) => { D.mov.unshift({ t: Date.now(), tx, ped, lotes }); };
-const stock = p => D.lotes.filter(l => l.p === p).reduce((a, l) => a + l.c, 0), en = e => D.pedidos.filter(p => p.estado === e), ped = id => D.pedidos.find(p => p.id === id);
-const faltan = p => p.items.filter(i => stock(i.p) < i.c).map(i => ({ ...i, f: i.c - stock(i.p) }));
-const items = p => p.items.map(i => `${i.c} de ${esc(nom(i.p).split(', ')[0])}`).join(', ');
-const libre = () => UBIC.find(u => !D.lotes.some(l => l.ub === u && l.c > 0));
+let D; try { D = JSON.parse(localStorage.getItem(CLAVE)); } catch (e) {} if (!D || !Array.isArray(D.lotes) || !Array.isArray(D.viajes)) D = ejemplo();
+const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(D)); } catch (e) {} }, mov = (tx, ped = '', lotes = []) => D.mov.unshift({ t: Date.now(), tx, ped, lotes });
+const stock = p => D.lotes.filter(l => l.p === p).reduce((a, l) => a + l.c, 0), en = e => D.pedidos.filter(p => p.estado === e), ped = id => D.pedidos.find(p => p.id === id), enUb = u => D.lotes.find(l => l.ub === u && l.c > 0), vencePronto = l => l.vence - Date.now() < 20 * DIA;
+const faltan = p => p.items.filter(i => stock(i.p) < i.c).map(i => ({ ...i, f: i.c - stock(i.p) })), items = p => p.items.map(i => `${i.c} de ${esc(simple(i.p))}`).join(', '), libre = p => { const f = UBIC.filter(u => !enUb(u)), z = D.lotes.filter(l => l.p === p && l.c > 0).map(l => l.ub[0])[0]; return f.sort((a, b) => (b[0] === z) - (a[0] === z) || a[5] - b[5])[0]; };
 const avisar = (t, mal) => { $('aviso').innerHTML = t ? `<div class="aviso${mal ? ' mal' : ''}">${esc(t)}</div>` : ''; };
-const opts = (o, f, sel) => Object.keys(o).map(k => `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(f(k))}</option>`).join('');
-const cab = (t, d, x = '') => `<div class="cab"><div><h2>${t}</h2><p>${d}</p></div>${x}</div>`;
-const EST = { nuevo: ['Para preparar', 'c-al'], preparado: ['Preparado', 'c-az'], viaje: ['En camino', 'c-az'], entregado: ['Entregado', 'c-ok'] };
+const cab = (t, d, x = '') => `<div class="cab"><div><h1>${t}</h1><p>${d}</p></div>${x}</div>`, EST = { nuevo: ['Para preparar', 'c-al'], preparado: ['Listo para cargar', 'c-az'], viaje: ['En camino', 'c-az'], entregado: ['Entregado', 'c-ok'] };
 
-let hueco = '', cam = 'C1', marcados = new Set(), busca = 'P501', entrega = '';
+/* ---------- recorridos ---------- */
+const tramo = (a, b) => [a, [b[0], a[1]], b], dist = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
+const ordenar = ids => { let q = [...ids], a = BASE, r = []; while (q.length) { q.sort((x, y) => dist(a, ped(x).xy) - dist(a, ped(y).xy)); a = ped(q[0]).xy; r.push(q.shift()); } return r; };
+function camino(ids) { const pts = [BASE], cum = []; let a = BASE, d = 0; ids.forEach(i => { const b = ped(i).xy; pts.push(...tramo(a, b).slice(1)); d += dist(a, b); cum.push(d); a = b; }); pts.push(...tramo(a, BASE).slice(1)); return { pts, cum, tot: d + dist(a, BASE) }; }
+function punto(pts, s) { for (let i = 1; i < pts.length; i++) { const d = dist(pts[i - 1], pts[i]); if (s <= d && d) return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * s / d, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * s / d, pts[i][0] < pts[i - 1][0]]; s -= d; } return [...pts[pts.length - 1], false]; }
+const enRuta = () => D.viajes.filter(v => v.estado !== 'cerrado'), sig = v => v.peds.findIndex(i => ped(i).estado !== 'entregado');
+function situacion(v) { const c = camino(v.peds), k = sig(v); if (k < 0) return { c, k, t: 'Vuelve al depósito', m: Math.ceil((c.tot - v.s) * KM / 28 * 60) }; const f = c.cum[k] - v.s; return { c, k, llego: f <= .5, t: f <= .5 ? 'En la puerta de ' + ped(v.peds[k]).cli : 'Va a ' + ped(v.peds[k]).cli, m: Math.ceil(f * KM / 28 * 60) }; }
+let ant = performance.now();
+setInterval(() => {
+  const h = performance.now(), dt = Math.min(1, (h - ant) / 1e3); ant = h; let cambio = false;
+  enRuta().forEach(v => { const c = camino(v.peds), k = sig(v), tope = k < 0 ? c.tot : c.cum[k], a = v.s; v.s = Math.min(tope, v.s + VEL * dt); if (a < tope && v.s >= tope) { cambio = true; if (k < 0) { v.estado = 'cerrado'; mov(`${CAMION[v.cam][0]} volvió al depósito`); } } });
+  if (actual === 'En vivo') { if (cambio) { guardar(); pintar(); } else moverMapa(); } else if (cambio) { guardar(); if (actual === 'Viajes') pintar(); }
+}, 60);
+const fondoMapa = () => `<rect width="960" height="640" fill="#e4e9e2"/><path d="M905 0 C860 120 930 210 890 330 S925 520 870 640 H960 V0Z" fill="#b7d3e2"/>${GX.slice(0, -1).map((x, i) => GY.slice(0, -1).map((y, j) => `<rect x="${x + 9}" y="${y + 9}" width="${GX[i + 1] - x - 18}" height="${GY[j + 1] - y - 18}" rx="4" fill="${(i * 3 + j * 5) % 11 === 4 ? '#bfd6b4' : '#f3f5f1'}"/>`).join('')).join('')}<g stroke="#fff" stroke-width="15" stroke-linecap="square">${GX.map(x => `<path d="M${x} 30V610"/>`).join('')}${GY.map(y => `<path d="M40 ${y}H850"/>`).join('')}</g>${[['Villa Norte', 510, 137], ['Centro', 390, 337], ['San Marcos', 750, 137], ['Puerto Viejo', 750, 437], ['Barrio Sur', 510, 532]].map(z => `<text class="zona" x="${z[1]}" y="${z[2]}" text-anchor="middle">${z[0]}</text>`).join('')}`;
+const deposito = `<g transform="translate(${BASE})"><rect x="-26" y="-22" width="52" height="42" rx="5" fill="#0b5d3b" stroke="#fff" stroke-width="3"/><path d="M-15 10V-4L0-13 15-4V10M-7 10V1H7V10" fill="none" stroke="#fff" stroke-width="3"/></g>`;
+const marca = (p, n, c) => `<g transform="translate(${p.xy})"><circle r="15" fill="${p.estado === 'entregado' ? '#0b5d3b' : '#fff'}" stroke="${c}" stroke-width="4"/>${p.estado === 'entregado' ? '<path d="M-6 0l4 5 8-9" fill="none" stroke="#fff" stroke-width="3"/>' : `<text y="6" text-anchor="middle" style="font-size:16px">${n}</text>`}</g>`;
+const rutaSvg = (ids, c, o = 1) => { const k = camino(ids); return `<polyline points="${k.pts.map(p => p.join()).join(' ')}" fill="none" stroke="${c}" stroke-width="6" stroke-linejoin="round" opacity="${o}"/>`; };
+function moverMapa() { enRuta().forEach(v => { const g = $('m' + v.id); if (!g) return; const S = situacion(v), p = punto(S.c.pts, v.s); g.setAttribute('transform', `translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) scale(${p[2] ? -1 : 1} 1)`); $('b' + v.id).style.width = v.s / S.c.tot * 100 + '%'; $('t' + v.id).textContent = S.llego ? S.t : `${S.t}, faltan ${S.m} min`; }); }
+
+let ub = '', cam = 'C1', marcados = new Set(), busca = 'P503', entrega = '', filtro = '', plano = false, tarea = '';
 const V = {
-  Resumen() {
-    const al = [];
-    D.pedidos.filter(p => p.estado === 'nuevo').forEach(p => faltan(p).forEach(f => al.push(['c-mal', `Al pedido ${p.id} le faltan ${bultos(f.f)} de ${nom(f.p).split(', ')[0]}`, 'Ingreso'])));
-    Object.keys(PROD).forEach(p => { if (stock(p) < PROD[p][2]) al.push(['c-al', `Queda poco ${nom(p).split(', ')[0]}: ${bultos(stock(p))}`, 'Ingreso']); });
-    D.lotes.filter(l => l.c > 0 && l.vence - Date.now() < 20 * DIA).forEach(l => al.push(['c-al', `${nom(l.p).split(', ')[0]} en ${l.ub} vence el ${fecha(l.vence)}`, 'Depósito']));
-    const pas = [['Depósito', D.lotes.reduce((a, l) => a + l.c, 0), 'En depósito', 'bultos'], ['Pedidos', en('nuevo').length, 'Para preparar', 'pedidos'], ['Viajes', en('preparado').length, 'Para cargar', 'pedidos'], ['Chofer', en('viaje').length, 'En camino', 'pedidos'], ['Seguimiento', en('entregado').length, 'Entregados', 'pedidos']];
-    return cab('Hoy en la distribuidora', 'Una empresa de ejemplo. Todo lo que hagas acá mueve el resto del sistema.', '<button class="linkb" data-a="reset">Reiniciar la demo</button>') +
-      `<div class="pasos">${pas.map(([v, n, t, u]) => `<button data-v="${v}"><strong>${t}</strong><b>${n}</b><span>${n === 1 ? u.slice(0, -1) : u}</span></button>`).join('')}</div>
-      <div class="cols"><div class="caja"><h3>Últimos movimientos</h3><ul class="lista">${D.mov.slice(0, 8).map(m => `<li><span>${esc(m.tx)}</span><time>${cuando(m.t)}</time></li>`).join('')}</ul></div>
-      <div class="caja"><h3>Para resolver</h3><ul class="lista">${al.map(([c, t, v]) => `<li><span class="est ${c}">${esc(t)}</span><button class="chico" data-v="${v}">Ver</button></li>`).join('') || '<li>No hay nada pendiente.</li>'}</ul></div></div>`;
-  },
-  Ingreso() {
-    const u = libre();
-    return cab('Ingreso de mercadería', 'Al guardar se suma al stock y queda con su lote y su lugar.') +
-      `<div class="cols"><div class="caja"><h3>Últimos ingresos</h3><table class="t"><thead><tr><th>Producto</th><th class="num">Bultos</th><th>Lugar</th><th>Vence</th></tr></thead><tbody>${[...D.lotes].sort((a, b) => b.t - a.t).slice(0, 8).map(l => `<tr><td>${esc(nom(l.p))}<small>Lote ${esc(l.lote)}, ${cuando(l.t)}</small></td><td class="num">${l.ini}</td><td>${l.ub}</td><td>${fecha(l.vence)}</td></tr>`).join('')}</tbody></table></div>
-      <form class="caja" data-f="ingreso"><h3>Cargar un ingreso</h3><div class="campo"><label for="ip">Producto</label><select id="ip">${opts(PROD, nom, 'AZU')}</select></div>
-      <div class="par"><div class="campo"><label for="ic">Bultos</label><input id="ic" type="number" min="1" max="500" value="50" required /></div><div class="campo"><label for="iu">Lugar</label><select id="iu">${UBIC.filter(x => !D.lotes.some(l => l.ub === x && l.c > 0)).map(x => `<option>${x}</option>`).join('')}</select></div></div>
-      <div class="campo"><label for="iv">Vencimiento</label><input id="iv" type="date" required min="${new Date().toLocaleDateString('sv')}" value="${new Date(Date.now() + 365 * DIA).toLocaleDateString('sv')}" /></div>
-      <button class="boton"${u ? '' : ' disabled'}>${u ? 'Guardar ingreso' : 'El depósito está lleno'}</button></form></div>`;
+  'En vivo'() {
+    const r = enRuta(), al = [];
+    en('nuevo').forEach(p => faltan(p).forEach(f => al.push(['c-mal', `Al pedido ${p.id} le faltan ${bultos(f.f)} de ${simple(f.p)}`, 'Ingreso']))); Object.keys(PROD).forEach(p => { if (stock(p) < PROD[p][2]) al.push(['c-al', `Queda poco: ${simple(p)}, ${bultos(stock(p))}`, 'Ingreso']); }); D.lotes.filter(l => l.c > 0 && vencePronto(l)).forEach(l => al.push(['c-al', `${simple(l.p)} en ${l.ub} vence el ${fecha(l.vence)}`, 'Depósito']));
+    return cab('En vivo', 'Dónde está cada camión y qué falta entregar.') + `<div class="tira">${[['Pedidos', en('nuevo').length, 'para preparar'], ['Viajes', en('preparado').length, 'para cargar'], ['Chofer', en('viaje').length, 'en camino'], ['Seguimiento', en('entregado').length, en('entregado').length === 1 ? 'entregado' : 'entregados'], ['Depósito', D.lotes.filter(l => l.c > 0).length, `lugares ocupados de ${UBIC.length}`]].map(([v, n, t]) => `<button data-v="${v}"><b>${n}</b>${t}</button>`).join('')}</div>
+    <div class="cols"><svg class="mapa" viewBox="0 0 960 640" role="img" aria-label="Mapa con los camiones en reparto">${fondoMapa()}${r.map(v => rutaSvg(v.peds, CAMION[v.cam][3], .75)).join('')}${deposito}${r.map(v => v.peds.map((i, n) => marca(ped(i), n + 1, CAMION[v.cam][3])).join('')).join('')}${r.map(v => `<g id="m${v.id}"><path d="M-24-13H8V9H-24zM10-7H18L24 1V9H10z" fill="${CAMION[v.cam][3]}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><circle cx="-14" cy="11" r="5" fill="#17201c" stroke="#fff" stroke-width="2"/><circle cx="14" cy="11" r="5" fill="#17201c" stroke="#fff" stroke-width="2"/></g>`).join('')}</svg>
+    <div class="pila"><div class="caja"><h2>En la calle</h2>${r.map(v => { const S = situacion(v), c = CAMION[v.cam]; return `<div class="viaje"><header><b class="placa" style="background:${c[3]}">${v.cam.slice(1).padStart(2, '0')}</b><b>${c[0]}</b><span class="nota">${c[2]}</span></header><div class="trayecto"><i id="b${v.id}" style="background:${c[3]};width:0"></i>${v.peds.map((i, n) => `<b class="${ped(i).estado === 'entregado' ? 'si' : ''}" style="left:${S.c.cum[n] / S.c.tot * 100}%"></b>`).join('')}</div><p id="t${v.id}">${esc(S.t)}</p>${S.llego ? `<button class="chico" data-e="${v.peds[S.k]}" style="margin-top:.5rem">Entregar</button>` : ''}</div>`; }).join('') || '<p class="nota">Todos los camiones están en el depósito.</p><button class="linkb" data-v="Viajes">Armar un viaje</button>'}</div>
+    <div class="caja"><h2>Para resolver</h2><ul class="lista">${al.map(([c, t, v]) => `<li><span class="est ${c}">${esc(t)}</span><button class="chico" data-v="${v}">Ver</button></li>`).join('') || '<li>No hay nada pendiente.</li>'}</ul></div></div></div>
+    <div class="caja" style="margin-top:1.1rem"><h2>Últimos movimientos</h2><ul class="lista">${D.mov.slice(0, 6).map(m => `<li><span>${esc(m.tx)}</span><time>${cuando(m.t)}</time></li>`).join('')}</ul></div>`;
   },
   Depósito() {
-    const l = D.lotes.find(x => x.ub === hueco && x.c > 0);
-    return cab('Depósito', 'Tocá un lugar para ver qué hay. En amarillo, lo que vence en menos de 20 días.') +
-      `<div class="cols"><div><div class="caja">${['A', 'B', 'C'].map(f => `<div class="rack"><b>${f}</b>${UBIC.filter(u => u[0] === f).map(u => { const x = D.lotes.find(y => y.ub === u && y.c > 0); return `<button class="hueco${x ? ' lleno' : ''}${x && x.vence - Date.now() < 20 * DIA ? ' vence' : ''}${u === hueco ? ' sel' : ''}" data-u="${u}" aria-pressed="${u === hueco}"><b>${u}</b>${x ? `${esc(nom(x.p).split(/,? /)[0])}<br>${x.c}` : 'Libre'}</button>`; }).join('')}</div>`).join('')}</div>
-      <div class="caja" aria-live="polite">${l ? `<h3>${l.ub}: ${esc(nom(l.p))}</h3><p>Quedan ${l.c} de ${l.ini} bultos. Lote ${esc(l.lote)}, vence el ${fecha(l.vence)}.</p><button class="linkb" data-s="${esc(l.lote)}">Ver el recorrido de este lote</button>` : `<p class="nota">${hueco ? hueco + ' está libre.' : 'Elegí un lugar del depósito.'}</p>`}</div></div>
-      <div class="caja"><h3>Stock por producto</h3><table><thead><tr><th>Producto</th><th class="num">Hay</th><th class="num">Mínimo</th></tr></thead><tbody>${Object.keys(PROD).map(p => `<tr><td>${esc(nom(p))}</td><td class="num est ${stock(p) < PROD[p][2] ? 'c-al' : ''}">${stock(p)}</td><td class="num">${PROD[p][2]}</td></tr>`).join('')}</tbody></table></div></div>`;
+    const l = ub && enUb(ub), oc = D.lotes.filter(x => x.c > 0).length;
+    return cab('Depósito', `${oc} de ${UBIC.length} lugares ocupados. Tocá una carga para ver qué es.`, `<button class="chico" data-a="plano" aria-pressed="${plano}">${plano ? 'Ver en 3D' : 'Ver en plano'}</button>`) +
+    `<div class="cols">${plano ? `<div class="caja">${['A', 'B', 'C'].map(f => `<h2>Estantería ${f}</h2><div class="plano">${[3, 2, 1].map(n => [1, 2, 3, 4, 5, 6].map(c => { const u = `${f}-0${c}-${n}`, x = enUb(u), ap = filtro && (!x || x.p !== filtro); return `<button class="${x ? 'lleno' : ''}${u === ub ? ' sel' : ''}" style="${x ? `background:${col(x.p)};` : ''}${ap ? 'opacity:.25' : ''}" data-u="${u}">${u.slice(2)}<br>${x ? x.c : 'libre'}</button>`; }).join('')).join('')}</div>`).join('')}</div>` : `<div class="escena" id="escena"><div class="mandos"><button class="chico" data-a="giraI" aria-label="Girar a la izquierda">↺</button><button class="chico" data-a="giraD" aria-label="Girar a la derecha">↻</button><button class="chico" data-a="cerca" aria-label="Acercar">+</button><button class="chico" data-a="lejos" aria-label="Alejar">−</button></div><div class="cartel" id="cartel" ${tarea ? '' : 'hidden'}>${esc(tarea)}</div></div>`}
+    <div class="pila"><div class="caja" aria-live="polite">${ub ? `<h2>${ub}</h2>${l ? `<p><i class="muestra" style="background:${col(l.p)}"></i>${esc(nom(l.p))}</p><p>Quedan <b>${l.c}</b> de ${l.ini} bultos, ${kg(l.c * PROD[l.p][1])}.</p><p class="${vencePronto(l) ? 'est c-al' : ''}">Vence el ${fecha(l.vence)}</p><button class="linkb" data-s="${esc(l.lote)}">Ver el recorrido del lote ${esc(l.lote)}</button>` : '<p class="nota">Este lugar está libre.</p>'}` : '<h2>Elegí una carga</h2><p class="nota">La letra es la estantería, después van la columna y el nivel.</p>'}</div>
+    <div class="caja"><h2>Stock</h2>${Object.keys(PROD).map(p => `<button class="prodb" data-p="${p}" aria-pressed="${filtro === p}"><span><i class="muestra" style="background:${col(p)}"></i>${esc(simple(p))}</span><span>${stock(p) < PROD[p][2] ? `mínimo ${PROD[p][2]}, ` : ''}<b>${stock(p)}</b></span></button>`).join('')}<p class="nota" style="margin-top:.7rem">Tocá un producto para ver dónde está.</p></div></div></div>`;
+  },
+  Ingreso() {
+    const p = 'AZU', s = libre(p), f = UBIC.filter(x => !enUb(x));
+    return cab('Ingreso', 'Se carga la mercadería y el autoelevador la lleva a su lugar.') + `<div class="cols"><div class="caja"><h2>Últimos ingresos</h2><table class="t"><thead><tr><th>Producto</th><th class="num">Bultos</th><th>Lugar</th><th>Vence</th></tr></thead><tbody>${[...D.lotes].sort((a, b) => b.t - a.t).slice(0, 9).map(l => `<tr><td>${esc(nom(l.p))}<small>Lote ${esc(l.lote)}, ${cuando(l.t)}</small></td><td class="num">${l.ini}</td><td>${l.ub}</td><td>${fecha(l.vence)}</td></tr>`).join('')}</tbody></table></div>
+    <form class="caja" data-f="ingreso"><h2>Nuevo ingreso</h2><div class="campo"><label for="ip">Producto</label><select id="ip">${Object.keys(PROD).map(k => `<option value="${k}"${k === p ? ' selected' : ''}>${esc(nom(k))}</option>`).join('')}</select></div><div class="par"><div class="campo"><label for="ic">Bultos</label><input id="ic" type="number" min="1" max="100" value="60" required></div><div class="campo"><label for="iu">Lugar</label><select id="iu">${f.map(x => `<option${x === s ? ' selected' : ''}>${x}</option>`).join('')}</select></div></div><div class="campo"><label for="iv">Vencimiento</label><input id="iv" type="date" required min="${new Date().toLocaleDateString('sv')}" value="${new Date(Date.now() + 365 * DIA).toLocaleDateString('sv')}"></div><p class="nota" style="margin-bottom:.9rem">El lugar sugerido es el más bajo y cercano al mismo producto.</p><button class="boton"${f.length ? '' : ' disabled'}>${f.length ? 'Guardar y ubicar' : 'El depósito está lleno'}</button></form></div>`;
   },
   Pedidos() {
-    return cab('Pedidos', 'Al preparar, el sistema toma primero lo que vence antes.') +
-      `<div class="cols"><div class="caja"><table class="t"><thead><tr><th>Cliente</th><th>Estado</th><th>Peso</th><th></th></tr></thead><tbody>${D.pedidos.map(p => { const f = p.estado === 'nuevo' ? faltan(p) : []; return `<tr><td>${esc(p.cli)}<small>${p.id}, ${esc(p.loc)}. ${items(p)}</small>${p.nota ? `<small class="c-al">${esc(p.nota)}</small>` : ''}</td><td><span class="est ${f.length ? 'c-mal' : EST[p.estado][1]}">${f.length ? 'Falta stock' : EST[p.estado][0]}</span></td><td>${kg(kilos(p))}</td><td>${p.estado === 'nuevo' ? (f.length ? '<button class="chico" data-v="Ingreso">Reponer</button>' : `<button class="chico" data-a="preparar" data-id="${p.id}">Preparar</button>`) : `<button class="chico" data-s="${p.id}">Seguir</button>`}</td></tr>`; }).join('')}</tbody></table></div>
-      <form class="caja" data-f="pedido"><h3>Pedido nuevo</h3><div class="campo"><label for="pc">Cliente</label><input id="pc" maxlength="50" required autocomplete="off" /></div><div class="campo"><label for="pl">Zona</label><input id="pl" maxlength="40" required autocomplete="off" /></div>
-      <div class="par"><div class="campo"><label for="pp">Producto</label><select id="pp">${opts(PROD, nom)}</select></div><div class="campo"><label for="pn">Bultos</label><input id="pn" type="number" min="1" max="300" value="10" required /></div></div><button class="boton">Cargar pedido</button></form></div>`;
+    return cab('Pedidos', 'Al preparar, se retira primero lo que vence antes.') + `<div class="cols"><div class="caja"><table class="t"><thead><tr><th>Cliente</th><th>Estado</th><th>Peso</th><th></th></tr></thead><tbody>${D.pedidos.map(p => { const f = p.estado === 'nuevo' ? faltan(p) : []; return `<tr><td><b>${esc(p.cli)}</b><small>${p.id}, ${esc(p.zona)}. ${items(p)}</small>${p.nota ? `<small class="c-al">${esc(p.nota)}</small>` : ''}</td><td><span class="est ${f.length ? 'c-mal' : EST[p.estado][1]}">${f.length ? 'Falta stock' : EST[p.estado][0]}</span></td><td>${kg(kilos(p))}</td><td>${p.estado === 'nuevo' ? (f.length ? '<button class="chico" data-v="Ingreso">Reponer</button>' : `<button class="chico" data-a="preparar" data-id="${p.id}">Preparar</button>`) : `<button class="chico" data-s="${p.id}">Seguir</button>`}</td></tr>`; }).join('')}</tbody></table></div>
+    <form class="caja" data-f="pedido"><h2>Pedido nuevo</h2><div class="campo"><label for="pc">Cliente</label><input id="pc" maxlength="40" required autocomplete="off"></div><div class="campo"><label for="pl">Zona</label><select id="pl">${Object.keys(ZONAS).map(z => `<option>${z}</option>`).join('')}</select></div><div class="campo"><label for="pp">Producto</label><select id="pp">${Object.keys(PROD).map(k => `<option value="${k}">${esc(nom(k))}</option>`).join('')}</select></div><div class="campo"><label for="pn">Bultos</label><input id="pn" type="number" min="1" max="250" value="20" required></div><button class="boton">Cargar pedido</button></form></div>`;
   },
   Viajes() {
-    const l = en('preparado'); marcados = new Set([...marcados].filter(i => l.some(p => p.id === i)));
-    const libres = Object.keys(CAMION).filter(c => !D.viajes.some(v => v.cam === c && v.estado === 'ruta')); if (!libres.includes(cam)) cam = libres[0] || '';
-    const w = [...marcados].reduce((a, i) => a + kilos(ped(i)), 0), max = cam ? CAMION[cam][1] : 0, pasa = w > max;
-    return cab('Viajes y flota', 'Elegí el camión y qué pedidos lleva. El sistema controla el peso.') +
-      `<div class="cols"><div class="caja"><h3>Armar un viaje</h3>${cam ? `<div class="campo"><label for="vc">Camión</label><select id="vc">${libres.map(c => `<option value="${c}"${c === cam ? ' selected' : ''}>${CAMION[c][0]}, ${CAMION[c][2]}, hasta ${kg(CAMION[c][1])}</option>`).join('')}</select></div>
-      ${l.map(p => `<label class="elige"><input type="checkbox" value="${p.id}"${marcados.has(p.id) ? ' checked' : ''} /><span>${esc(p.cli)}<small>${esc(p.loc)}. ${items(p)}</small></span><b>${kg(kilos(p))}</b></label>`).join('') || '<p class="nota">No hay pedidos preparados. Preparalos desde Pedidos.</p>'}
-      <div style="margin:1.2rem 0"><b>${kg(w)}</b> de ${kg(max)}<div class="carga${pasa ? ' pasa' : ''}"><i style="width:${Math.min(100, max ? w / max * 100 : 0)}%"></i></div>${pasa ? '<span class="est c-mal">Se pasa del peso. Sacá un pedido o cambiá de camión.</span>' : ''}</div>
-      <button class="boton" data-a="salir"${!w || pasa ? ' disabled' : ''}>Cargar y salir</button>` : '<p class="nota">Todos los camiones están en la calle.</p>'}</div>
-      <div class="caja"><h3>Flota</h3>${Object.keys(CAMION).map(c => { const v = D.viajes.find(x => x.cam === c && x.estado === 'ruta'), n = v ? v.peds.filter(i => ped(i).via === v.id && ped(i).estado === 'entregado').length : 0; return `<div class="viaje"><header><b>${CAMION[c][0]}</b><span class="est ${v ? 'c-az' : 'c-ok'}">${v ? 'En la calle' : 'Disponible'}</span></header><p class="nota">${CAMION[c][2]}, ${kg(CAMION[c][1])}</p>${v ? `<p>${n} de ${v.peds.length} entregas hechas</p><button class="linkb" data-v="Chofer">Ver lo que ve el chofer</button>` : ''}</div>`; }).join('')}</div></div>`;
+    const l = en('preparado'); marcados = new Set([...marcados].filter(i => l.some(p => p.id === i))); const lib = Object.keys(CAMION).filter(c => !enRuta().some(v => v.cam === c)); if (!lib.includes(cam)) cam = lib[0] || '';
+    const ids = ordenar(marcados), w = ids.reduce((a, i) => a + kilos(ped(i)), 0), max = cam ? CAMION[cam][1] : 1, pasa = w > max, c = cam ? CAMION[cam][3] : '#888', k = ids.length ? camino(ids) : null; let x = 60;
+    const gris = ['#14549c', '#b4532a', '#2f7d4f', '#8a4f7d', '#c98a12', '#5b6f86'];
+    return cab('Viajes y flota', 'Elegí el camión y los pedidos. El sistema arma el recorrido y controla el peso.') + `<div class="cols"><div class="pila"><div class="caja">${cam ? `<div class="campo"><label for="vc">Camión</label><select id="vc">${lib.map(q => `<option value="${q}"${q === cam ? ' selected' : ''}>${CAMION[q][0]}, ${CAMION[q][2]}, hasta ${kg(CAMION[q][1])}</option>`).join('')}</select></div>
+    <svg class="camion" viewBox="0 0 760 190" role="img" aria-label="Carga del camión: ${kg(w)} de ${kg(max)}"><path d="M20 168H740" stroke="#93a099" stroke-width="3"/><rect x="54" y="22" width="500" height="118" rx="5" fill="#f1f3f0" stroke="#17201c" stroke-width="4"/>${[...ids].reverse().map(i => { const p = ped(i), a = Math.min(kilos(p) / Math.max(max, w) * 488, 554 - x), n = ids.indexOf(i), r = `<g><rect x="${x + 1}" y="${44}" width="${Math.max(4, a - 3)}" height="92" rx="3" fill="${gris[n % 6]}"/>${a > 34 ? `<text x="${x + a / 2}" y="96" text-anchor="middle" fill="#fff" style="font-size:22px">${n + 1}</text>` : ''}</g>`; x += a; return r; }).join('')}<path d="M566 60H640L690 104V140H566Z" fill="${c}" stroke="#17201c" stroke-width="4" stroke-linejoin="round"/><path d="M618 72H638L668 102H618Z" fill="#dfe9ee"/>${[120, 170, 640].map(q => `<circle cx="${q}" cy="148" r="20" fill="#17201c"/><circle cx="${q}" cy="148" r="8" fill="#cfd6d2"/>`).join('')}${ids.length ? '' : '<text x="304" y="88" text-anchor="middle" fill="#4c5852">Todavía vacío</text>'}</svg>
+    <p><b>${kg(w)}</b> de ${kg(max)}. ${pasa ? '<span class="est c-mal">Se pasa del peso: sacá un pedido o cambiá de camión.</span>' : ids.length > 1 ? 'Lo último en entregarse va al fondo, contra la cabina.' : ''}</p>` : '<p class="nota">Todos los camiones están en la calle.</p>'}
+    ${l.map(p => { const n = ids.indexOf(p.id); return `<label class="elige"><input type="checkbox" value="${p.id}"${n >= 0 ? ' checked' : ''}${cam ? '' : ' disabled'}><span><b>${esc(p.cli)}</b><small>${esc(p.zona)}. ${items(p)}</small></span>${n >= 0 ? `<span style="flex:none" class="nota">entrega ${n + 1}</span>` : ''}<b>${kg(kilos(p))}</b></label>`; }).join('') || '<p class="nota" style="margin-top:.8rem">No hay pedidos listos. Preparalos desde Pedidos.</p>'}<div style="margin-top:1.1rem"><button class="boton" data-a="salir"${!w || pasa || !cam ? ' disabled' : ''}>Cargar y salir</button></div></div></div>
+    <div class="pila"><div><svg class="mapa" viewBox="0 0 960 640" role="img" aria-label="Recorrido propuesto">${fondoMapa()}${k ? rutaSvg(ids, c) : ''}${deposito}${ids.map((i, n) => marca(ped(i), n + 1, c)).join('')}</svg><p class="nota" style="margin-top:.5rem">${k ? `Recorrido de ${(k.tot * KM).toFixed(1).replace('.', ',')} km, unos ${Math.ceil(k.tot * KM / 28 * 60 + ids.length * 8)} minutos con las entregas.` : 'Marcá los pedidos para ver el recorrido.'}</p></div>
+    <div class="caja"><h2>Flota</h2>${Object.keys(CAMION).map(q => { const [n, , ch, co, km, se, vtv] = CAMION[q], f = enRuta().some(v => v.cam === q), a = se - km < 1000 || vtv < 30; return `<div class="viaje"><header><b class="placa" style="background:${co}">${q.slice(1).padStart(2, '0')}</b><b>${n}</b><span class="est ${f ? 'c-az' : 'c-ok'}">${f ? 'En la calle' : 'Disponible'}</span></header><small class="${a ? 'c-al' : ''}">${ch}. Service en ${(se - km).toLocaleString('es-AR')} km, VTV en ${vtv} días</small></div>`; }).join('')}</div></div></div>`;
   },
   Chofer() {
-    const vs = D.viajes.filter(v => v.estado === 'ruta');
-    return `<div class="tel">${cab('Reparto', 'Esta pantalla la usa el chofer en su celular.')}${vs.map(v => `<div class="caja"><h3>${CAMION[v.cam][0]}, ${CAMION[v.cam][2]}</h3><ul class="lista">${v.peds.map(i => { const p = ped(i), ok = p.estado === 'entregado'; return `<li><span><b>${esc(p.cli)}</b><br><span class="nota">${esc(p.loc)}. ${items(p)}</span></span>${ok ? '<span class="est c-ok">Entregado</span>' : `<button class="chico" data-e="${p.id}">Entregar</button>`}</li>`; }).join('')}</ul></div>`).join('') || '<div class="caja"><p>No hay viajes en la calle.</p><button class="linkb" data-v="Viajes">Armar un viaje</button></div>'}
-      ${entrega ? `<form class="caja" data-f="entregar"><h3>Entregar a ${esc(ped(entrega).cli)}</h3><div class="campo"><label for="er">¿Quién recibe?</label><input id="er" maxlength="50" required autocomplete="off" /></div><div class="campo"><label for="firma">Firma</label><canvas class="firma" id="firma" width="800" height="300"></canvas></div><button class="boton">Confirmar entrega</button> <button type="button" class="linkb" data-a="volver" style="display:block;margin-top:.6rem">No se pudo entregar</button></form>` : ''}</div>`;
+    const vs = enRuta().filter(v => sig(v) >= 0), v0 = entrega && vs.find(v => v.peds.includes(entrega)), l = v0 ? [v0] : vs;
+    return cab('Chofer', 'Esto es lo que ve cada chofer en su celular.') + `<div class="tel"><div>${entrega ? `<form class="caja" data-f="entregar"><h2>${esc(ped(entrega).cli)}</h2><p class="nota" style="margin-bottom:.9rem">${items(ped(entrega))}</p><div class="campo"><label for="er">¿Quién recibe?</label><input id="er" maxlength="50" required autocomplete="off"></div><div class="campo"><label for="firma">Firma</label><canvas class="firma" id="firma" width="800" height="330"></canvas></div><button class="boton" style="width:100%">Confirmar entrega</button><button type="button" class="linkb" data-a="volver">No se pudo entregar</button></form>` : l.map(v => { const c = CAMION[v.cam], k = sig(v); return `<div class="caja"><header style="display:flex;gap:.6rem;align-items:center;margin-bottom:.7rem"><b class="placa" style="background:${c[3]}">${v.cam.slice(1).padStart(2, '0')}</b><b>${c[2]}</b></header><svg class="mapa" viewBox="0 0 960 640" aria-hidden="true">${fondoMapa()}${rutaSvg(v.peds, c[3])}${deposito}${v.peds.map((i, n) => marca(ped(i), n + 1, c[3])).join('')}</svg><ul class="lista">${v.peds.map((i, n) => { const p = ped(i), ok = p.estado === 'entregado'; return `<li><span><b>${n + 1}. ${esc(p.cli)}</b><small>${esc(p.zona)}. ${items(p)}</small></span>${ok ? '<span class="est c-ok">Entregado</span>' : n === k ? `<button class="boton" data-e="${i}">Entregar</button>` : '<span class="nota">Después</span>'}</li>`; }).join('')}</ul></div>`; }).join('') || '<div class="caja"><h2>Sin entregas</h2><p class="nota">No hay pedidos en la calle.</p><button class="linkb" data-v="Viajes">Armar un viaje</button></div>'}</div></div>`;
   },
   Seguimiento() {
-    const q = busca.trim().toUpperCase(), p = ped(q), l = D.lotes.find(x => x.lote === q);
-    const ms = D.mov.filter(m => p ? m.ped === q : l ? m.lotes.includes(q) : false).sort((a, b) => a.t - b.t);
-    return cab('Seguimiento', 'Buscá un pedido, por ejemplo P501, o un lote, por ejemplo L1003.') +
-      `<div class="cols"><div class="caja">${p || l ? `<h3>${p ? `Pedido ${p.id}, ${esc(p.cli)}` : `Lote ${l.lote}, ${esc(nom(l.p))}`}</h3><p class="nota" style="margin-bottom:1.2rem">${p ? `${items(p)}. ${EST[p.estado][0]}.` : `Quedan ${l.c} de ${l.ini} bultos en ${l.ub}.`}</p><ol class="linea">${ms.map(m => `<li>${esc(m.tx)}<small>${cuando(m.t)}${p && m.lotes.length ? '. Lotes ' + m.lotes.map(esc).join(', ') : ''}</small></li>`).join('')}</ol>` : '<p>No encontramos ese número.</p>'}</div>
-      <div><form class="caja" data-f="buscar"><div class="campo"><label for="sq">Pedido o lote</label><input id="sq" value="${esc(busca)}" autocomplete="off" /></div><button class="boton">Buscar</button></form>
-      ${l ? `<div class="caja"><h3>Clientes que recibieron este lote</h3><ul class="lista">${D.pedidos.filter(x => x.estado === 'entregado' && x.lotes.some(y => y.lote === q)).map(x => `<li><span>${esc(x.cli)}</span><b>${bultos(x.lotes.filter(y => y.lote === q).reduce((a, y) => a + y.c, 0))}</b></li>`).join('') || '<li>Todavía ninguno.</li>'}</ul></div>` : ''}</div></div>`;
+    const q = busca.trim().toUpperCase(), p = ped(q), l = D.lotes.find(x => x.lote === q), ms = D.mov.filter(m => p ? m.ped === q : l ? m.lotes.includes(q) : false).sort((a, b) => a.t - b.t);
+    return cab('Seguimiento', 'Buscá un pedido, por ejemplo P503, o un lote, por ejemplo L1003.') + `<div class="cols"><div class="caja">${p || l ? `<h2>${p ? `Pedido ${p.id}, ${esc(p.cli)}` : `Lote ${l.lote}, ${esc(nom(l.p))}`}</h2><p class="nota" style="margin-bottom:1.1rem">${p ? `${items(p)}. ${EST[p.estado][0]}.` : `Quedan ${l.c} de ${l.ini} bultos en ${l.ub}.`}</p><ol class="linea">${ms.map(m => `<li>${esc(m.tx)}<small>${cuando(m.t)}${p && m.lotes.length ? '. Lotes ' + m.lotes.map(esc).join(', ') : ''}</small></li>`).join('')}</ol>` : '<p>No encontramos ese número.</p>'}</div>
+    <div class="pila"><form class="caja" data-f="buscar"><div class="campo"><label for="sq">Pedido o lote</label><input id="sq" value="${esc(busca)}" autocomplete="off"></div><button class="boton">Buscar</button></form>${l ? `<div class="caja"><h2>Clientes que recibieron este lote</h2><ul class="lista">${D.pedidos.filter(x => x.estado === 'entregado' && x.lotes.some(y => y.lote === q)).map(x => `<li><span>${esc(x.cli)}</span><b>${bultos(x.lotes.filter(y => y.lote === q).reduce((a, y) => a + y.c, 0))}</b></li>`).join('') || '<li>Todavía ninguno.</li>'}</ul></div>` : ''}</div></div>`;
   }
 };
-let actual = 'Resumen';
-$('vistas').innerHTML = Object.keys(V).map(v => `<button role="tab" data-v="${v}">${v}</button>`).join('');
+let actual = 'En vivo';
 function pintar() {
-  $('vista').innerHTML = V[actual]();
-  document.querySelectorAll('#vistas button').forEach(b => { const s = b.dataset.v === actual; b.setAttribute('aria-selected', s); if (s) b.parentNode.scrollLeft = b.offsetLeft - b.parentNode.offsetLeft - 60; });
-  if ($('firma')) firmar($('firma'));
+  if (G.c && G.c.parentNode) G.c.remove(); $('vista').innerHTML = V[actual](); const n = { Pedidos: en('nuevo').length, Viajes: en('preparado').length, Chofer: en('viaje').length };
+  $('vistas').innerHTML = Object.keys(V).map(v => `<button role="tab" data-v="${v}" aria-selected="${v === actual}">${v}${n[v] ? `<b>${n[v]}</b>` : ''}</button>`).join('');
+  const b = $('vistas').querySelector('[aria-selected=true]'); $('vistas').scrollLeft = b.offsetLeft - $('vistas').offsetLeft - 50;
+  if (actual === 'En vivo') moverMapa(); if ($('escena')) montar(); if ($('firma')) firmar($('firma'));
 }
-function ir(v) { actual = v; entrega = ''; avisar(''); pintar(); scrollTo(0, 0); }
+function ir(v) { actual = v; entrega = ''; if (v !== 'Depósito') ub = ''; avisar(''); pintar(); scrollTo(0, 0); }
 function listo(t, mal) { guardar(); pintar(); avisar(t, mal); if ($('aviso').getBoundingClientRect().top < 60) scrollTo(0, 0); }
 let trazos = 0;
-function firmar(c) {
-  const x = c.getContext('2d'); x.lineWidth = 5; x.lineCap = 'round'; x.strokeStyle = '#141a24'; let on = false; trazos = 0;
-  const pt = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
-  c.onpointerdown = e => { on = true; c.setPointerCapture(e.pointerId); x.beginPath(); x.moveTo(...pt(e)); }; c.onpointermove = e => { if (on) { trazos++; x.lineTo(...pt(e)); x.stroke(); } }; c.onpointerup = c.onpointercancel = () => on = false;
+function firmar(c) { const x = c.getContext('2d'); x.lineWidth = 5; x.lineCap = 'round'; x.strokeStyle = '#17201c'; let on = false; trazos = 0; const pt = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; }; c.onpointerdown = e => { on = true; c.setPointerCapture(e.pointerId); x.beginPath(); x.moveTo(...pt(e)); }; c.onpointermove = e => { if (on) { trazos++; x.lineTo(...pt(e)); x.stroke(); } }; c.onpointerup = c.onpointercancel = () => on = false; }
+
+/* ---------- depósito en 3D ---------- */
+// Estanterías a lo largo de x. Cada columna mide 2,7 m y cada nivel 1,9 m. El pasillo queda delante de cada estantería.
+const G = { giro: .72, alto: .56, lejos: 33, cola: [], oculto: '', carga: {} }, PX = u => (+u.slice(2, 4) - 3.5) * 2.7, PZ = u => 'ABC'.indexOf(u[0]) * 5.2 - 5.2, PY = u => (+u[5] - 1) * 1.9 + .14, CASA = [-11.4, 5.6];
+let pide3 = null;
+const traer3 = () => pide3 = pide3 || new Promise((ok, no) => { if (window.THREE) return ok(); const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'; s.integrity = SRI3; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = no; document.head.append(s); });
+async function montar() {
+  try { await traer3(); if (!G.r) armar3(); } catch (e) { plano = true; G.cola = []; G.oculto = ''; tarea = ''; if (actual === 'Depósito') { pintar(); avisar('Este equipo no puede mostrar el 3D. Te dejamos el depósito en plano.'); } return; }
+  const el = $('escena'); if (!el) return; el.prepend(G.c); medir(); cargas(); dib();
 }
-const cerrar = id => { const v = D.viajes.find(x => x.id === id); if (v.peds.every(i => ped(i).estado === 'entregado')) v.estado = 'cerrado'; };
+function medir() { const el = $('escena'); if (!G.r || !el) return; G.r.setSize(el.clientWidth, el.clientHeight, false); G.cam.aspect = el.clientWidth / el.clientHeight; G.cam.updateProjectionMatrix(); }
+addEventListener('resize', () => { medir(); dib(); });
+function armar3() {
+  const T = THREE, e = new T.Scene(); e.background = new T.Color('#cfd8d2'); e.fog = new T.Fog('#cfd8d2', 40, 85);
+  G.r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); G.r.setPixelRatio(Math.min(2, devicePixelRatio)); G.r.shadowMap.enabled = true; G.r.shadowMap.type = T.PCFSoftShadowMap; G.r.outputEncoding = T.sRGBEncoding; G.c = G.r.domElement; G.c.tabIndex = 0; G.c.setAttribute('role', 'img'); G.c.setAttribute('aria-label', 'Depósito en 3D. Con las flechas se gira. En plano se puede recorrer cada lugar.');
+  G.cam = new T.PerspectiveCamera(38, 1, .1, 200); G.e = e; e.add(new T.HemisphereLight('#ffffff', '#8d9a92', .78)); const s = new T.DirectionalLight('#fff6e0', .85); s.position.set(-12, 22, 16); s.castShadow = true; s.shadow.mapSize.set(2048, 2048); Object.assign(s.shadow.camera, { left: -22, right: 22, top: 18, bottom: -18, far: 60 }); s.shadow.bias = -.0006; e.add(s);
+  const M = (c, o = {}) => new T.MeshLambertMaterial({ color: new T.Color(c).convertSRGBToLinear(), ...o }), B = (w, h, d, m, x, y, z, p = e) => { const k = new T.Mesh(new T.BoxGeometry(w, h, d), m); k.position.set(x, y, z); k.castShadow = k.receiveShadow = true; p.add(k); return k; }; G.M = M; G.B = B;
+  const piso = new T.Mesh(new T.PlaneGeometry(120, 120), M('#c3cac5')); piso.rotation.x = -Math.PI / 2; piso.receiveShadow = true; e.add(piso);
+  const am = M('#f2bd00'), cint = (w, d, x, z) => { const k = new T.Mesh(new T.PlaneGeometry(w, d), am); k.rotation.x = -Math.PI / 2; k.position.set(x, .012, z); e.add(k); };
+  const post = M('#0b5d3b'), viga = M('#e07a10'), pal = M('#a87b45'); G.pal = pal;
+  [-5.2, 0, 5.2].forEach((z, f) => {
+    for (let c = 0; c <= 6; c++) [-.58, .58].forEach(d => B(.12, 5.9, .12, post, (c - 3) * 2.7, 2.95, z + d)); for (let c = 0; c <= 6; c++) [1, 2.9, 4.8].forEach(y => B(.06, .06, 1.1, post, (c - 3) * 2.7, y, z));
+    [1.9, 3.8].forEach(y => [-.58, .58].forEach(d => B(16.2, .14, .09, viga, 0, y, z + d))); cint(17.2, .1, 0, z + .95); cint(17.2, .1, 0, z + 3.45);
+    const k = document.createElement('canvas'); k.width = k.height = 128; const x = k.getContext('2d'); x.fillStyle = '#0b5d3b'; x.fillRect(0, 0, 128, 128); x.strokeStyle = '#fff'; x.lineWidth = 6; x.strokeRect(8, 8, 112, 112); x.fillStyle = '#fff'; x.font = '800 88px Overpass, sans-serif'; x.textAlign = 'center'; x.fillText('ABC'[f], 64, 95); const t = new T.CanvasTexture(k); t.encoding = T.sRGBEncoding; const sp = new T.Sprite(new T.SpriteMaterial({ map: t })); sp.scale.set(1.5, 1.5, 1); sp.position.set(-8.1, 7, z); e.add(sp);
+  });
+  // zona de despacho y camión en el portón
+  [-13.4, -9.6].forEach(x => cint(.1, 7, x, 5.4)); cint(3.9, .1, -11.5, 1.9); cint(3.9, .1, -11.5, 8.9); const bl = M('#cdd4cf'), osc = M('#17201c'); B(2.7, 2.7, 6, bl, -11.5, 2.05, 13.2); B(2.5, 2, 1.7, M('#14549c'), -11.5, 1.6, 17.1); B(2.2, .8, .06, M('#9fb9c6'), -11.5, 2, 17.98); [11.2, 14.6, 17].forEach(z => [-1.3, 1.3].forEach(d => { const k = new T.Mesh(new T.CylinderGeometry(.5, .5, .32, 20), osc); k.rotation.z = Math.PI / 2; k.position.set(-11.5 + d, .5, z); k.castShadow = true; e.add(k); }));
+  // autoelevador: mira hacia -z
+  const a = new T.Group(); G.a = a; e.add(a); const ama = M('#ffc800'); B(1.05, .62, 1.5, ama, 0, .62, .35, a); B(1.05, .5, .5, osc, 0, 1.1, .95, a); B(.6, .12, .55, osc, 0, 1, .25, a); [[-.48, -.35], [.48, -.35], [-.48, .95], [.48, .95]].forEach(([x, z]) => B(.06, 1.25, .06, osc, x, 1.6, z, a)); B(1.08, .07, 1.4, osc, 0, 2.24, .3, a); [-.33, .33].forEach(x => B(.09, 2.5, .12, osc, x, 1.35, -.52, a)); [[-.5, -.2], [.5, -.2], [-.5, .85], [.5, .85]].forEach(([x, z]) => { const k = new T.Mesh(new T.CylinderGeometry(.27, .27, .2, 18), osc); k.rotation.z = Math.PI / 2; k.position.set(x, .27, z); a.add(k); });
+  B(.36, .42, .3, M('#14549c'), 0, 1.28, .28, a); const cab = new T.Mesh(new T.SphereGeometry(.15, 16, 12), M('#d7a27c')); cab.position.set(0, 1.64, .26); a.add(cab); const cas = new T.Mesh(new T.SphereGeometry(.17, 16, 8, 0, 7, 0, 1.5), M('#fff')); cas.position.set(0, 1.67, .26); a.add(cas);
+  G.u = new T.Group(); a.add(G.u); [-.26, .26].forEach(x => B(.11, .05, 1.15, M('#4c5852'), x, .06, -1.15, G.u)); B(.8, .5, .06, osc, 0, .35, -.6, G.u); G.lleva = new T.Group(); G.lleva.position.set(0, .1, -1.25); G.u.add(G.lleva); a.position.set(CASA[0], 0, CASA[1]);
+  G.grupo = new T.Group(); e.add(G.grupo); G.marco = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(2.3, 1.62, 1.35)), new T.LineBasicMaterial({ color: '#17201c' })); e.add(G.marco);
+  let q = null; const c = G.c; c.onpointerdown = v => { q = [v.clientX, v.clientY, G.giro, G.alto, false]; c.setPointerCapture(v.pointerId); }; c.onpointermove = v => { if (!q) return; const x = v.clientX - q[0], y = v.clientY - q[1]; if (Math.hypot(x, y) > 5) q[4] = true; if (q[4]) { G.giro = q[2] - x * .006; if (v.pointerType === 'mouse') G.alto = Math.min(1.35, Math.max(.15, q[3] + y * .005)); dib(); } };
+  c.onpointerup = v => { if (q && !q[4]) { const r = c.getBoundingClientRect(), ray = new T.Raycaster(); ray.setFromCamera({ x: (v.clientX - r.left) / r.width * 2 - 1, y: 1 - (v.clientY - r.top) / r.height * 2 }, G.cam); const h = ray.intersectObjects(G.grupo.children, true)[0]; ub = h ? h.object.parent.userData.u : ''; pintar(); } q = null; }; c.onpointercancel = () => q = null; c.onkeydown = v => { const k = { ArrowLeft: -.15, ArrowRight: .15 }[v.key]; if (k) { v.preventDefault(); G.giro += k; dib(); } };
+}
+function bulto(p, f, tenue) { const g = new THREE.Group(), al = Math.max(1, Math.ceil(f * 3)), m = G.M(col(p), tenue ? { transparent: true, opacity: .13 } : {}), m2 = G.M(col(p), tenue ? { transparent: true, opacity: .13 } : {}); m2.color.multiplyScalar(.8); const pal = tenue ? G.M('#a87b45', { transparent: true, opacity: .13 }) : G.pal; G.B(1.9, .13, 1.1, pal, 0, .065, 0, g); for (let i = 0; i < al; i++) for (let j = 0; j < 3; j++) G.B(.59, .4, 1.02, (i + j) % 2 ? m : m2, (j - 1) * .62, .345 + i * .42, 0, g); if (tenue) g.children.forEach(k => k.castShadow = false); return g; }
+const vaciar = g => { while (g.children.length) { const k = g.children[0]; g.remove(k); k.traverse(o => { if (o.geometry) o.geometry.dispose(); }); } };
+function cargas() { if (!G.r) return; vaciar(G.grupo); D.lotes.forEach(l => { const c = G.carga[l.lote] ?? l.c; if (c <= 0 || l.lote === G.oculto) return; const g = bulto(l.p, c / l.ini, filtro && l.p !== filtro); g.position.set(PX(l.ub), PY(l.ub), PZ(l.ub)); g.userData.u = l.ub; G.grupo.add(g); }); G.marco.visible = !!ub; if (ub) G.marco.position.set(PX(ub), PY(ub) + .78, PZ(ub)); }
+function dib() { if (!G.r || !G.c.parentNode) return; const r = G.lejos * (G.cam.aspect < 1 ? 1.5 : G.cam.aspect < 1.35 ? 1.2 : 1), c = Math.cos(G.alto); G.cam.position.set(-3.4 - Math.sin(G.giro) * r * c, .6 + Math.sin(G.alto) * r, 5 + Math.cos(G.giro) * r * c); G.cam.lookAt(-3.4, .6, 5); G.r.render(G.e, G.cam); }
+// Cada paso: destino, rumbo y altura de las uñas. fin() corre al llegar.
+function viajeAuto(u, alLlegar, conCarga) { const z = PZ(u) + 2.75, x = PX(u), y = PY(u) - .1; return [{ x: -9.2, z: CASA[1], r: -Math.PI / 2 }, { x: -9.2, z, r: PZ(u) + 2.75 < CASA[1] ? 0 : Math.PI }, { x, z, r: -Math.PI / 2 }, { x, z, r: 0, y }, { x, z: PZ(u) + 1.25, r: 0, y, fin: alLlegar }, { x, z, r: 0, y }, { x, z, r: Math.PI / 2, y: 0 }, { x: -9.2, z, r: Math.PI / 2 }, { x: -9.2, z: CASA[1], r: PZ(u) + 2.75 < CASA[1] ? Math.PI : 0 }, { x: CASA[0], z: CASA[1], r: Math.PI / 2, fin: conCarga }]; }
+let andando = false;
+async function andar() {
+  if (andando) return; andando = true; try { await traer3(); if (!G.r) armar3(); } catch (e) { andando = false; G.cola = []; return; }
+  const a = G.a; let p = G.cola[0], t0 = 0, de = null; const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const paso = t => {
+    if (!G.cola.length) { andando = false; G.carga = {}; G.oculto = ''; tarea = ''; const c = $('cartel'); if (c) c.hidden = true; cargas(); dib(); return; }
+    if (G.cola[0] !== p || !de) { p = G.cola[0]; t0 = t; let r = p.r - a.rotation.y; r = Math.atan2(Math.sin(r), Math.cos(r)); de = { x: a.position.x, z: a.position.z, r: a.rotation.y, dr: r, y: G.u.position.y, d: quieto ? 1 : Math.max(120, Math.hypot(p.x - a.position.x, p.z - a.position.z) * 125, Math.abs((p.y ?? G.u.position.y) - G.u.position.y) * 260, Math.abs(r) * 210) }; if (p.txt) { tarea = p.txt; const c = $('cartel'); if (c) { c.hidden = false; c.textContent = tarea; } } }
+    const k = Math.min(1, (t - t0) / de.d), s = k * k * (3 - 2 * k); a.rotation.y = de.r + de.dr * Math.min(1, s * 1.8); a.position.set(de.x + (p.x - de.x) * s, 0, de.z + (p.z - de.z) * s); G.u.position.y = de.y + ((p.y ?? de.y) - de.y) * s; if (k === 1) { if (p.fin) { p.fin(); cargas(); } G.cola.shift(); de = null; } dib(); requestAnimationFrame(paso);
+  }; requestAnimationFrame(paso);
+}
+const lleva = (p, f) => { vaciar(G.lleva); if (p) G.lleva.add(bulto(p, f)); };
+async function animar(pasos, prep) { try { await traer3(); if (!G.r) armar3(); } catch (e) { return; } if (prep) prep(); G.cola.push(...pasos()); cargas(); andar(); }
+
 const A = {
-  reset() { D = ejemplo(); marcados.clear(); hueco = entrega = ''; busca = 'P501'; listo('La demo volvió al principio.'); },
+  reset() { D = ejemplo(); marcados.clear(); G.cola = []; G.carga = {}; G.oculto = ''; if (G.r) { lleva(); G.a.position.set(CASA[0], 0, CASA[1]); G.a.rotation.y = 0; G.u.position.y = 0; } ub = filtro = tarea = ''; busca = 'P503'; ir('En vivo'); listo('La demo volvió al principio.'); },
+  plano() { plano = !plano; pintar(); }, giraI() { G.giro += .4; dib(); }, giraD() { G.giro -= .4; dib(); }, cerca() { G.lejos = Math.max(13, G.lejos - 3); dib(); }, lejos() { G.lejos = Math.min(46, G.lejos + 3); dib(); },
   preparar(id) {
-    const p = ped(id); if (p.estado !== 'nuevo' || faltan(p).length) return;
-    p.lotes = []; p.nota = '';
-    p.items.forEach(i => { let r = i.c; D.lotes.filter(l => l.p === i.p && l.c > 0).sort((a, b) => a.vence - b.vence).forEach(l => { const n = Math.min(r, l.c); if (n) { l.c -= n; r -= n; p.lotes.push({ lote: l.lote, p: i.p, c: n, ub: l.ub }); } }); });
-    p.estado = 'preparado'; mov(`Se preparó el pedido de ${p.cli}`, id, p.lotes.map(x => x.lote));
-    listo(`${p.id} preparado. Retirar: ${p.lotes.map(x => `${x.c} de ${x.ub}`).join(', ')}.`);
+    const p = ped(id); if (p.estado !== 'nuevo' || faltan(p).length) return; p.lotes = []; p.nota = ''; const antes = {};
+    p.items.forEach(i => { let r = i.c; D.lotes.filter(l => l.p === i.p && l.c > 0).sort((a, b) => a.vence - b.vence).forEach(l => { const n = Math.min(r, l.c); if (n) { antes[l.lote] = l.c; l.c -= n; r -= n; p.lotes.push({ lote: l.lote, p: i.p, c: n, ub: l.ub }); } }); });
+    p.estado = 'preparado'; mov(`Se preparó el pedido de ${p.cli}`, id, p.lotes.map(x => x.lote)); actual = 'Depósito'; ub = filtro = ''; listo(`${p.id} preparado. Se retira: ${p.lotes.map(x => `${x.c} de ${x.ub}`).join(', ')}.`);
+    if (!plano) animar(() => p.lotes.flatMap(x => { const l = D.lotes.find(y => y.lote === x.lote), q = viajeAuto(x.ub, () => { G.carga[x.lote] = antes[x.lote] - x.c; lleva(x.p, x.c / l.ini); }, () => lleva()); q[0].txt = `Pedido ${p.id}: retira ${x.c} de ${simple(x.p)} en ${x.ub}`; return q; }), () => Object.assign(G.carga, antes));
   },
   salir() {
-    const ids = [...marcados]; if (!ids.length || !cam || ids.reduce((a, i) => a + kilos(ped(i)), 0) > CAMION[cam][1]) return;
-    const v = { id: 'V' + D.n.via++, cam, peds: ids, estado: 'ruta', t: Date.now() }; D.viajes.push(v);
-    ids.forEach(i => { const p = ped(i); p.estado = 'viaje'; p.via = v.id; mov(`Salió a reparto en ${CAMION[v.cam][0]} con ${CAMION[v.cam][2]}`, i, p.lotes.map(x => x.lote)); });
-    marcados.clear(); listo(`${CAMION[v.cam][0]} salió con ${ids.length === 1 ? '1 pedido' : ids.length + ' pedidos'}.`);
+    const ids = ordenar(marcados); if (!ids.length || !cam || ids.reduce((a, i) => a + kilos(ped(i)), 0) > CAMION[cam][1]) return; const v = { id: 'V' + D.n.via++, cam, peds: ids, estado: 'ruta', s: 0, t: Date.now() }; D.viajes.push(v);
+    ids.forEach(i => { const p = ped(i); p.estado = 'viaje'; p.via = v.id; mov(`Salió a reparto en ${CAMION[v.cam][0]} con ${CAMION[v.cam][2]}`, i, p.lotes.map(x => x.lote)); }); marcados.clear(); actual = 'En vivo'; listo(`${CAMION[v.cam][0]} salió con ${ids.length === 1 ? '1 pedido' : ids.length + ' pedidos'}. Seguilo en el mapa.`);
   },
   volver() {
-    const p = ped(entrega), v = D.viajes.find(x => x.id === p.via), lot = p.lotes.map(x => x.lote);
-    // La mercadería vuelve a su lote; si el lugar ya lo ocupa otro, va al primero libre
-    p.lotes.forEach(x => { const l = D.lotes.find(y => y.lote === x.lote); if (!l.c && D.lotes.some(y => y !== l && y.ub === l.ub && y.c > 0)) l.ub = libre() || l.ub; l.c += x.c; });
-    v.peds = v.peds.filter(i => i !== p.id); if (!v.peds.length) v.estado = 'cerrado'; else cerrar(v.id);
+    const p = ped(entrega), v = D.viajes.find(x => x.id === p.via), lot = p.lotes.map(x => x.lote); p.lotes.forEach(x => { const l = D.lotes.find(y => y.lote === x.lote); if (!l.c && D.lotes.some(y => y !== l && y.ub === l.ub && y.c > 0)) l.ub = libre(l.p) || l.ub; l.c += x.c; });
+    // Si era la única parada pendiente, el camión pega la vuelta desde donde está
+    const pos = punto(camino(v.peds).pts, v.s); v.peds = v.peds.filter(i => i !== p.id); if (!v.peds.length) v.estado = 'cerrado'; else { const c = camino(v.peds); let mejor = 0, d = 1e9; for (let s = 0; s <= c.tot; s += 10) { const q = punto(c.pts, s), e = dist(q, pos); if (e <= d) { d = e; mejor = s; } } const k = sig(v); v.s = k < 0 ? Math.max(mejor, c.cum[c.cum.length - 1]) : Math.min(c.cum[k], Math.max(mejor, k ? c.cum[k - 1] : 0)); }
     Object.assign(p, { estado: 'nuevo', via: '', lotes: [], nota: 'Volvió sin entregar' }); mov(`No se pudo entregar a ${p.cli}. La mercadería volvió al depósito`, p.id, lot); entrega = ''; listo('La mercadería volvió al stock y el pedido quedó para preparar de nuevo.');
   }
 };
 const F = {
   ingreso() {
-    const p = $('ip').value, c = Math.floor(+$('ic').value), ub = $('iu').value, v = new Date($('iv').value + 'T12:00'); if (!(c > 0) || !ub || isNaN(v)) return;
-    const lote = 'L' + ++D.n.lote; D.lotes.push({ lote, p, c, ini: c, ub, vence: +v, t: Date.now() }); mov(`Ingresaron ${bultos(c)} de ${nom(p)} a ${ub}`, '', [lote]); listo(`Guardado con el lote ${lote} en ${ub}.`);
+    const p = $('ip').value, c = Math.floor(+$('ic').value), u = $('iu').value, v = new Date($('iv').value + 'T12:00'); if (!(c > 0) || !u || isNaN(v)) return; const lote = 'L' + ++D.n.lote; D.lotes.push({ lote, p, c, ini: c, ub: u, vence: +v, t: Date.now() }); mov(`Ingresaron ${bultos(c)} de ${simple(p)} a ${u}`, '', [lote]); actual = 'Depósito'; filtro = ''; ub = u; listo(`${bultos(c)} de ${simple(p)} con el lote ${lote}, a ${u}.`);
+    if (!plano) animar(() => { const q = viajeAuto(u, () => { delete G.carga[lote]; lleva(); }); q[0].txt = `Lleva ${bultos(c)} de ${simple(p)} a ${u}`; const f = { x: CASA[0], z: CASA[1], r: 0, fin: () => lleva(p, 1) }; return [f, ...q]; }, () => { G.carga[lote] = 0; });
   },
-  pedido() {
-    const cli = $('pc').value.trim(), loc = $('pl').value.trim(), c = Math.floor(+$('pn').value); if (!cli || !loc || !(c > 0)) return avisar('Completá el cliente y la zona.', true);
-    const p = { id: 'P' + D.n.ped++, cli, loc, estado: 'nuevo', items: [{ p: $('pp').value, c }], lotes: [], t: Date.now() }; D.pedidos.unshift(p); mov(`Pedido de ${cli}`, p.id); listo(`Pedido ${p.id} cargado.`, false);
-  },
-  entregar() {
-    const r = $('er').value.trim(); if (!r) return avisar('Anotá quién recibe.', true); if (!trazos) return avisar('Falta la firma.', true);
-    const p = ped(entrega); Object.assign(p, { estado: 'entregado', recibe: r, fin: Date.now() }); mov(`Entregado a ${p.cli}. Recibió ${r}`, p.id, p.lotes.map(x => x.lote)); cerrar(p.via); entrega = ''; listo(`Entregado a ${p.cli}. En la oficina ya lo ven.`);
-  },
+  pedido() { const cli = $('pc').value.trim(), z = $('pl').value, c = Math.floor(+$('pn').value); if (!cli || !(c > 0)) return avisar('Completá el cliente y los bultos.', true); const l = ZONAS[z], usados = D.pedidos.filter(p => p.estado !== 'entregado').map(p => p.xy.join()), p = { id: 'P' + D.n.ped++, cli, zona: z, xy: l.find(q => !usados.includes(q.join())) || l[D.n.ped % l.length], estado: 'nuevo', items: [{ p: $('pp').value, c }], lotes: [], t: Date.now() }; D.pedidos.unshift(p); mov(`Pedido de ${cli}`, p.id); listo(`Pedido ${p.id} cargado.`); },
+  entregar() { const r = $('er').value.trim(); if (!r) return avisar('Anotá quién recibe.', true); if (!trazos) return avisar('Falta la firma.', true); const p = ped(entrega), v = D.viajes.find(x => x.id === p.via); Object.assign(p, { estado: 'entregado', recibe: r, fin: Date.now() }); v.s = Math.max(v.s, camino(v.peds).cum[v.peds.indexOf(p.id)]); mov(`Entregado a ${p.cli}. Recibió ${r}`, p.id, p.lotes.map(x => x.lote)); entrega = ''; listo(`Entregado a ${p.cli}. En la oficina ya lo ven.`); },
   buscar() { busca = $('sq').value; pintar(); }
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.v) ir(d.v); else if (d.s) { busca = d.s; ir('Seguimiento'); } else if (d.u) { hueco = d.u; pintar(); document.querySelector('.hueco.sel').focus({ preventScroll: true }); } else if (d.e) { entrega = d.e; avisar(''); pintar(); $('er').focus(); } else if (d.a) A[d.a](d.id);
+  if (d.v) ir(d.v); else if (d.s) { busca = d.s; ir('Seguimiento'); } else if (d.u) { ub = d.u; pintar(); } else if (d.p) { filtro = filtro === d.p ? '' : d.p; ub = ''; pintar(); } else if (d.e) { ir('Chofer'); entrega = d.e; pintar(); $('er').focus({ preventScroll: true }); } else if (d.a) A[d.a](d.id);
 });
 document.addEventListener('submit', e => { e.preventDefault(); F[e.target.dataset.f](); });
-document.addEventListener('change', e => { if (e.target.id === 'vc') { cam = e.target.value; pintar(); } else if (e.target.matches('.elige input')) { const v = e.target.value; marcados[e.target.checked ? 'add' : 'delete'](v); pintar(); document.querySelector(`.elige input[value="${v}"]`).focus({ preventScroll: true }); } });
+document.addEventListener('change', e => { const t = e.target; if (t.id === 'vc') { cam = t.value; pintar(); } else if (t.id === 'ip') { const s = libre(t.value); if (s) $('iu').value = s; } else if (t.matches('.elige input')) { const v = t.value; marcados[t.checked ? 'add' : 'delete'](v); pintar(); document.querySelector(`.elige input[value="${v}"]`).focus({ preventScroll: true }); } });
 pintar();
 </script>
 </body>
