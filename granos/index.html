@@ -4,7 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="color-scheme" content="only light">
 <meta name="darkreader-lock">
-<style>:root{color-scheme:only light}</style>
+<style>:root{color-scheme:only light}  @media (max-width: 760px) { .campo-v:has(#mapa) { aspect-ratio: auto; } .campo-v #mapa { width: 152%; margin-left: -29%; max-width: none; } }
+</style>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Control de granos: cada camión, del lote al cobro | JV Systems</title>
 <meta name="description" content="Probá la demo: cosecha en vivo, carga de camiones desde el celular, ticket de balanza, kilos que faltan, descuentos, liquidaciones, cobros y fletes." />
@@ -34,7 +35,7 @@
   label { display: block; font-weight: 600; margin-bottom: .25rem; } .campo { margin-bottom: .9rem; } .par { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; } input:not([type=checkbox]), select { width: 100%; min-height: 48px; border: 1px solid #8c98a5; border-radius: 4px; background: #fff; padding: .5rem .7rem; }
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } th { text-align: left; color: var(--gris); font-weight: 600; font-size: .95rem; padding: .4rem .7rem .4rem 0; border-bottom: 2px solid var(--tinta); vertical-align: bottom; } td { padding: .6rem .7rem .6rem 0; border-bottom: 1px solid var(--suave); } .num { text-align: right; white-space: nowrap; } .num + :is(td, th):not(.num) { padding-left: 1.4rem; } small { display: block; color: var(--gris); font-size: .93rem; } tbody tr[data-c] { cursor: pointer; } tbody tr[data-c]:hover { background: #f5f7f9; }
   /* cosecha */
-  .campo-v { position: relative; border-radius: 4px; overflow: hidden; background: #8d9b5e; } .campo-v canvas { display: block; width: 100%; height: auto; } .parte { position: absolute; left: .9rem; bottom: .9rem; background: #fff; border-radius: 4px; padding: .7rem 1rem; max-width: 24rem; } .parte b { display: block; } .parte.frena { background: var(--maiz); }
+  .campo-v { position: relative; border-radius: 4px; overflow: hidden; background: #5f6f45; aspect-ratio: 1200/690; } .campo-v canvas { display: block; width: 100%; height: auto; } .parte { position: absolute; left: .9rem; bottom: .9rem; background: #fff; border-radius: 4px; padding: .7rem 1rem; max-width: 24rem; } .parte b { display: block; } .parte.frena { background: var(--maiz); }
   .lote { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--suave); text-align: left; padding: .7rem 0; } .lote:last-child { border: 0; } .lote:hover b { text-decoration: underline; } .lote span { display: flex; justify-content: space-between; gap: .8rem; } .avance { display: block; height: 7px; background: var(--suave); margin: .4rem 0 .3rem; border-radius: 2px; overflow: hidden; } .avance i { display: block; height: 100%; background: var(--maiz); }
   .cuatro { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; } .cuatro > div { padding: 0 1.2rem; border-left: 1px solid var(--linea); } .cuatro > div:first-child { padding-left: 0; border: 0; } .cuatro .n { font-size: 1.75rem; display: block; }
   /* kilos */
@@ -42,7 +43,7 @@
   .grilla { overflow-x: auto; } .grilla table { min-width: 860px; table-layout: fixed; } .grilla th:first-child { width: 178px; } .grilla th, .grilla td { border: 0; padding: 2px; } .grilla th[scope=col] { text-align: center; font-size: .9rem; color: var(--gris); } .grilla th[scope=row] { color: var(--tinta); font-size: 1rem; } .grilla th small { font-weight: 400; } .grilla .cel { width: 100%; height: 42px; border: 0; border-radius: 3px; background: #a9c9b2; color: #0d3b1e; font-weight: 700; padding: 0; display: grid; place-items: center; font-size: .95rem; } .cel.p { background: #e3e7eb; color: #5b6673; } .cel.m { background: var(--mal); color: #fff; } .cel.r { background: var(--maiz); color: var(--tinta); } .cel:hover { box-shadow: inset 0 0 0 2px var(--tinta); }
   .claves { display: flex; flex-wrap: wrap; gap: .4rem 1.3rem; margin-top: .9rem; color: var(--gris); } .claves span { display: flex; gap: .45rem; align-items: center; } .claves .cel { width: 26px; height: 24px; border-radius: 3px; background: #a9c9b2; color: #0d3b1e; display: grid; place-items: center; font-weight: 700; font-size: .85rem; } .claves .cel.p { background: #e3e7eb; color: #5b6673; } .claves .cel.m { background: var(--mal); color: #fff; } .claves .cel.r { background: var(--maiz); color: var(--tinta); }
   /* ficha */
-  .ra { position: relative; height: clamp(440px, 72vh, 760px); border-radius: 4px; overflow: hidden; background: #b8c9d4; } .ra canvas, .ra video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; } .ra canvas { cursor: grab; z-index: 1; } .ra-c, .ra::after { z-index: 2; } .ra-m, .espera { z-index: 3; } .ra video { object-fit: cover; } .ra::after { content: ''; position: absolute; inset: 16px; pointer-events: none; background: linear-gradient(#fff,#fff) 0 0/34px 3px, linear-gradient(#fff,#fff) 0 0/3px 34px, linear-gradient(#fff,#fff) 100% 0/34px 3px, linear-gradient(#fff,#fff) 100% 0/3px 34px, linear-gradient(#fff,#fff) 0 100%/34px 3px, linear-gradient(#fff,#fff) 0 100%/3px 34px, linear-gradient(#fff,#fff) 100% 100%/34px 3px, linear-gradient(#fff,#fff) 100% 100%/3px 34px; background-repeat: no-repeat; }
+  .ra { position: relative; height: clamp(440px, 72vh, 760px); border-radius: 4px; overflow: hidden; background: #b8c9d4; } .ra canvas, .ra video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; } .ra canvas { cursor: grab; z-index: 1; } .ra-c, .ra::after { z-index: 2; } .ra-m, .espera { z-index: 3; } .ra video { object-fit: cover; } .ra.xr { background: none; } .ra.xr canvas, .ra.xr video, .ra.xr::after { display: none; } .ra.xr .espera { inset: 1.5rem auto auto 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 2rem); background: #fff; border-radius: 4px; padding: .6rem 1rem; } .ra::after { content: ''; position: absolute; inset: 16px; pointer-events: none; background: linear-gradient(#fff,#fff) 0 0/34px 3px, linear-gradient(#fff,#fff) 0 0/3px 34px, linear-gradient(#fff,#fff) 100% 0/34px 3px, linear-gradient(#fff,#fff) 100% 0/3px 34px, linear-gradient(#fff,#fff) 0 100%/34px 3px, linear-gradient(#fff,#fff) 0 100%/3px 34px, linear-gradient(#fff,#fff) 100% 100%/34px 3px, linear-gradient(#fff,#fff) 100% 100%/3px 34px; background-repeat: no-repeat; }
   .ra-c { position: absolute; left: 0; top: 0; pointer-events: none; background: #fff; border-radius: 4px; padding: .6rem .9rem .65rem; width: max-content; max-width: 270px; line-height: 1.3; box-shadow: 0 3px 14px rgba(15,25,35,.3); } .ra-c::after { content: ''; position: absolute; left: 50%; top: 100%; width: 3px; height: 26px; margin-left: -1.5px; background: #fff; } .ra-c .n { font-size: 1.55rem; display: block; } .ra-c .avance { margin: .4rem 0 .35rem; }
   .ra-m { position: absolute; left: 50%; bottom: 1.5rem; transform: translateX(-50%); display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; width: calc(100% - 3.4rem); } .espera { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 600; } 
   dialog { border: 0; border-radius: 6px; padding: 0; margin: auto; width: min(680px, calc(100vw - 1.6rem)); max-height: calc(100vh - 2rem); color: var(--tinta); } dialog::backdrop { background: rgba(12,20,30,.6); } .fh { background: var(--azul); color: #fff; padding: 1rem 1.3rem; display: flex; gap: 1rem; align-items: center; } .fh img { width: 92px; height: auto; } .fh button { margin-left: auto; background: none; border: 0; color: #fff; font-size: 1.7rem; width: 44px; height: 44px; } .fh p { color: #dbe4ee; } .fb { padding: 1.2rem 1.3rem 1.4rem; }
@@ -76,11 +77,11 @@ const GRANO = { soja: ['Soja', 13.5, 1], maiz: ['Maíz', 14.5, 1] }, TOL = .005;
 const DEST = { cru: ['Acopio El Cruce', 24, 9800], rio: ['Terminal Río Norte', 148, 27500] }; // nombre, km, tarifa por tonelada
 const TRANS = ['Fletes Arroyo', 'Transporte Quiroga', 'Hermanos Leiva'];
 const LOTE = {
-  2: { n: 'La Tapera', g: 'maiz', ha: 48, p: 1, pts: [[60, 335], [482, 318], [474, 610], [82, 622]] },
-  4: { n: 'La Loma', g: 'soja', ha: 86, p: 1, pts: [[56, 62], [470, 42], [486, 276], [66, 296]] },
-  7: { n: 'El Bajo', g: 'soja', ha: 64, r: 3080, pts: [[540, 42], [872, 60], [866, 292], [540, 276]] },
-  5: { n: 'El Monte', g: 'soja', ha: 40, r: 3000, p: 0, pts: [[540, 322], [800, 336], [792, 560], [540, 604]] },
-  9: { n: 'El Molino', g: 'maiz', ha: 55, r: 8100, p: 0, pts: [[912, 66], [1150, 88], [1142, 408], [904, 392]] } };
+  2: { n: 'La Tapera', g: 'maiz', ha: 48, p: 1, pts: [[452, 5], [802, 5], [803, 228], [452, 228]] },
+  4: { n: 'La Loma', g: 'soja', ha: 86, p: 1, pts: [[231, 9], [436, 9], [437, 683], [219, 683]] },
+  7: { n: 'El Bajo', g: 'soja', ha: 64, r: 3080, pts: [[452, 236], [803, 236], [804, 683], [452, 683]] },
+  5: { n: 'El Monte', g: 'soja', ha: 40, r: 3000, p: 0, pts: [[808, 180], [1134, 178], [1138, 252], [1158, 254], [1158, 350], [808, 352]] },
+  9: { n: 'El Molino', g: 'maiz', ha: 55, r: 8100, p: 0, pts: [[808, 360], [984, 360], [984, 687], [808, 687]] } };
 const inicio = () => {
   let s = 41; const az = (a, b) => { s = s * 16807 % 2147483647; return a + (b - a) * s / 2147483647; };
   const CH = [['Raúl Medina', 'AC 418 RT'], ['Nelson Ibarra', 'AE 730 KP'], ['Daniel Sosa', 'AB 962 GN'], ['Oscar Franco', 'AF 157 LD'], ['Mario Ríos', 'AD 304 JM'], ['Luis Vera', 'AA 885 QS']];
@@ -116,13 +117,13 @@ const cab = (t, p, x = '') => `<div class="cab"><div><h1>${t}</h1><p>${p}</p></d
 const VISTAS = {
   Cosecha() {
     return cab('Cosecha en vivo', 'Jueves 16 de abril. Qué se está cosechando, qué salió y cuántos camiones hacen falta.', '<button class="boton" data-v="Celular">Cargar un camión</button>') + `
-    <div class="cols"><div class="pila"><div class="campo-v"><canvas id="mapa" width="1200" height="690" role="img" aria-label="Vista aérea del campo con la cosechadora trabajando en el lote 7"></canvas><div class="parte" id="parte"></div></div>
+    <div class="cols"><div class="pila"><div class="campo-v"><canvas id="mapa" width="1800" height="1035" role="img" aria-label="Vista aérea del campo con la cosechadora trabajando en el lote 7"></canvas><div class="parte" id="parte"></div></div>
       <div class="caja" id="lote"></div></div>
     <div class="pila"><div class="caja"><h2>Lotes</h2>${Object.keys(LOTE).map(k => `<button class="lote" data-l="${k}"><span><b>Lote ${k}, ${LOTE[k].n}</b><b id="pc${k}"></b></span><i class="avance"><i id="av${k}"></i></i><small>${GRANO[LOTE[k].g][0]}, ${LOTE[k].ha} ha</small></button>`).join('')}</div>
     <div class="caja"><h2>Para resolver</h2><p><b class="mal">${alarmas().length} avisos</b> en los camiones ya entregados.</p><button class="linkb" data-v="Kilos">Ver dónde faltan kilos</button></div></div></div>`;
   },
   Campo() {
-    return cab('El lote en realidad aumentada', 'Apuntás con el celular y cada cosa te muestra sus datos. Arrastrá para mirar alrededor.', '<button class="boton" data-a="camara">Usar la cámara del celular</button>') + `<div class="ra" id="ra"><video id="rav" playsinline muted hidden></video><p class="espera" id="rae">Preparando el campo...</p><div class="ra-m" id="ram"></div></div><p class="nota sep">El campo, las máquinas y los datos son de ejemplo. Con la cámara, el camión aparece donde estés; la imagen no se graba ni sale de tu teléfono.</p>`;
+    return cab('El lote en realidad aumentada', 'Apuntás con el celular y cada cosa te muestra sus datos. Arrastrá para mirar alrededor.', '<button class="boton" data-a="camara">Usar la cámara del celular</button>') + `<div class="ra" id="ra"><video id="rav" playsinline muted hidden></video><p class="espera" id="rae">Preparando el campo...</p><div class="ra-m" id="ram"></div></div><p class="nota sep">El campo, las máquinas y los datos son de ejemplo. Con la cámara, el camión aparece donde estés; la imagen no se graba ni sale de tu teléfono. Camión 3D: <a href="https://vinish.dev/free-3d-models/" target="_blank" rel="noopener">Grain Hopper Semi, vinish.dev</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>, con cambios.</p>`;
   },
   Kilos() {
     const l = cams(), m = l.map(c => [c, mirar(c)]), fa = sum(m, x => x[1].falta), de = sum(m, x => x[1].demas), ta = m.filter(x => x[1].tarde), ve = D.liq.filter(q => !q.cob && q.vence < HOY), mon = q => sum(l.filter(c => c.liq === q.id), c => neto(c) * con(c).pr / 1000), nf = m.filter(x => x[1].falta).length, nd = m.filter(x => x[1].demas).length;
@@ -180,65 +181,44 @@ function ficha(n) {
 }
 
 // ── Realidad aumentada: la escena está en campo3d.js y se carga solo al abrir esta parte
-let campo = null, pide3, conCam = false, real = false;
+const EX = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/'; let campo = null, pide3, conCam = false, real = false, enXR = false;
 const traer = (u, i) => new Promise((ok, no) => { const e = document.createElement('script'); e.src = u; if (i) { e.integrity = i; e.crossOrigin = 'anonymous'; } e.onload = ok; e.onerror = no; document.head.append(e); });
-const botones = () => { $('ram').innerHTML = conCam ? `<button class="chico" data-ta="${real ? '' : 1}">${real ? 'Verlo en maqueta' : 'Verlo en tamaño real'}</button><button class="chico" data-a="sincam">Volver al campo</button>` : [['camion', 'Camión'], ['cosechadora', 'Cosechadora'], ['silobolsas', 'Silobolsas']].map(b => `<button class="chico" data-m="${b[0]}">${b[1]}</button>`).join(''); };
+const botones = () => { $('ram').innerHTML = conCam ? `<button class="chico" data-ta="${real ? '' : 1}">${real ? 'Verlo en maqueta' : 'Verlo en tamaño real'}</button>${enXR ? '<button class="chico" data-a="girar">Girar</button><button class="chico" data-a="mover">Moverlo</button>' : ''}<button class="chico" data-a="sincam">Volver al campo</button>` : [['camion', 'Camión'], ['cosechadora', 'Cosechadora'], ['silobolsas', 'Silobolsas']].map(b => `<button class="chico" data-m="${b[0]}">${b[1]}</button>`).join(''); };
 async function armarCampo() {
-  conCam = real = false; try { await (pide3 = pide3 || traer('https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js', 'sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu').then(() => traer('campo3d.js?v=3'))); if (vista !== 'Campo' || campo) return;
-    campo = campo3d($('ra'), { pat: 'AG 226 VB', carteles: [
+  conCam = real = false; try { await (pide3 = pide3 || traer('https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js', 'sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu').then(() => Promise.all([traer(EX + 'GLTFLoader.js', 'sha384-fljlqkjWlmSFjkESkQvm77heIZpoWmXEOzlCA7kOpGUH+95Zk0yGfQieWM2q136E'), traer(EX + 'RGBELoader.js', 'sha384-brr1wFCScwAi+SbB5QEzZ6kd5yjKCrFmRuUqxbw0XQSElYZz7XPg9+lVO8jdV0yX')])).then(() => traer('campo3d.js?v=6'))); if (vista !== 'Campo' || campo) return;
+    const caja = $('ra'), c = await campo3d(caja, { pat: 'AG 226 VB', resumen: q => [`Camión ${D.cam.length + 1}, Gustavo Paz`, kg(14200 + Math.round(q * 1540) * 10)], carteles: [
       { id: 'camion', html: q => `<b>Camión ${D.cam.length + 1}, Gustavo Paz</b><span class="n">${kg(14200 + Math.round(q * 1540) * 10)}</span><span class="avance"><i style="width:${(14200 + q * 15400) / 296}%"></i></span>${q >= 1 ? 'Listo para salir a' : 'Cargando para'} ${DEST.cru[0]}` },
       { id: 'cosechadora', html: () => `<b>Lote 7, El Bajo</b><span class="n">${(LOTE[7].r / 100).toLocaleString('es-AR')} qq/ha</span>Humedad 14,1 %. Van ${Math.floor(D.p7 * LOTE[7].ha)} de ${LOTE[7].ha} ha` },
-      { id: 'silobolsas', html: () => '<b>Silobolsa 3, soja</b><span class="n">186 t</span>Humedad 13,2 %. Cerrada el 2/4' }] }); $('rae').remove(); botones();
+      { id: 'silobolsas', html: () => '<b>Silobolsa 3, soja</b><span class="n">186 t</span>Humedad 13,2 %. Cerrada el 2/4' }] }); if (!caja.isConnected) return c.fin(); campo = c; $('rae').hidden = true; botones();
   } catch (e) { pide3 = null; if ($('rae')) $('rae').textContent = 'No se pudo cargar el 3D. Revisá la conexión o probá en otro navegador.'; console.error(e); }
 }
 
-// ── Vista aérea: el fondo se dibuja una vez; encima van la máquina, la tolva y los camiones
-let cuadro, fondo, foto; const quieto = matchMedia('(prefers-reduced-motion: reduce)');
-const COL = { soja: ['#b08a45', '#a47e3b', '#d8c391'], maiz: ['#c5a24a', '#b18d38', '#dccd9d'], verde: ['#7f9148', '#73863f', '#d8c391'] };
+// ── Vista aérea: foto real (USGS, dominio público) con los lotes coloreados según el estado; encima van las máquinas
+let cuadro; const quieto = matchMedia('(prefers-reduced-motion: reduce)');
 const camino = (x, p) => { x.beginPath(); p.forEach((q, i) => i ? x.lineTo(...q) : x.moveTo(...q)); };
-function trama(x, k, y0, y1, lista) { // surcos del cultivo, o rastrojo si ya pasó la máquina
-  const L = LOTE[k], C = COL[L.g]; let s = k * 97 + 5; const az = () => (s = s * 16807 % 2147483647) / 2147483647;
-  x.save(); camino(x, L.pts); x.closePath(); x.clip(); x.beginPath(); x.rect(0, y0, 1200, y1 - y0); x.clip(); x.fillStyle = lista ? C[2] : C[0]; x.fillRect(0, 0, 1200, 690);
-  for (let y = 30; y < 640; y += lista ? 12 : 4) { x.fillStyle = lista ? (y / 12 & 1 ? '#cdb780' : '#e2d2a4') : C[1]; x.globalAlpha = lista ? .6 : .55; x.fillRect(0, y, 1200, lista ? 5 : 1.6); }
-  for (let i = 0; i < 420; i++) { const px = az() * 1200, py = 30 + az() * 600, r = 3 + az() * 26; x.globalAlpha = .035; x.fillStyle = az() > .5 ? '#fff' : '#3c2c0c'; x.beginPath(); x.ellipse(px, py, r * 2, r, 0, 0, 7); x.fill(); }
-  x.restore();
-}
-function arbol(x, a, b, r, i) { x.fillStyle = 'rgba(20,28,12,.35)'; x.beginPath(); x.arc(a + r * .45, b + r * .5, r, 0, 7); x.fill(); x.fillStyle = ['#3d5a2a', '#47682f', '#34502a'][i % 3]; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); x.fillStyle = 'rgba(160,190,100,.28)'; x.beginPath(); x.arc(a - r * .3, b - r * .3, r * .5, 0, 7); x.fill(); }
+const FOTO = {}; const foto$ = (k, u) => FOTO[k] = FOTO[k] || Object.assign(new Image(), { src: 'm/' + u, onload: () => { if (quieto.matches && vista === 'Cosecha') dibujar(performance.now()); } }), lista = k => FOTO[k] && FOTO[k].complete && FOTO[k].naturalWidth;
 function armarMapa() {
-  fondo = document.createElement('canvas'); fondo.width = 1200; fondo.height = 690; const x = fondo.getContext('2d'); let s = 77; const az = () => (s = s * 16807 % 2147483647) / 2147483647;
-  x.fillStyle = '#8d9b5e'; x.fillRect(0, 0, 1200, 690); for (let i = 0; i < 1500; i++) { x.globalAlpha = .1; x.fillStyle = az() > .5 ? '#5f7038' : '#b9bd84'; x.beginPath(); x.arc(az() * 1200, az() * 690, 2 + az() * 13, 0, 7); x.fill(); } x.globalAlpha = 1;
-  // caminos de tierra y ruta
-  x.lineJoin = 'round'; for (const [w, c] of [[17, '#a98f63'], [12, '#cbb486']]) { x.lineWidth = w; x.strokeStyle = c; camino(x, [[0, 312], [512, 300], [884, 312], [886, 432], [1200, 440]]); x.stroke(); camino(x, [[512, 0], [512, 662]]); x.stroke(); camino(x, [[886, 0], [886, 662]]); x.stroke(); }
-  x.fillStyle = '#6b6f70'; x.fillRect(0, 648, 1200, 28); x.fillStyle = '#f1efe2'; for (let i = 0; i < 1200; i += 44) x.fillRect(i, 661, 24, 2.5);
-  for (const k in LOTE) { trama(x, k, 0, 690, avance(k) === 1); camino(x, LOTE[k].pts); x.closePath(); x.strokeStyle = 'rgba(70,80,35,.65)'; x.lineWidth = 3; x.stroke(); }
-  // casco: galpón, silos, silobolsas, tanque y monte
-  const som = f => { x.save(); x.shadowColor = 'rgba(20,28,12,.5)'; x.shadowBlur = 5; x.shadowOffsetX = 6; x.shadowOffsetY = 7; f(); x.restore(); };
-  som(() => { x.fillStyle = '#b9c2c7'; x.fillRect(930, 478, 96, 50); }); x.fillStyle = '#98a4aa'; x.fillRect(930, 503, 96, 25); som(() => { x.fillStyle = '#a8553c'; x.fillRect(1060, 486, 46, 36); }); x.fillStyle = '#8d432e'; x.fillRect(1060, 504, 46, 18);
-  [[950, 566], [986, 566], [1022, 566]].forEach(p => { som(() => { x.fillStyle = '#d6dbdd'; x.beginPath(); x.arc(...p, 15, 0, 7); x.fill(); }); x.strokeStyle = '#9aa4a8'; x.lineWidth = 1.5; for (let a = 0; a < 6.3; a += .79) { x.beginPath(); x.moveTo(...p); x.lineTo(p[0] + 15 * Math.cos(a), p[1] + 15 * Math.sin(a)); x.stroke(); } });
-  [[0, 0], [0, 17], [0, 34]].forEach(([a, b]) => som(() => { x.fillStyle = '#f4f5f2'; x.beginPath(); x.roundRect(560 + a, 616 - b * 0 + b * .7, 190, 8, 4); x.fill(); }));
-  som(() => { x.fillStyle = '#5e8a98'; x.beginPath(); x.arc(1124, 560, 15, 0, 7); x.fill(); }); x.strokeStyle = '#c9cfcc'; x.lineWidth = 3; x.stroke();
-  for (let i = 0; i < 34; i++) arbol(x, 1066 + az() * 112, 578 + az() * 52, 7 + az() * 8, i); for (let i = 0; i < 26; i++) arbol(x, 916 + i * 9.6, 460 + az() * 6, 5 + az() * 4, i); for (let i = 0; i < 17; i++) arbol(x, 818 + az() * 48, 350 + i * 14, 6 + az() * 7, i); for (let i = 0; i < 24; i++) arbol(x, 26 + az() * 12, 60 + i * 24, 5 + az() * 5, i);
-  fondo.hecho = 0; foto = foto || Object.assign(new Image(), { src: '../logistica/camion.webp' }); if (!foto.complete) foto.onload = () => vista === 'Cosecha' && dibujar(performance.now());
+  foto$('campo', 'aereo.jpg?v=2'); foto$('lote7', 'aereo_7.jpg?v=2'); foto$('camion', 'camion_arriba.webp'); foto$('cose', 'cosechadora_arriba.webp');
   loteFicha(); numeros(); cancelAnimationFrame(cuadro); antes = performance.now(); dibujar(antes);
 }
 let antes = 0, tn = 0;
 function dibujar(t) {
-  const c = $('mapa'); if (!c) return; const x = c.getContext('2d'), dt = Math.min(.1, (t - antes) / 1000); antes = t;
-  const frena = enTolva() >= TOPE || D.p7 >= 1; if (!frena && !quieto.matches) D.p7 = Math.min(1, D.p7 + dt * .0032);
-  const L = LOTE[7], y0 = 46, alto = 246, filas = 20, fy = alto / filas, f = Math.min(filas - .001, D.p7 * filas), i = Math.floor(f), av = f - i, der = i % 2 === 0, yy = y0 + i * fy;
-  if (fondo.hecho !== i || !fondo.ini) { fondo.ini = 1; fondo.hecho = i; const g = fondo.getContext('2d'); trama(g, 7, 0, yy, true); }
-  x.drawImage(fondo, 0, 0); const mx = der ? 548 + av * 312 : 860 - av * 312, my = yy + fy / 2;
-  x.save(); camino(x, L.pts); x.closePath(); x.clip(); x.fillStyle = '#dccb9b'; der ? x.fillRect(540, yy, mx - 540, fy) : x.fillRect(mx, yy, 880 - mx, fy); if (D.p7 >= 1) x.fillRect(540, 40, 340, 260); x.restore();
-  if (sel) { camino(x, LOTE[sel].pts); x.closePath(); x.strokeStyle = '#fff'; x.lineWidth = 4; x.stroke(); }
-  // cosechadora vista de arriba, con polvo
-  const giro = quieto.matches || frena ? 0 : t / 130; x.save(); x.translate(mx, my); if (!der) x.scale(-1, 1);
-  if (!frena && !quieto.matches) for (let k = 0; k < 7; k++) { const q = (t / 900 + k / 7) % 1; x.globalAlpha = .3 * (1 - q); x.fillStyle = '#efe0b5'; x.beginPath(); x.arc(-24 - q * 46, Math.sin(k * 9) * 7, 5 + q * 11, 0, 7); x.fill(); } x.globalAlpha = 1;
-  x.shadowColor = 'rgba(20,20,10,.5)'; x.shadowBlur = 4; x.shadowOffsetY = 5; x.fillStyle = '#c7302b'; x.fillRect(17, -17, 9, 34); x.fillStyle = '#1c1c1c'; [[-14, -12], [-14, 9], [5, -14], [5, 10]].forEach(r => x.fillRect(r[0], r[1], 10, 4)); x.fillStyle = '#d0342c'; x.beginPath(); x.roundRect(-20, -10, 36, 20, 3); x.fill(); x.shadowColor = 'transparent'; x.fillStyle = '#7e1a17'; x.fillRect(-16, -6, 15, 12); x.fillStyle = '#e5b23a'; x.fillRect(-14, -4, 11, 8); x.fillStyle = '#26343d'; x.fillRect(5, -6, 9, 12); x.strokeStyle = '#f3d9a0'; x.lineWidth = 1.5; for (let k = 0; k < 6; k++) { const q = ((giro + k * 5.6) % 34) - 17; x.beginPath(); x.moveTo(18, q); x.lineTo(26, q); x.stroke(); } x.restore();
-  // tractor con tolva, al costado del camino, y los camiones reales
-  x.save(); x.translate(560, 284); x.shadowColor = 'rgba(20,20,10,.5)'; x.shadowBlur = 4; x.shadowOffsetY = 5; x.fillStyle = '#d8a017'; x.beginPath(); x.roundRect(-4, -9, 34, 18, 3); x.fill(); x.fillStyle = '#2c6a38'; x.fillRect(35, -7, 22, 14); x.shadowColor = 'transparent'; x.fillStyle = '#e8d08c'; x.fillRect(0, -5, 26 * Math.min(1, enTolva() / TOPE), 10); x.fillStyle = '#17324a'; x.fillRect(43, -5, 8, 10); x.restore();
-  const camion = (px, py, inv, w, txt) => { x.save(); x.translate(px, py); if (inv) x.scale(-1, 1); if (foto.complete && foto.naturalWidth) x.drawImage(foto, -w / 2, -w * .5, w, w * .655); x.restore(); if (txt) { x.font = "700 17px 'Barlow Semi Condensed',sans-serif"; const a = x.measureText(txt).width + 14; x.fillStyle = '#17375e'; x.beginPath(); x.roundRect(px - a / 2, py - w * .5 - 22, a, 22, 3); x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(txt, px, py - w * .5 - 5); } };
-  camion(668, 306, 0, 78, 'Esperando carga'); D.cam.filter(q => q.dest == null && !q.local).slice(-4).forEach((q, k) => { const u = quieto.matches ? .5 : (t / 26000 + k * .31 + .35) % 1, dd = u * 1290 - 45; camion(dd, 664, 0, 84, 'Camión ' + q.n); });
-  for (const k in LOTE) { const p = LOTE[k].pts, a = sum(p, q => q[0]) / 4, b = k == 7 ? 84 : sum(p, q => q[1]) / 4; x.font = "700 25px 'Barlow Semi Condensed',sans-serif"; x.textAlign = 'center'; x.lineWidth = 5; x.strokeStyle = 'rgba(45,35,12,.8)'; x.lineJoin = 'round'; const s = `Lote ${k}`; x.strokeText(s, a, b); x.fillStyle = '#fff'; x.fillText(s, a, b); }
+  const c = $('mapa'); if (!c) return; const x = c.getContext('2d'), dt = Math.min(.1, (t - antes) / 1000); antes = t; x.setTransform(1.5, 0, 0, 1.5, 0, 0);
+  const frena = enTolva() >= TOPE || D.p7 >= 1, para = quieto.matches || frena; if (!frena && !quieto.matches) D.p7 = Math.min(1, D.p7 + dt * .0032);
+  if (lista('campo')) x.drawImage(FOTO.campo, 0, 0, 1200, 690);
+  const L = LOTE[7], X0 = 452, X1 = 804, y0 = 235, alto = 449, filas = 15, fy = alto / filas, f = Math.min(filas - .001, D.p7 * filas), i = Math.floor(f), av = f - i, der = i % 2 === 0, yy = y0 + i * fy, mx = der ? X0 + 24 + av * (X1 - X0 - 48) : X1 - 24 - av * (X1 - X0 - 48), my = yy + fy / 2;
+  // lo ya cosechado: se descubre la foto del rastrojo
+  if (lista('lote7')) { x.save(); camino(x, L.pts); x.closePath(); x.clip(); x.beginPath(); if (D.p7 >= 1) x.rect(X0, y0, X1 - X0, alto); else { x.rect(X0, y0, X1 - X0, i * fy); der ? x.rect(X0, yy - .4, mx - X0 + 14, fy + .4) : x.rect(mx - 14, yy - .4, X1 - mx + 14, fy + .4); } x.clip(); x.drawImage(FOTO.lote7, 450, 234, 357, 453); x.restore(); }
+  if (sel) { camino(x, LOTE[sel].pts); x.closePath(); x.lineJoin = 'round'; x.strokeStyle = 'rgba(0,0,0,.45)'; x.lineWidth = 6; x.stroke(); x.strokeStyle = '#fff'; x.lineWidth = 3; x.stroke(); }
+  // máquinas vistas de arriba. a = hacia dónde miran, en radianes
+  const pieza = (k, px, py, w, a) => { if (!lista(k)) return; const m = FOTO[k], h = w * m.naturalHeight / m.naturalWidth; x.save(); x.shadowColor = 'rgba(12,16,6,.6)'; x.shadowBlur = 5; x.shadowOffsetX = 5; x.shadowOffsetY = 6; x.translate(px, py); x.rotate(a); x.drawImage(m, -w / 2, -h / 2, w, h); x.restore(); };
+  const cartel = (txt, px, py) => { x.font = "700 17px 'Barlow Semi Condensed',sans-serif"; const a = x.measureText(txt).width + 14, q = Math.max(a / 2 + 6, Math.min(1194 - a / 2, px)); x.fillStyle = '#17375e'; x.beginPath(); x.roundRect(q - a / 2, py - 11, a, 22, 3); x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(txt, q, py + 6); };
+  if (!para) for (let k = 0; k < 14; k++) { const q = (t / 1500 + k / 14) % 1, r = 6 + q * 22, a = mx + (der ? -1 : 1) * (24 + q * 84), b = my - q * 9 + Math.sin(k * 9) * 5, g = x.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, `rgba(236,220,182,${.42 * (1 - q)})`); g.addColorStop(1, 'rgba(236,220,182,0)'); x.fillStyle = g; x.fillRect(a - r, b - r, r * 2, r * 2); }
+  pieza('cose', mx, my, 58, der ? 0 : Math.PI);
+  // el camión que espera, en la banquina, y los que van por el camino
+  D.cam.filter(q => q.dest == null && !q.local).slice(-4).forEach((q, k) => { const u = quieto.matches ? .7 - k * .2 : (t / 30000 + k * .31 + .35) % 1, d = u * 820 - 60; pieza('camion', 1165, d, 74, Math.PI / 2); cartel('Camión ' + q.n, 1100, d); });
+  pieza('camion', 441, 330, 74, Math.PI / 2); cartel('Esperando carga', 441, 276);
+  for (const k in LOTE) { const p = LOTE[k].pts, a = sum(p, q => q[0]) / p.length, b = { 7: 268, 2: 90, 5: 275, 9: 540, 4: 200 }[k]; x.font = "700 25px 'Barlow Semi Condensed',sans-serif"; x.textAlign = 'center'; x.lineWidth = 5; x.strokeStyle = 'rgba(30,26,12,.78)'; x.lineJoin = 'round'; const s = `Lote ${k}`; x.strokeText(s, a, b); x.fillStyle = '#fff'; x.fillText(s, a, b); }
   if (t - tn > 500 || t < tn) { tn = t; numeros(); } if (!quieto.matches) cuadro = requestAnimationFrame(dibujar);
 }
 function numeros() {
@@ -253,10 +233,11 @@ function loteFicha() {
   if ($('lote').innerHTML !== h) $('lote').innerHTML = h;
 }
 const ent = v => parseInt(String(v).replace(/[^\d]/g, ''), 10) || 0;
+document.addEventListener('beforexrselect', e => { if (e.target.closest && e.target.closest('#ram')) e.preventDefault(); }); // tocar un botón no apoya el camión
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-v],[data-a],[data-c],[data-l],[data-f],[data-rec],[data-cob],[data-fd],[data-fp],[data-tk],[data-m],[data-ta]');
   if (e.target === $('ficha')) return $('ficha').close();
-  if (e.target.id === 'mapa') { const c = e.target, r = c.getBoundingClientRect(), px = (e.clientX - r.left) * 1200 / r.width, py = (e.clientY - r.top) * 690 / r.height, x = c.getContext('2d'); for (const k in LOTE) { camino(x, LOTE[k].pts); x.closePath(); if (x.isPointInPath(px, py)) sel = k; } loteFicha(); if (quieto.matches) dibujar(performance.now()); return; }
+  if (e.target.id === 'mapa') { const c = e.target, r = c.getBoundingClientRect(), px = (e.clientX - r.left) * 1200 / r.width, py = (e.clientY - r.top) * 690 / r.height, x = c.getContext('2d'); x.save(); x.resetTransform(); for (const k in LOTE) { camino(x, LOTE[k].pts); x.closePath(); if (x.isPointInPath(px, py)) sel = k; } x.restore(); loteFicha(); if (quieto.matches) dibujar(performance.now()); return; }
   if (!b) return; const d = b.dataset;
   if (d.v) return ir(d.v); if (d.c) return ficha(+d.c); if (d.f) { filtro = d.f; return pintar(); }
   if (d.m) return campo && campo.mirar(d.m); if (d.ta != null) { real = !!d.ta; campo.tamano(!real); return botones(); }
@@ -265,7 +246,10 @@ document.addEventListener('click', e => {
   if (d.cob) { D.liq.find(l => l.id === d.cob).cob = 1; pintar(); return avisar(`Liquidación ${d.cob} cobrada.`); }
   if (d.fd) { const i = D.fletes[d.fd] = D.fletes[d.fd] || {}; i.d = !i.d; return pintar(); } if (d.fp) { (D.fletes[d.fp] = D.fletes[d.fp] || {}).p = 1; pintar(); return avisar('Flete marcado como pagado.'); }
   if (d.tk) { const c = D.cam.find(x => x.n === +d.tk), falta = D.probado ? 60 : 370, ta = 14860, net = c.org - falta, x = { n: c.n, ta, br: net + ta, hum: 14.1, ext: 1.2 }; x.desc = toca({ ...c, dest: net, hum: x.hum, ext: x.ext }); F.tk = x; F.paso = 2; return pintar(); }
-  ({ async camara() { if (!campo || conCam) return; try { await campo.camara($('rav')); $('rav').hidden = false; conCam = true; botones(); } catch (e) { avisar('No pudimos abrir la cámara. Entrá desde el celular y aceptá el permiso.'); } }, sincam() { campo.campo(); $('rav').hidden = true; conCam = real = false; botones(); }, reset() { D = inicio(); sel = 7; filtro = 'todos'; F = { paso: 0, red: true, ult: null }; ir('Cosecha'); avisar('La demo volvió a empezar.'); }, cerrar() { $('ficha').close(); }, volver() { F.paso = 1; pintar(); }, leer() { F.tk.leido = 1; pintar(); $('k1').focus(); }, otro() { F.paso = 0; pintar(); }, viajes() { F.paso = 1; F.ult = null; pintar(); },
+  ({ async camara() { if (!campo || conCam) return;
+      if (campo.puedeXR) { try { await campo.entrarXR($('ra'), m => { $('rae').hidden = false; $('rae').textContent = m; }, () => { conCam = real = enXR = false; if (!$('ra')) return; $('ra').classList.remove('xr'); $('rae').hidden = true; botones(); }); $('ra').classList.add('xr'); conCam = enXR = true; botones(); return; } catch (e) { console.warn(e); } }
+      const a = document.createElement('a'); if (a.relList && a.relList.supports && a.relList.supports('ar')) { a.rel = 'ar'; a.href = 'm/camion.usdz?v=1'; a.append(new Image()); a.click(); return; } // iPhone
+      try { await campo.camara($('rav')); $('rav').hidden = false; conCam = true; botones(); } catch (e) { avisar('No pudimos abrir la cámara. Entrá desde el celular y aceptá el permiso.'); } }, girar() { campo.girar(); }, mover() { campo.mover(); }, sincam() { if (enXR) return campo.salirXR(); campo.campo(); $('rav').hidden = true; conCam = real = false; botones(); }, reset() { D = inicio(); sel = 7; filtro = 'todos'; F = { paso: 0, red: true, ult: null }; ir('Cosecha'); avisar('La demo volvió a empezar.'); }, cerrar() { $('ficha').close(); }, volver() { F.paso = 1; pintar(); }, leer() { F.tk.leido = 1; pintar(); $('k1').focus(); }, otro() { F.paso = 0; pintar(); }, viajes() { F.paso = 1; F.ult = null; pintar(); },
     red() { F.red = !F.red; if (F.red) { const n = D.cam.filter(c => c.local || c.tlocal).length; D.cam.forEach(c => { delete c.local; delete c.tlocal; }); if (n) avisar(n === 1 ? 'Volvió la señal: se envió 1 carga a la oficina.' : `Volvió la señal: se enviaron ${n} cargas a la oficina.`); } pintar(); } })[d.a]?.();
 });
 document.addEventListener('input', e => { if (e.target.id === 'c3' || e.target.id === 'c4') $('tot').textContent = kg(ent($('c3').value) + ent($('c4').value)); });

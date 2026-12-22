@@ -1,0 +1,4 @@
+# luz de la escena 3D: es binario
+*.hdr binary
+*.usdz binary
+*.glb binary
