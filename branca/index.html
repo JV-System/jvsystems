@@ -2732,7 +2732,7 @@ function _syncPush() {
 // la version mas nueva o le quedo algo viejo cacheado. Subir APP_BUILD en
 // cada deploy real (no hace falta en los reverts de diagnostico temporal).
 const APP_VERSION = 'v1.0';
-const APP_BUILD = 55;
+const APP_BUILD = 56;
 (function() {
   var vt = document.getElementById('app-version-tag');
   if (vt) vt.textContent = APP_VERSION + ' · build ' + APP_BUILD;
@@ -9586,10 +9586,21 @@ const _origRenderActions = typeof renderActions === 'function' ? renderActions :
   #login-screen .login-left, #login-screen .login-right { z-index: 1; }
   .xmas-guirnalda-login { top: -3px; z-index: 2; }
   .xmas-login { position: absolute; top: 4px; height: 0; z-index: 3; }
+  .xmas-modal { pointer-events: auto; position: fixed; inset: 0; z-index: 7900; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(4,10,22,.72); }
+  .xmas-tarjeta { position: relative; width: 420px; max-width: 100%; overflow: hidden; border-radius: 18px; padding: 118px 30px 28px; text-align: center; font-family: 'Exo 2', 'Segoe UI', sans-serif;
+    background: linear-gradient(160deg, #0A1628 0%, #12274d 100%); border: 1.5px solid #c9a24a; box-shadow: 0 24px 70px rgba(0,0,0,.55); }
+  .xmas-tarjeta-guirnalda { position: absolute; top: -6px; left: -10px; height: 30px; }
+  .xmas-tarjeta-adorno { position: absolute; top: 4px; animation: xmasMece 5.5s ease-in-out infinite alternate; transform-origin: 50% 0; }
+  .xmas-chispas { position: absolute; left: 0; top: 0; pointer-events: none; opacity: .75; }
+  .xmas-tarjeta-hola, .xmas-tarjeta-titulo, .xmas-tarjeta-texto, .xmas-tarjeta-boton { position: relative; }
+  .xmas-tarjeta-hola { color: #cfd9ec; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .xmas-tarjeta-titulo { color: #f4d78a; font-size: 27px; line-height: 1.25; font-weight: 800; margin-bottom: 14px; }
+  .xmas-tarjeta-texto { color: #e8eefb; font-size: 14px; line-height: 1.55; margin-bottom: 22px; }
+  .xmas-tarjeta-boton { background: linear-gradient(180deg, #f2d37f, #c99b35); color: #2a1d02; border: none; border-radius: 10px; padding: 12px 30px; font: 800 15px 'Exo 2', 'Segoe UI', sans-serif; cursor: pointer; }
   @keyframes xmasMece { from { transform: rotate(-1.7deg); } to { transform: rotate(1.7deg); } }
   @keyframes xmasLuz { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
   @keyframes xmasCae { from { transform: translate3d(0,0,0); } to { transform: translate3d(30px,108vh,0); } }
-  @media (prefers-reduced-motion: reduce) { .xmas-adorno, .xmas-luz { animation: none; } .xmas-nieve { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .xmas-adorno, .xmas-luz, .xmas-tarjeta-adorno { animation: none; } .xmas-nieve { display: none; } }
   @media print { .xmas { display: none !important; } }
 </style>
 <script>
@@ -9597,7 +9608,14 @@ const _origRenderActions = typeof renderActions === 'function' ? renderActions :
   try {
     var hoy = new Date(), m = hoy.getMonth(), d = hoy.getDate();
     var enTemporada = (m === 11 && d >= 8) || (m === 0 && d <= 6);
-    if (!enTemporada && !/[?&]navidad=1/.test(location.search)) return;
+    // Saludos especiales: Nochebuena y Navidad (del 23 al 28/12) y Año Nuevo (desde el 1/1, la primera vez que abren en enero)
+    var forzado = (/[?&]saludo=(navidad|anio)/.exec(location.search) || [])[1];
+    var saludoDe = forzado || (m === 11 && d >= 23 && d <= 28 ? 'navidad' : (m === 0 ? 'anio' : ''));
+    enTemporada = enTemporada || /[?&]navidad=1/.test(location.search);
+    if (!enTemporada && !saludoDe) return;
+    var anioNuevo = hoy.getFullYear() + (m === 0 ? 0 : 1);
+    var textoIngreso = saludoDe === 'navidad' ? '🎄 ¡Feliz Nochebuena y Navidad! 🎄'
+      : saludoDe === 'anio' ? '🥂 ¡Feliz Año Nuevo! 🥂' : '🎄 ¡Felices Fiestas! 🎄';
 
     function azar(semilla) {
       return function() { semilla = (semilla * 16807) % 2147483647; return semilla / 2147483647; };
@@ -9758,6 +9776,7 @@ const _origRenderActions = typeof renderActions === 'function' ? renderActions :
       el.innerHTML = '<svg width="' + w + '" height="26">' + agujas(t, r, 10.5, 3.4, null, 1.15) + extra + '</svg>';
     }
 
+    if (enTemporada) {
     var header = document.querySelector('.app-header');
     var principal = document.getElementById('mainContent');
     var franja = header ? poner(header, 'xmas-guirnalda') : null;
@@ -9825,7 +9844,7 @@ const _origRenderActions = typeof renderActions === 'function' ? renderActions :
       if (pie) {
         var saludo = document.createElement('div');
         saludo.className = 'xmas xmas-saludo';
-        saludo.textContent = '🎄 ¡Felices Fiestas! 🎄';
+        saludo.textContent = textoIngreso;
         pie.parentNode.insertBefore(saludo, pie);
       }
     }
@@ -9843,6 +9862,66 @@ const _origRenderActions = typeof renderActions === 'function' ? renderActions :
     if (principal) new MutationObserver(luego).observe(principal, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
     if (login) new MutationObserver(luego).observe(login, { attributes: true, attributeFilter: ['class'] });
     todo();
+    }
+
+    // Tarjeta de saludo: una sola vez por usuario en cada fecha, con la app ya abierta
+    function chispas() {
+      var r = azar(41), s = '';
+      [[162, 66, 30], [262, 84, 24], [220, 34, 14]].forEach(function(f) {
+        for (var k = 0; k < 16; k++) {
+          var a = k * Math.PI / 8, desde = f[2] * 0.35, hasta = f[2] * (0.75 + r() * 0.35);
+          s += '<path class="xmas-luz" style="animation-delay:-' + n1(r() * 2.6) + 's" stroke="' + (k % 2 ? '#ffe7a0' : '#d9a940') + '" stroke-width="1.8" stroke-linecap="round" d="M'
+            + n1(f[0] + Math.cos(a) * desde) + ' ' + n1(f[1] + Math.sin(a) * desde) + 'L' + n1(f[0] + Math.cos(a) * hasta) + ' ' + n1(f[1] + Math.sin(a) * hasta) + '"/>';
+        }
+      });
+      return '<svg class="xmas-chispas" viewBox="0 0 420 118" width="100%" height="118">' + s + '</svg>';
+    }
+    function tarjetaSaludo() {
+      var espera = null;
+      function intentar() {
+        espera = null;
+        var login = document.getElementById('login-screen');
+        if (!login || !login.classList.contains('hidden')) return;          // vuelve a probar cuando entren
+        var u = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
+        if (!u) return;
+        var clave = 'branca_saludo_' + saludoDe + '_' + anioNuevo + '_' + (u.username || u.id || 'user');
+        try { if (!forzado && localStorage.getItem(clave)) return; } catch (e) { return; }
+        var otroCartel = ['modal-bienvenida', 'modal-anuncio', 'modal-anuncio2', 'modal-anuncio3', 'modal-anuncio4'].some(function(id) {
+          var x = document.getElementById(id); return x && x.style.display === 'flex';
+        });
+        if (otroCartel) { programar(1000); return; }
+        if (document.querySelector('.xmas-modal')) return;
+        var navidad = saludoDe === 'navidad';
+        var fondo = poner(document.body, 'xmas-modal',
+          '<div class="xmas-tarjeta" role="dialog" aria-modal="true">'
+          + '<div class="xmas-tarjeta-guirnalda"></div>' + (navidad ? '' : chispas())
+          + '<div class="xmas-tarjeta-adorno" style="left:22px">' + colgante('oro', 20, 44) + '</div>'
+          + '<div class="xmas-tarjeta-adorno" style="left:72px">' + colgante('estrella', 14, 24) + '</div>'
+          + '<div class="xmas-tarjeta-adorno" style="right:22px">' + colgante('perla', 19, 50) + '</div>'
+          + '<div class="xmas-tarjeta-adorno" style="right:74px">' + colgante('estrella', 13, 20) + '</div>'
+          + '<div class="xmas-tarjeta-hola"></div>'
+          + '<div class="xmas-tarjeta-titulo">' + (navidad ? '¡Feliz Nochebuena<br>y Feliz Navidad!' : '¡Feliz Año Nuevo<br>' + anioNuevo + '!') + '</div>'
+          + '<div class="xmas-tarjeta-texto">' + (navidad
+              ? 'Que pasen unas fiestas hermosas junto a sus seres queridos. ¡Gracias por el trabajo de todo el año!'
+              : 'Que este año que empieza venga con salud, trabajo y muchos buenos momentos.<br><br><strong>¡Gracias por confiar en mí!</strong><br>Juan Villanueva') + '</div>'
+          + '<button type="button" class="xmas-tarjeta-boton">' + (navidad ? '¡Felices Fiestas!' : '¡Feliz año!') + '</button>'
+          + '</div>');
+        fondo.removeAttribute('aria-hidden');
+        var nombre = String(u.nombre || u.username || '').trim().split(/\s+/)[0];
+        fondo.querySelector('.xmas-tarjeta-hola').textContent = nombre ? '¡Hola, ' + nombre + '!' : '';
+        var g = fondo.querySelector('.xmas-tarjeta-guirnalda'), r = azar(29), t = [];
+        for (var x = -20; x < 440; x += 40) t.push([x, 8, x + 22, 5 + r() * 9, x + 48, 8]);
+        g.innerHTML = '<svg width="440" height="30">' + agujas(t, r, 12, 3.4, null, 1.2) + '</svg>';
+        function cerrar() { fondo.remove(); try { localStorage.setItem(clave, '1'); } catch (e) {} }
+        fondo.querySelector('button').addEventListener('click', cerrar);
+        fondo.addEventListener('click', function(e) { if (e.target === fondo) cerrar(); });
+      }
+      function programar(ms) { if (!espera) espera = setTimeout(intentar, ms); }
+      var login = document.getElementById('login-screen');
+      if (login) new MutationObserver(function() { programar(2800); }).observe(login, { attributes: true, attributeFilter: ['class'] });
+      programar(3200);
+    }
+    if (saludoDe) tarjetaSaludo();
   } catch (e) { console.warn('Decoración navideña:', e); }
 })();
 </script>
