@@ -306,13 +306,14 @@
     .sis-item .enlace { margin-top: .9rem; font-size: 1.05rem; color: #3d4757; }
     .sis-item p { flex-grow: 1; font-size: 1.05rem; line-height: 1.6; color: #3d4757; max-width: 38rem; }
     
+    .sis-ancho { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.3rem 3rem; align-items: center; } .sis-ancho .sis-foto { margin: 0; } .sis-ancho h3 { font-size: clamp(1.7rem, 2.6vw, 2.2rem); margin-bottom: .8rem; } .sis-ancho p + p { margin-top: .9rem; } .sis-ancho .enlace { display: inline-block; }
     .sis-mas { margin-top: 3.5rem; padding-top: 2.5rem; border-top: 1px solid #d9dee6; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.5rem 4rem; }
     .sis-mas p { font-size: 1.05rem; line-height: 1.65; color: #3d4757; margin-bottom: 1.1rem; max-width: 44rem; }
     .sis-mas p strong { color: #141a24; }
     @media (max-width: 960px) {
       .hero { grid-template-columns: minmax(0, 1fr); gap: 3rem; padding: 6.5rem 1.25rem 3.5rem; }
       .sis { padding: 3.75rem 1.25rem; }
-      .sis-grilla { grid-template-columns: minmax(0, 1fr); gap: 3.25rem 0; }
+      .sis-grilla { grid-template-columns: minmax(0, 1fr); gap: 3.25rem 0; } .sis-ancho { grid-template-columns: minmax(0, 1fr); }
       .sis-mas { grid-template-columns: minmax(0, 1fr); margin-top: 3.5rem; }
     }
     @media (max-width: 560px) {
@@ -433,17 +434,26 @@
   <h2 data-i18n="sis.title">Algunos sistemas que desarrollamos</h2>
   <p class="sis-intro" data-i18n="sis.desc">La mayoría salió de un problema puntual de un negocio. Donde había información de clientes, pusimos datos de ejemplo.</p>
   <div class="sis-grilla">
+    <article class="sis-item sis-ancho">
+      <div class="sis-foto"><img src="img/sis-granos.webp?v=2" width="1200" height="675" loading="lazy" alt="Lote en cosecha con los datos sobre el camión y la cosechadora y, en el celular, los kilos que faltan" /></div>
+      <div>
+      <h3 data-i18n="sis.i.h">Campo y granos</h3>
+      <p data-i18n="sis.i.p1">Cada camión controlado desde el lote hasta el cobro. Si llegaron menos kilos, si descontaron de más o si un viaje quedó sin liquidar, el sistema avisa.</p>
+      <p data-i18n="sis.i.p2">Se carga desde el celular aunque no haya señal. Y con realidad aumentada, los datos se ven sobre el camión y el lote.</p>
+      <a href="/granos/" target="_blank" rel="noopener" class="enlace" data-i18n="sis.i.l">Probar la demo de granos</a>
+      </div>
+    </article>
+    <article class="sis-item">
+      <div class="sis-foto"><img src="img/sis-logistica.webp?v=11" width="1200" height="675" loading="lazy" alt="Mapa de Rosario con los camiones en reparto y, en el celular del chofer, sus entregas" /></div>
+      <h3 data-i18n="sis.e.h">Logística y flota</h3>
+      <p data-i18n="sis.e.p1">Desde que entra la mercadería hasta que el cliente firma: depósito, pedidos, carga del camión, reparto y seguimiento.</p>
+      <a href="/logistica/" target="_blank" rel="noopener" class="enlace" data-i18n="sis.e.l">Probar la demo de logística</a>
+    </article>
     <article class="sis-item">
       <div class="sis-foto"><img src="img/sis-ordenes.webp?v=8" width="1200" height="675" loading="lazy" alt="OrdenPro: facturación con lo cobrado y lo pendiente y, en el celular, el comprobante de una orden" /></div>
       <h3 data-i18n="sis.a.h">Órdenes y facturación</h3>
       <p data-i18n="sis.a.p1">El técnico carga la orden desde el celular, el cliente firma en la pantalla y la factura de AFIP sale del mismo sistema.</p>
       <a href="/ordenpro/" target="_blank" rel="noopener" class="enlace" data-i18n="sis.a.l">Probar OrdenPro</a>
-    </article>
-    <article class="sis-item">
-      <div class="sis-foto"><img src="img/sis-tienda.webp?v=7" width="1200" height="675" loading="lazy" alt="Tienda online con fotos y precios y, en el celular, el pedido con pago por Mercado Pago o WhatsApp" /></div>
-      <h3 data-i18n="sis.b.h">Tienda online</h3>
-      <p data-i18n="sis.b.p1">El cliente elige, arma el carrito y paga con Mercado Pago. El dueño cambia precios y stock, y ve qué se vende y qué no.</p>
-      <a href="https://wa.me/543434728484?text=Hola%2C%20vi%20la%20p%C3%A1gina%20y%20quer%C3%ADa%20consultar%20por%20un%20sistema%20para%20mi%20negocio." target="_blank" rel="noopener" class="enlace wa-link" data-i18n="sis.b.l">Consultar por una tienda</a>
     </article>
     <article class="sis-item">
       <div class="sis-foto"><img src="img/sis-turnos.webp?v=8" width="1200" height="675" loading="lazy" alt="Agenda semanal de una barbería con los recordatorios de turnos y, en el celular, la elección del horario" /></div>
@@ -458,15 +468,15 @@
       <a href="https://wa.me/543434728484?text=Hola%2C%20vi%20la%20p%C3%A1gina%20y%20quer%C3%ADa%20consultar%20por%20el%20control%20de%20horarios." target="_blank" rel="noopener" class="enlace" data-i18n="sis.d.l">Consultar por control de horarios</a>
     </article>
     <article class="sis-item">
-      <div class="sis-foto"><img src="img/sis-logistica.webp?v=7" width="1200" height="675" loading="lazy" alt="Depósito en 3D con un autoelevador y, en el celular del chofer, sus entregas" /></div>
-      <h3 data-i18n="sis.e.h">Logística y flota</h3>
-      <p data-i18n="sis.e.p1">Desde que entra la mercadería hasta que el cliente firma: depósito, pedidos, carga del camión, reparto y seguimiento.</p>
-      <a href="/logistica/" target="_blank" rel="noopener" class="enlace" data-i18n="sis.e.l">Probar la demo de logística</a>
+      <div class="sis-foto"><img src="img/sis-tienda.webp?v=7" width="1200" height="675" loading="lazy" alt="Tienda online con fotos y precios y, en el celular, el pedido con pago por Mercado Pago o WhatsApp" /></div>
+      <h3 data-i18n="sis.b.h">Tienda online</h3>
+      <p data-i18n="sis.b.p1">El cliente elige, arma el carrito y paga con Mercado Pago. El dueño cambia precios y stock, y ve qué se vende y qué no.</p>
+      <a href="https://wa.me/543434728484?text=Hola%2C%20vi%20la%20p%C3%A1gina%20y%20quer%C3%ADa%20consultar%20por%20un%20sistema%20para%20mi%20negocio." target="_blank" rel="noopener" class="enlace wa-link" data-i18n="sis.b.l">Consultar por una tienda</a>
     </article>
     <article class="sis-item">
-      <div class="sis-foto"><img src="img/sis-eventos.webp?v=8" width="1200" height="675" loading="lazy" alt="Plano de mesas y control de ingreso de una fiesta y, en el celular, la invitación para confirmar" /></div>
+      <div class="sis-foto"><img src="img/sis-eventos.webp?v=9" width="1200" height="675" loading="lazy" alt="Editor de tarjetas de invitación y plano de mesas y, en el celular, la invitación de un cumpleaños" /></div>
       <h3 data-i18n="sis.h.h">Fiestas y eventos</h3>
-      <p data-i18n="sis.h.p1">Invitados, plano de mesas, gastos, tareas e ingreso con QR. Para que la familia organice bodas, cumpleaños y 15 en un solo lugar.</p>
+      <p data-i18n="sis.h.p1">Tarjetas para imprimir o mandar, invitados, mesas, gastos e ingreso con QR. Bodas, cumpleaños y 15 en un solo lugar.</p>
       <a href="/eventos/" target="_blank" rel="noopener" class="enlace" data-i18n="sis.h.l">Probar la demo de eventos</a>
     </article>
   </div>
@@ -686,7 +696,11 @@ const I18N = {
     'sis.b.l': "Ask about a store",
     'sis.d.l': "Ask about time tracking",
     'sis.h.h': "Parties and events",
-    'sis.h.p1': "Guests, table plan, expenses, tasks and QR check-in. For families to organize weddings and birthdays in one place.",
+    'sis.h.p1': "Invitation cards to print or send, guests, tables, expenses and QR check-in. Weddings and birthdays in one place.",
+    'sis.i.h': "Farming and grain",
+    'sis.i.p1': "Every truck tracked from the field to the payment. If fewer kilos arrived, if too much was deducted or if a load was never settled, the system tells you.",
+    'sis.i.p2': "Loads are entered from a phone, even with no signal. And with augmented reality, the data shows right over the truck and the field.",
+    'sis.i.l': "Try the grain demo",
     'sis.h.l': "Try the events demo",
     'sis.f.h': "We also built",
     'sis.f.p1': "An app to run a large community celebration, with payments and guest reception.",
@@ -774,7 +788,11 @@ const I18N = {
     'sis.b.l': "Consultar sobre uma loja",
     'sis.d.l': "Consultar sobre controle de ponto",
     'sis.h.h': "Festas e eventos",
-    'sis.h.p1': "Convidados, mapa de mesas, gastos, tarefas e entrada com QR. Para a família organizar casamentos e aniversários em um só lugar.",
+    'sis.h.p1': "Convites para imprimir ou enviar, convidados, mesas, gastos e entrada com QR. Casamentos e aniversários em um só lugar.",
+    'sis.i.h': "Campo e grãos",
+    'sis.i.p1': "Cada caminhão controlado do talhão até o pagamento. Se chegaram menos quilos, se descontaram demais ou se uma carga ficou sem liquidar, o sistema avisa.",
+    'sis.i.p2': "O registro é feito pelo celular, mesmo sem sinal. E com realidade aumentada, os dados aparecem sobre o caminhão e o talhão.",
+    'sis.i.l': "Testar a demo de grãos",
     'sis.h.l': "Testar a demo de eventos",
     'sis.f.h': "Também desenvolvemos",
     'sis.f.p1': "Um app para organizar uma festa de padroeira, com cobranças e recepção das pessoas.",
@@ -884,7 +902,7 @@ const I18N = {
   applyLang(saved && I18N[saved] ? saved : 'es');
 })();
 </script>
-<script src="/asistente-rubros.js?v=2" defer></script>
-<script src="/asistente.js?v=5" defer></script>
+<script src="/asistente-rubros.js?v=3" defer></script>
+<script src="/asistente.js?v=6" defer></script>
 </body>
 </html>

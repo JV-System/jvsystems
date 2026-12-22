@@ -1,0 +1,143 @@
+/* Escena 3D del lote, para verla con realidad aumentada.
+   campo3d(contenedor, datos) devuelve { mirar, camara, tamano, fin }.
+   Sin cámara se ve el campo completo; con la cámara quedan solo el camión y la tolva sobre la imagen real. */
+window.campo3d = function (caja, datos) {
+  const T = THREE, quieto = matchMedia('(prefers-reduced-motion: reduce)').matches, chico = innerWidth < 760;
+  const R = new T.WebGLRenderer({ antialias: true, alpha: true }); R.setPixelRatio(Math.min(devicePixelRatio, chico ? 1.6 : 2));
+  R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = .82; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+  caja.prepend(R.domElement); R.domElement.setAttribute('role', 'img'); R.domElement.setAttribute('aria-label', 'Lote en cosecha: la tolva descarga en el camión y la cosechadora sigue trabajando');
+  const E = new T.Scene(), C = new T.PerspectiveCamera(48, 1, .1, 900), campo = new T.Group(), carga = new T.Group(); E.add(campo, carga);
+  E.fog = new T.Fog(new T.Color('#d9d3c2').convertSRGBToLinear(), 90, 460);
+  let s = 11; const az = (a = 0, b = 1) => { s = s * 16807 % 2147483647; return a + (b - a) * s / 2147483647; };
+  const tex = (w, h, f, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 8; if (rep) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(...rep); } return t; };
+  const lin = c => new T.Color(c).convertSRGBToLinear(), mat = (c, o = {}) => new T.MeshStandardMaterial({ roughness: .62, metalness: .12, ...o, color: lin(c), ...(o.emissive ? { emissive: lin(o.emissive) } : {}) });
+
+  // luz de tarde
+  const sol = new T.DirectionalLight('#ffe9c2', 2.9); sol.position.set(30, 30, 34); sol.castShadow = true; sol.shadow.mapSize.set(chico ? 1024 : 2048, chico ? 1024 : 2048); Object.assign(sol.shadow.camera, { left: -34, right: 34, top: 30, bottom: -30, near: 5, far: 130 }); sol.shadow.bias = -.0006; sol.shadow.normalBias = .04;
+  E.add(sol, sol.target, new T.HemisphereLight('#b9d3ee', '#7a6038', .8));
+
+  // cielo con nubes
+  const cielo = new T.Mesh(new T.SphereGeometry(600, 32, 20), new T.MeshBasicMaterial({ side: T.BackSide, fog: false, toneMapped: false, map: tex(2048, 1024, (x, w, h) => {
+    const g = x.createLinearGradient(0, 0, 0, h * .53); g.addColorStop(0, '#3f78b8'); g.addColorStop(.55, '#8bb5dc'); g.addColorStop(.9, '#dfe5e0'); g.addColorStop(1, '#efe0bd'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    for (let n = 0; n < 26; n++) { const cx = az(0, w), cy = az(h * .2, h * .45), e = .35 + (cy / h) * 1.1; for (let i = 0; i < 46; i++) { const r = az(8, 40) * (1.3 - cy / h), px = cx + az(-120, 120) * e, py = cy + az(-14, 12); const q = x.createRadialGradient(px, py, 0, px, py, r); q.addColorStop(0, 'rgba(255,252,244,.13)'); q.addColorStop(1, 'rgba(255,252,244,0)'); x.fillStyle = q; x.fillRect(px - r, py - r, r * 2, r * 2); } } }) })); campo.add(cielo);
+
+  // suelo con rastrojo
+  const suelo = new T.Mesh(new T.PlaneGeometry(1200, 1200), new T.MeshStandardMaterial({ roughness: 1, map: tex(1024, 1024, (x, w, h) => { x.fillStyle = '#a98c5a'; x.fillRect(0, 0, w, h); for (let i = 0; i < 15000; i++) { x.fillStyle = ['#c4a870', '#8d7144', '#d6be88', '#7a6038', '#b59a62'][i % 5]; x.globalAlpha = az(.2, .7); x.save(); x.translate(az(0, w), az(0, h)); x.rotate(az(0, 3.1)); x.fillRect(0, 0, az(3, 17), az(1, 2.4)); x.restore(); } x.globalAlpha = .16; x.fillStyle = '#5b4524'; for (let i = 0; i < 16; i++) x.fillRect(0, i * 64, w, 14); }, [110, 110]) }));
+  suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true; campo.add(suelo);
+  const calle = new T.Mesh(new T.PlaneGeometry(1200, 7.5), new T.MeshStandardMaterial({ roughness: 1, map: tex(512, 128, (x, w, h) => { x.fillStyle = '#b79f74'; x.fillRect(0, 0, w, h); for (let i = 0; i < 4200; i++) { x.globalAlpha = .28; x.fillStyle = i % 2 ? '#94794c' : '#d8c59b'; x.fillRect(az(0, w), az(0, h), az(1, 8), az(1, 3)); } x.globalAlpha = .3; x.fillStyle = '#7c643c'; x.fillRect(0, 26, w, 16); x.fillRect(0, 84, w, 16); }, [90, 1]) }));
+  calle.rotation.x = -Math.PI / 2; calle.position.set(0, .02, 7.5); calle.receiveShadow = true; campo.add(calle);
+
+  // soja seca: matas en cruz. La franja que ya pasó la máquina desaparece
+  const mata = tex(256, 256, (x, w, h) => { for (let i = 0; i < 34; i++) { const b = az(60, 196), a = b + az(-70, 70), y = az(12, 120); x.strokeStyle = ['#8a6430', '#a57c40', '#6f4e24', '#c09a58'][i % 4]; x.lineWidth = az(2, 5); x.beginPath(); x.moveTo(b, h); x.quadraticCurveTo(b, h * .6, a, y); x.stroke(); for (let k = 0; k < 9; k++) { const f = az(.2, 1), px = b + (a - b) * f * f, py = h - (h - y) * f; x.fillStyle = ['#c9a15a', '#b58a45', '#96703a', '#d9b672'][k % 4]; x.beginPath(); x.ellipse(px + az(-9, 9), py, az(3, 6), az(7, 14), az(-.9, .9), 0, 7); x.fill(); } } });
+  const cruz = new T.BufferGeometry(); { const p = [], u = [], q = [], n = []; [0, 1.05, 2.1].forEach((a, i) => { const c = Math.cos(a) * .62, d = Math.sin(a) * .62; p.push(-c, 0, -d, c, 0, d, c, 1, d, -c, 1, -d); u.push(0, 0, 1, 0, 1, 1, 0, 1); for (let k = 0; k < 4; k++) n.push(0, 1, 0); q.push(...[0, 1, 2, 0, 2, 3].map(k => k + i * 4)); }); cruz.setAttribute('position', new T.Float32BufferAttribute(p, 3)); cruz.setAttribute('uv', new T.Float32BufferAttribute(u, 2)); cruz.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); cruz.setIndex(q); }
+  const FILAS = chico ? 58 : 84, LARGO = chico ? 130 : 180, Z0 = -13, ANCHO = 7.4, M = new T.Matrix4(), Q = new T.Quaternion(), V = new T.Vector3(), Y = new T.Vector3(0, 1, 0), plantas = [];
+  const soja = new T.InstancedMesh(cruz, new T.MeshStandardMaterial({ map: mata, alphaTest: .42, side: T.DoubleSide, roughness: 1 }), FILAS * LARGO); const tono = new T.Color();
+  for (let f = 0; f < FILAS; f++) for (let i = 0; i < LARGO; i++) { const x = (i - LARGO / 2) * .98 + az(-.3, .3), z = Z0 - f * .74 + az(-.12, .12), k = f * LARGO + i, h = az(.78, 1.08); plantas.push([x, z, h, az(0, 6.2)]); M.compose(V.set(x, 0, z), Q.setFromAxisAngle(Y, plantas[k][3]), new T.Vector3(h, h, h)); soja.setMatrixAt(k, M); soja.setColorAt(k, tono.setHSL(.095 + az(-.012, .015), az(.3, .5), az(.62, .8))); }
+  soja.receiveShadow = true; soja.frustumCulled = false; campo.add(soja);
+  const cero = new T.Matrix4().makeScale(0, 0, 0);
+
+  // árboles del fondo y una cortina de monte
+  const copa = tex(256, 256, (x, w) => { for (let i = 0; i < 260; i++) { const a = az(0, 6.3), r = Math.sqrt(az()) * 88, px = w / 2 + Math.cos(a) * r, py = 104 + Math.sin(a) * r * .9; x.fillStyle = ['#2f4a24', '#3f5e2c', '#527238', '#263d1e', '#6b8444'][(i + (py > 110 ? 0 : 2)) % 5]; x.globalAlpha = .85; x.beginPath(); x.ellipse(px, py, az(7, 17), az(5, 12), az(0, 3), 0, 7); x.fill(); } x.globalAlpha = 1; x.fillStyle = '#4c3a26'; x.fillRect(121, 180, 13, 76); });
+  const arb = new T.InstancedMesh(cruz, new T.MeshStandardMaterial({ map: copa, alphaTest: .5, side: T.DoubleSide, roughness: 1 }), 150);
+  for (let i = 0; i < 150; i++) { const g = i < 110, x = g ? az(-330, 330) : az(26, 70), z = g ? az(-190, -160) : az(26, 52), h = g ? az(10, 19) : az(7, 12); M.compose(V.set(x, -.3, z), Q.setFromAxisAngle(Y, az(0, 6)), new T.Vector3(h * .8, h, h * .8)); arb.setMatrixAt(i, M); } arb.frustumCulled = false; arb.castShadow = true; campo.add(arb);
+
+  // piezas
+  const caj = (g, w, h, d, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = new T.Mesh(new T.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+  const cil = (g, r, r2, l, m, x, y, z, eje = 'z', n = 24) => { const o = new T.Mesh(new T.CylinderGeometry(r, r2, l, n), m); if (eje === 'z') o.rotation.x = Math.PI / 2; if (eje === 'x') o.rotation.z = Math.PI / 2; o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+  const perfil = (g, pts, ancho, m, z, bisel = .05) => { const f = new T.Shape(); pts.forEach((p, i) => i ? f.lineTo(...p) : f.moveTo(...p)); const o = new T.Mesh(new T.ExtrudeGeometry(f, { depth: ancho, bevelEnabled: true, bevelSize: bisel, bevelThickness: bisel, bevelSegments: 3 }), m); o.position.z = z - ancho / 2; o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+  const goma = mat('#1d1d1c', { roughness: .95, metalness: 0 }), cromo = mat('#c9ced2', { metalness: .75, roughness: .3 }), vidrio = mat('#18242c', { metalness: .55, roughness: .12 }), chasis = mat('#2b2e31', { roughness: .8 }), blanco = mat('#eceff0', { roughness: .36, metalness: .05 }), rojo = mat('#b9211c', { roughness: .34, metalness: .18 }), naranja = mat('#d98e12', { roughness: .4 }), verde = mat('#256b35', { roughness: .36, metalness: .15 }), amar = mat('#e6b52a', { roughness: .4 }), gris = mat('#8b9296', { metalness: .5, roughness: .42 });
+  const grano = new T.MeshStandardMaterial({ roughness: 1, map: tex(256, 256, (x, w, h) => { x.fillStyle = '#b98f42'; x.fillRect(0, 0, w, h); for (let i = 0; i < 5200; i++) { x.fillStyle = ['#d8b468', '#c89f51', '#9a7432', '#e6c887'][i % 4]; x.beginPath(); x.arc(az(0, w), az(0, h), az(1.4, 2.8), 0, 7); x.fill(); } }, [5, 2]) });
+  const ruedas = [];
+  function rueda(g, r, a, x, z, llanta = cromo, tacos) { const o = new T.Group(); o.position.set(x, r, z); g.add(o); const p = [[r * .56, -a / 2], [r * .9, -a / 2], [r, -a * .36], [r, a * .36], [r * .9, a / 2], [r * .56, a / 2]].map(q => new T.Vector2(...q)), n = new T.Mesh(new T.LatheGeometry(p, 40), goma); n.rotation.x = Math.PI / 2; n.castShadow = true; o.add(n); const l = z > 0 ? 1 : -1; cil(o, r * .57, r * .57, a * .6, llanta, 0, 0, 0); cil(o, r * .3, r * .22, a * .2, llanta, 0, 0, l * a * .36); for (let i = 0; i < 8; i++) cil(o, .025, .025, .04, chasis, Math.cos(i * .785) * r * .42, Math.sin(i * .785) * r * .42, l * a * .32, 'z', 8);
+    if (tacos) for (let i = 0; i < 22; i++) { const b = i / 22 * 6.283; for (const k of [-1, 1]) { const t = caj(o, .09, .07, a * .55, goma, Math.cos(b + k * .06) * r, Math.sin(b + k * .06) * r, k * a * .24); t.rotation.set(0, 0, b + 1.57); t.rotateY(k * .5); } } ruedas.push([o, r]); return o; }
+  const rotulo = (t, w, h, fondo, tinta) => new T.MeshStandardMaterial({ roughness: .5, map: tex(512, Math.round(512 * h / w), (x, a, b) => { x.fillStyle = fondo; x.fillRect(0, 0, a, b); x.fillStyle = tinta; x.font = `700 ${b * .62}px 'Barlow Semi Condensed',Arial`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, a / 2, b * .54); }) });
+
+  // ── camión cerealero con acoplado. Mira hacia +x
+  const camion = new T.Group(); carga.add(camion); let montones = [];
+  { const g = camion; // cabina
+    perfil(g, [[6.02, .72], [8.05, .72], [8.12, 1.75], [7.82, 2.95], [7.55, 3.18], [6.02, 3.24]], 2.3, blanco, 0, .07); caj(g, 1.5, .5, 2.2, blanco, 6.85, 3.42, 0, 0, 0, -.1); caj(g, .06, .95, 2.06, vidrio, 8.04, 2.36, 0, 0, 0, .245); for (const l of [-1, 1]) { caj(g, .98, .78, .04, vidrio, 7.1, 2.38, l * 1.215); caj(g, .02, 1.95, .03, gris, 6.52, 1.85, l * 1.225); caj(g, .16, .05, .03, chasis, 6.72, 1.72, l * 1.24); caj(g, .14, .62, .3, chasis, 7.95, 2.38, l * 1.42); caj(g, .1, .24, .46, mat('#fff6da', { emissive: '#fff1c4', emissiveIntensity: .5 }), 8.17, 1.02, l * .84); caj(g, .95, .5, .28, chasis, 6.6, .55, l * 1.02); cil(g, .33, .33, 1.15, cromo, 4.95, .82, l * 1.02, 'x'); } caj(g, .1, .72, 1.5, chasis, 8.16, 1.5, 0); for (let i = 0; i < 4; i++) caj(g, .05, .05, 1.42, cromo, 8.22, 1.26 + i * .16, 0); caj(g, .3, .36, 2.4, chasis, 8.1, .62, 0); { const p = caj(g, .02, .16, .5, rotulo(datos.pat, 5, 1.6, '#f4f4f0', '#111'), 8.27, .64, 0); p.castShadow = false; }
+    caj(g, 8.2, .24, .9, chasis, 2.4, .92, 0); [7.25, .25, -1.1].forEach((x, i) => { for (const l of [-1, 1]) { rueda(g, .52, .32, x, l * 1.04); if (i) rueda(g, .52, .3, x, l * .7); caj(g, 1.22, .05, .4, chasis, x, 1.13, l * 1.04); } });
+    const batea = (x0, x1, n) => { const w = x1 - x0, m = (x0 + x1) / 2, y = 1.2, h = 1.55; caj(g, w, .1, 2.44, chasis, m, y, 0); for (const l of [-1, 1]) { caj(g, w, h, .05, n ? rojo : rojo, m, y + h / 2, l * 1.22); caj(g, w + .06, .12, .11, blanco, m, y + h, l * 1.23); caj(g, w + .06, .09, .1, blanco, m, y + .06, l * 1.23); for (let i = 0; i <= Math.round(w / .72); i++) caj(g, .07, h, .1, blanco, x0 + i * w / Math.round(w / .72), y + h / 2, l * 1.25); } for (const x of [x0, x1]) caj(g, .06, h, 2.44, rojo, x, y + h / 2, 0);
+      const o = new T.Mesh(new T.PlaneGeometry(w - .1, 2.34, 28, 10), grano), v = o.geometry.attributes.position; for (let i = 0; i < v.count; i++) v.setZ(i, .34 * Math.max(0, 1 - Math.pow(v.getY(i) / 1.17, 2)) * Math.max(0, 1 - Math.pow(v.getX(i) / (w / 2), 4)) + az(-.012, .012)); o.geometry.computeVertexNormals(); o.rotation.x = -Math.PI / 2; o.position.set(m, y + .1, 0); o.receiveShadow = true; g.add(o); montones.push([o, y + .12, h - .16]); };
+    batea(-2.1, 5.35, 0); batea(-12.3, -4.1, 1); caj(g, 8.4, .2, .9, chasis, -8.2, .92, 0); caj(g, 2.2, .1, .12, chasis, -3.3, .8, 0); [-5.2, -10.1, -11.4].forEach(x => { for (const l of [-1, 1]) { rueda(g, .52, .32, x, l * 1.04); rueda(g, .52, .3, x, l * .7); } });
+    for (const l of [-1, 1]) caj(g, .06, .12, .3, mat('#c4180f', { emissive: '#a00', emissiveIntensity: .5 }), -12.36, 1.05, l * .95); caj(g, .02, .3, 1.5, rotulo('LARGO 20,50 M', 5, 1, '#f6d21f', '#111'), -12.36, .82, 0); camion.position.set(0, 0, 7.4); }
+
+  // ── tractor y tolva autodescargable
+  const tolva = new T.Group(); carga.add(tolva);
+  { const g = tolva; perfil(g, [[-2.7, 1.55], [-1.5, .8], [1.5, .8], [2.7, 1.55], [2.7, 2.9], [-2.7, 2.9]], 2.5, naranja, 0, .05); for (const l of [-1, 1]) for (let i = 0; i < 6; i++) caj(g, .07, 1.35, .08, mat('#a96c0a'), -2.3 + i * .92, 2.2, l * 1.33); caj(g, 5.5, .1, 2.72, mat('#a96c0a'), 0, 2.92, 0); { const o = new T.Mesh(new T.SphereGeometry(1, 28, 10, 0, 6.283, 0, 1.57), grano); o.scale.set(2.45, .42, 1.15); o.position.y = 2.95; o.castShadow = true; g.add(o); montones.tolva = o; }
+    for (const l of [-1, 1]) rueda(g, .92, .74, -.1, l * 1.25, amar, 1); caj(g, 3, .16, .2, chasis, 3.6, .78, 0); // tubo de descarga hacia el camión
+    cil(g, .24, .24, 2.1, naranja, 2.35, 2.75, 1.35, 'y'); { const a = new T.Vector3(2.35, 3.7, 1.35), b = new T.Vector3(1.3, 4.5, 5.15), o = new T.Mesh(new T.CylinderGeometry(.22, .22, a.distanceTo(b), 20), naranja); o.position.copy(a).lerp(b, .5); o.quaternion.setFromUnitVectors(Y, b.clone().sub(a).normalize()); o.castShadow = true; g.add(o); cil(g, .27, .3, .5, chasis, 1.3, 4.28, 5.2, 'y'); }
+    const t = new T.Group(); t.position.x = 6.6; g.add(t); perfil(t, [[-.4, 1.25], [2.55, 1.2], [2.62, 1.75], [2.35, 2.02], [-.4, 2.12]], .95, verde, 0, .06); caj(t, .08, .62, .82, chasis, 2.66, 1.58, 0); caj(t, 2.7, .4, .7, chasis, 1, 1, 0); for (const l of [-1, 1]) { caj(t, .05, .14, .24, mat('#fff6da', { emissive: '#fff1c4', emissiveIntensity: .5 }), 2.72, 1.88, l * .28); rueda(t, .98, .58, -1.05, l * .98, amar, 1); rueda(t, .68, .44, 2, l * .92, amar, 1); perfil(t, [[-2.05, 1.62], [-1.7, 2.08], [-.6, 2.12], [-.1, 1.75], [-.2, 1.68], [-.65, 2.02], [-1.65, 1.98], [-1.95, 1.58]], .6, verde, l * 1, .02); }
+    caj(t, 1.55, 1.15, 1.5, vidrio, -1, 2.72, 0); for (const l of [-1, 1]) for (const x of [-1.76, -.24]) caj(t, .08, 1.2, .08, chasis, x, 2.72, l * .76); caj(t, 1.85, .14, 1.75, verde, -1, 3.36, 0); caj(t, 1.55, .6, 1.4, verde, -1, 1.85, 0); cil(t, .06, .06, 1.1, chasis, .55, 2.6, .52, 'y', 12); tolva.position.set(-.2, 0, 2.2); }
+
+  // ── cosechadora. Mira hacia +x
+  const cose = new T.Group(); campo.add(cose); let molinete;
+  { const g = cose; perfil(g, [[-3.6, 1.6], [-3.1, 1.15], [1.7, 1.15], [1.7, 3], [1.1, 3.35], [-2.9, 3.35], [-3.6, 2.7]], 2.7, rojo, 0, .08); perfil(g, [[-2.1, 3.4], [-2.5, 4], [1.05, 4], [.75, 3.4]], 2.5, mat('#8f1713'), 0, .03); { const o = new T.Mesh(new T.SphereGeometry(1, 24, 8, 0, 6.283, 0, 1.57), grano); o.scale.set(1.6, .35, 1.1); o.position.set(-.7, 3.96, 0); g.add(o); } for (const l of [-1, 1]) { caj(g, 4.4, .12, .03, blanco, -1, 2.55, l * 1.45); caj(g, 1.9, .5, .03, rotulo('LOTE 7', 4, 1, '#b9211c', '#fff'), -1.1, 2.05, l * 1.46); caj(g, 1.1, .8, .04, chasis, -2.75, 2.1, l * 1.45); }
+    caj(g, 1.5, 1.6, 1.9, vidrio, 2.45, 2.95, 0); caj(g, 1.8, .14, 2.15, blanco, 2.45, 3.82, 0); caj(g, 1.4, .3, 1.95, rojo, 2.4, 2.05, 0); for (const l of [-1, 1]) { for (const x of [1.72, 3.18]) caj(g, .08, 1.6, .08, chasis, x, 2.95, l * .96); rueda(g, 1.02, .78, 1.7, l * 1.75, amar, 1); rueda(g, .66, .46, -2.6, l * 1.3, amar, 1); cil(g, .07, .07, .22, naranja, 2.1, 4, l * .8, 'y', 12); } caj(g, 2.2, .8, 1.3, chasis, 3.6, 1.3, 0, 0, 0, -.3); cil(g, .2, .2, 4.4, rojo, -2.2, 3.7, 1.45, 'x');
+    const p = new T.Group(); p.position.x = 5; g.add(p); caj(p, .12, .9, 8, rojo, -.5, .8, 0); caj(p, 1.1, .08, 8, gris, 0, .36, 0, 0, 0, -.08); cil(p, .26, .26, 7.8, gris, -.05, .72, 0); for (const l of [-1, 1]) perfil(p, [[-.55, .3], [1.25, .22], [.5, 1.05], [-.55, 1.25]], .08, rojo, l * 4, .02);
+    molinete = new T.Group(); molinete.position.set(.55, 1.12, 0); p.add(molinete); cil(molinete, .06, .06, 7.7, chasis, 0, 0, 0); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283, x = Math.cos(a) * .55, y = Math.sin(a) * .55; caj(molinete, .05, .05, 7.7, amar, x, y, 0); for (const z of [-3.8, -1.3, 1.3, 3.8]) { const b = caj(molinete, .55, .03, .03, amar, x / 2, y / 2, z); b.rotation.z = a; } } }
+
+  // une las piezas quietas por material: menos trabajo para el celular
+  function unir(g, sacar = []) {
+    g.updateMatrixWorld(true); const inv = g.matrixWorld.clone().invert(), por = new Map(), fuera = o => { while (o && o !== g) { if (sacar.includes(o)) return true; o = o.parent; } return false; }, quitar = [];
+    g.traverse(o => { if (o.isMesh && !fuera(o)) { if (!por.has(o.material)) por.set(o.material, []); por.get(o.material).push(o); quitar.push(o); } });
+    por.forEach((l, m) => { const P = [], N = [], U = []; l.forEach(o => { const a = o.geometry.toNonIndexed().applyMatrix4(inv.clone().multiply(o.matrixWorld)); for (const [k, d] of [['position', P], ['normal', N], ['uv', U]]) { const v = a.attributes[k].array; for (let i = 0; i < v.length; i++) d.push(v[i]); } }); const n = new T.BufferGeometry(); n.setAttribute('position', new T.Float32BufferAttribute(P, 3)); n.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); n.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); const o = new T.Mesh(n, m); o.castShadow = o.receiveShadow = true; g.add(o); });
+    quitar.forEach(o => { o.geometry.dispose(); o.parent.remove(o); });
+  }
+  const giran = ruedas.filter(([o]) => { let g = o; while (g && g !== cose) g = g.parent; return g; }); ruedas.length = 0; ruedas.push(...giran);
+  unir(camion, montones.map(m => m[0])); unir(tolva, [montones.tolva]); unir(cose, [molinete, ...giran.map(x => x[0])]); unir(molinete); giran.forEach(([o]) => unir(o));
+
+  // silobolsas y galpón
+  for (let i = 0; i < 2; i++) { const g = new T.Group(), o = new T.Mesh(new T.CylinderGeometry(1.35, 1.35, 44, 26, 1), mat('#f3f4f0', { roughness: .45 })); o.rotation.z = Math.PI / 2; o.castShadow = o.receiveShadow = true; g.add(o); for (const l of [-1, 1]) { const e = new T.Mesh(new T.SphereGeometry(1.35, 20, 12), o.material); e.scale.x = 1.7; e.position.x = l * 22; e.castShadow = true; g.add(e); } g.scale.y = .8; g.position.set(-46, .72, 19 + i * 5); campo.add(g); }
+  { const g = new T.Group(); campo.add(g); const ch = new T.MeshStandardMaterial({ metalness: .5, roughness: .5, map: tex(256, 64, (x, w, h) => { for (let i = 0; i < 64; i++) { x.fillStyle = i % 2 ? '#a9b4b8' : '#cbd3d6'; x.fillRect(i * 4, 0, 4, h); } }, [5, 1]) }); caj(g, 24, 5, 12, ch, 0, 2.5, 0); for (const l of [-1, 1]) caj(g, 24.6, .12, 6.8, ch, 0, 6, l * 3.1, l * .32); caj(g, 6, 4, .1, chasis, -4, 2, 6.05); for (let i = 0; i < 3; i++) { cil(g, 3, 3, 8, ch, 18 + i * 7, 4, 0, 'y', 32); cil(g, .3, 3.1, 1.6, gris, 18 + i * 7, 8.8, 0, 'y', 32); } g.position.set(44, 0, -92); }
+
+  // granos que caen y polvo
+  const punto = tex(64, 64, x => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
+  const nube = (n, color, size, op) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 3), 3)); const o = new T.Points(g, new T.PointsMaterial({ map: punto, color, size, transparent: true, opacity: op, depthWrite: false })); o.frustumCulled = false; o.sem = [...Array(n)].map(() => [az(), az(-1, 1), az(-1, 1), az()]); return o; };
+  const chorro = nube(420, '#e0b65c', .11, 1), polvoC = nube(46, '#e9d9b4', 1.7, .16), polvo = nube(110, '#e6d3a8', 3.4, .17); carga.add(chorro, polvoC); campo.add(polvo);
+  const piso = new T.Mesh(new T.PlaneGeometry(70, 70), new T.ShadowMaterial({ opacity: .42 })); piso.rotation.x = -Math.PI / 2; piso.receiveShadow = true; piso.visible = false; carga.add(piso);
+
+  // ── mirar: arrastrando o moviendo el teléfono
+  let yaw = .8, pit = -.045, yO = yaw, pO = pit, modo = 'campo', maqueta = true, giro = null, base = null, vivo = true, camX = -4, media = null; const dedo = {};
+  const OJO = [17.5, 2.5, 18.5], VER = { camion: () => [.8, -.045], cosechadora: () => [Math.max(-.9, Math.min(1.1, Math.atan2(OJO[0] - camX - 2, OJO[2] + 16))), -.03], silobolsas: () => [1.52, -.04] };
+  const c = R.domElement; c.style.touchAction = 'pan-y';
+  c.addEventListener('pointerdown', e => { dedo.x = e.clientX; dedo.y = e.clientY; dedo.on = 1; c.setPointerCapture(e.pointerId); });
+  c.addEventListener('pointermove', e => { if (!dedo.on) return; yO += (e.clientX - dedo.x) * .0032; pO = Math.max(-.6, Math.min(.5, pO + (e.clientY - dedo.y) * .0026)); dedo.x = e.clientX; dedo.y = e.clientY; }); for (const k of ['pointerup', 'pointercancel']) c.addEventListener(k, () => dedo.on = 0);
+  c.tabIndex = 0; c.addEventListener('keydown', e => { const d = { ArrowLeft: [.12, 0], ArrowRight: [-.12, 0], ArrowUp: [0, .06], ArrowDown: [0, -.06] }[e.key]; if (d) { e.preventDefault(); yO += d[0]; pO = Math.max(-.6, Math.min(.5, pO + d[1])); } });
+  const orienta = e => { if (e.alpha != null) giro = [e.alpha, e.beta, e.gamma].map(T.MathUtils.degToRad); };
+  const qG = new T.Quaternion(), eu = new T.Euler(), qP = new T.Quaternion(-Math.SQRT1_2, 0, 0, Math.SQRT1_2), qZ = new T.Quaternion(), eZ = new T.Vector3(0, 0, 1);
+  function colocar() { // con la cámara: maqueta sobre la mesa o el piso, o tamaño real
+    const r = modo === 'camara'; campo.visible = !r; piso.visible = r; E.fog.far = r ? 1e5 : 420; E.fog.near = r ? 9e4 : 90;
+    const k = r && maqueta ? .075 : 1; carga.rotation.y = r ? -.85 : 0; carga.scale.setScalar(k); carga.position.set(...(r ? maqueta ? [.12, -.95, -2.5] : [3, -1.6, -24] : [0, 0, 0])); chorro.material.size = .11 * k; polvoC.material.size = 1.7 * k; sol.position.set(30, 30, 34); if (r) { yO = yaw = 0; pO = pit = maqueta ? -.3 : -.04; base = null; } }
+  const medir = () => { const w = caja.clientWidth, h = caja.clientHeight; R.setSize(w, h, false); C.aspect = w / h; C.fov = w < h ? 62 : 46; C.updateProjectionMatrix(); }; new ResizeObserver(medir).observe(caja); medir();
+  // carteles anclados a cada objeto
+  const et = datos.carteles.map(d => { const b = document.createElement('div'); b.className = 'ra-c'; b.innerHTML = d.html(0); caja.append(b); return { ...d, b, p: new T.Vector3() }; });
+  const DE = { camion: [camion, 4.4, 3.3, 0], cosechadora: [cose, .4, 4.7, 0], silobolsas: [campo, -34, 2.2, 19] };
+  let u = 0, hechas = 0, cuadro = 0, ant = performance.now(), llen = .25;
+  function franja(x) { for (let i = 0; i < LARGO; i++) for (let f = 0; f * .74 < ANCHO; f++) { const k = f * LARGO + i; if (plantas[k][0] < x + 5.6 && !plantas[k][4]) { plantas[k][4] = 1; soja.setMatrixAt(k, cero); soja.instanceMatrix.needsUpdate = true; } } }
+  function vuelta() { for (let k = 0; k < Math.ceil(ANCHO / .74) * LARGO; k++) if (plantas[k][4]) { const p = plantas[k]; p[4] = 0; soja.setMatrixAt(k, M.compose(V.set(p[0], 0, p[1]), Q.setFromAxisAngle(Y, p[3]), new T.Vector3(p[2], p[2], p[2]))); } soja.instanceMatrix.needsUpdate = true; }
+  function cuadroA(t) {
+    if (!vivo) return; const dt = Math.min(.05, (t - ant) / 1000); ant = t; const mv = quieto ? 0 : dt; u += mv;
+    camX += mv * 1.7; if (camX > 62) { camX = -70; vuelta(); } cose.position.set(camX, 0, Z0 - ANCHO / 2 + .3); molinete.rotation.z -= mv * 2.6; franja(camX); ruedas.forEach(([o, r]) => o.rotation.z -= mv * 1.7 / r);
+    llen += mv * .028; if (llen > 1.12) llen = .12; const q = Math.min(1, llen), lleno = llen > 1; montones.forEach(([o, y, h], i) => { o.position.y = y + h * Math.max(.02, Math.min(1, i ? .97 : q)); }); montones.tolva.scale.y = .1 + .5 * (1 - q);
+    // chorro de grano: cae desde la punta del tubo hasta el montón
+    const top = 4.05, bot = montones[0][0].position.y + .25, px = 1.1, pz = 7.4; chorro.visible = polvoC.visible = !lleno; { const a = chorro.geometry.attributes.position; chorro.sem.forEach((e, i) => { const f = (e[0] + u * 1.7) % 1, r = .1 + f * .16; a.setXYZ(i, px + e[1] * r, top - (top - bot) * f * (.45 + .55 * f), pz + e[2] * r); }); a.needsUpdate = true; } { const a = polvoC.geometry.attributes.position; polvoC.sem.forEach((e, i) => { const f = (e[0] + u * .22) % 1; a.setXYZ(i, px + e[1] * (.4 + f * 1.5) - f * 1.4, bot + .2 + f * 1.8 * e[3], pz + e[2] * (.4 + f)); }); a.needsUpdate = true; }
+    { const a = polvo.geometry.attributes.position; polvo.sem.forEach((e, i) => { const f = (e[0] + u * .13) % 1; a.setXYZ(i, camX - 4 - f * 15, .7 + f * 3.4 * e[3] + e[3], cose.position.z + e[1] * (1.6 + f * 3)); }); a.needsUpdate = true; }
+    if (giro && modo === 'camara') { eu.set(giro[1], giro[0], -giro[2], 'YXZ'); qG.setFromEuler(eu).multiply(qP).multiply(qZ.setFromAxisAngle(eZ, -T.MathUtils.degToRad((screen.orientation || {}).angle || window.orientation || 0))); if (base == null) { base = new T.Euler().setFromQuaternion(qG, 'YXZ').y; } C.quaternion.setFromAxisAngle(Y, yO - base).multiply(qG); C.position.set(0, 0, 0); }
+    else { yaw += (yO - yaw) * Math.min(1, dt * 7); pit += (pO - pit) * Math.min(1, dt * 7); C.rotation.set(pit, yaw + (modo === 'campo' && !quieto && !dedo.on ? Math.sin(u * .33) * .008 : 0), 0, 'YXZ'); modo === 'camara' ? C.position.set(0, 0, 0) : C.position.set(OJO[0], OJO[1] + Math.sin(u * .5) * .02, OJO[2]); }
+    R.render(E, C);
+    const W = caja.clientWidth, H = caja.clientHeight; et.forEach(d => { const [o, x, y, z] = DE[d.id]; d.p.set(x, y, z); o.localToWorld(d.p).project(C); const v = d.p.z < 1 && Math.abs(d.p.x) < 1.02 && Math.abs(d.p.y) < 1.4 && (modo === 'campo' || d.id === 'camion'); d.lejos = v ? Math.abs(d.p.x) : 9; d.b.hidden = !v; if (v) { const w = d.b.offsetWidth / 2, X = Math.max(w + 8, Math.min(W - w - 8, (d.p.x + 1) / 2 * W)); d.b.style.transform = `translate(${X}px,${Math.max(d.b.offsetHeight + 34, (1 - d.p.y) / 2 * H)}px) translate(-50%,calc(-100% - 26px))`; } });
+    if (W < 760) { const m = Math.min(...et.map(d => d.lejos)); et.forEach(d => { if (d.lejos > m) d.b.hidden = true; }); } // en el celular, un cartel por vez
+    if (t - hechas > 200) { hechas = t; et.forEach(d => { const h = d.html(q); if (d.ult !== h) d.b.innerHTML = d.ult = h; }); }
+    cuadro = requestAnimationFrame(cuadroA);
+  }
+  colocar(); cuadro = requestAnimationFrame(cuadroA);
+  return {
+    mirar(k) { [yO, pO] = VER[k](); }, tamano(m) { maqueta = m; colocar(); }, avance(x) { camX = x; }, info: () => R.info.render,
+    async camara(video) { // pide permiso; si no hay cámara, avisa quien llama
+      if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) { try { await DeviceOrientationEvent.requestPermission(); } catch (e) {} }
+      media = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }); if (!vivo) { media.getTracks().forEach(p => p.stop()); return; } video.srcObject = media; await video.play(); addEventListener('deviceorientation', orienta); modo = 'camara'; colocar(); },
+    campo() { media && media.getTracks().forEach(p => p.stop()); media = null; removeEventListener('deviceorientation', orienta); giro = null; modo = 'campo'; colocar(); this.mirar('camion'); },
+    fin() { vivo = false; cancelAnimationFrame(cuadro); media && media.getTracks().forEach(p => p.stop()); removeEventListener('deviceorientation', orienta); E.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { o.material.map && o.material.map.dispose(); o.material.dispose(); } }); R.dispose(); R.forceContextLoss(); R.domElement.remove(); }
+  };
+};

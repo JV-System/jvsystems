@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="color-scheme" content="only light">
+<meta name="darkreader-lock">
+<style>:root{color-scheme:only light}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Control de granos: cada camión, del lote al cobro | JV Systems</title>
+<meta name="description" content="Probá la demo: cosecha en vivo, carga de camiones desde el celular, ticket de balanza, kilos que faltan, descuentos, liquidaciones, cobros y fletes." />
+<link rel="canonical" href="https://jvsystems.com.ar/granos/" />
+<meta name="theme-color" content="#17375e" />
+<link rel="icon" type="image/png" href="../jvs-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap" />
+<style>
+  :root { --tinta:#18202a; --gris:#4d5866; --linea:#d5dbe1; --suave:#e9edf0; --azul:#17375e; --maiz:#f3b61f; --ok:#1f6b3a; --alerta:#8a5200; --mal:#b42318; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Barlow', system-ui, sans-serif; font-size: 1.05rem; color: var(--tinta); background: #edf0f2; line-height: 1.45; }
+  button, input, select { font: inherit; color: inherit; } button { cursor: pointer; } [hidden] { display: none !important; }
+  :is(a, button, input, select, canvas):focus-visible { outline: 3px solid var(--maiz); outline-offset: 2px; box-shadow: 0 0 0 2px var(--tinta); }
+  h1, h2, h3, .n { font-family: 'Barlow Semi Condensed', 'Barlow', sans-serif; font-weight: 700; line-height: 1.15; } h1 { font-size: 2.1rem; } h2 { font-size: 1.35rem; margin-bottom: .7rem; }
+  .tope { background: var(--azul); color: #fff; position: sticky; top: 0; z-index: 5; } .tope > div { max-width: 1360px; margin: 0 auto; padding: 0 1.5rem; display: flex; align-items: stretch; gap: 1.6rem; }
+  .tope a { color: #fff; text-decoration: none; font-weight: 700; display: flex; align-items: center; gap: .6rem; padding: .7rem 0; white-space: nowrap; } .tope img { width: 32px; height: 32px; background: #0b1019; border-radius: 6px; padding: 2px; }
+  .vistas { display: flex; overflow-x: auto; scrollbar-width: none; flex: 1; } .vistas button { background: none; border: 0; border-bottom: 5px solid transparent; border-top: 5px solid transparent; padding: .55rem 1rem; min-height: 58px; font-weight: 600; white-space: nowrap; color: #dbe4ee; } .vistas button:hover { color: #fff; } .vistas button[aria-selected=true] { border-bottom-color: var(--maiz); color: #fff; } .vistas b { background: var(--mal); color: #fff; border-radius: 10px; padding: .05rem .5rem; font-size: .9rem; margin-left: .45rem; }
+  .tope .linkb { color: #fff; white-space: nowrap; align-self: center; }
+  main { max-width: 1360px; margin: 0 auto; padding: 1.6rem 1.5rem 3rem; } .cab { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: .8rem 1.5rem; margin-bottom: 1.2rem; } .cab p, .nota { color: var(--gris); }
+  .caja { background: #fff; border-radius: 4px; padding: 1.2rem 1.3rem; min-width: 0; } .cols { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 1.1rem; align-items: start; } .pila { display: grid; gap: 1.1rem; min-width: 0; } .sep { margin-top: 1.1rem; }
+  .boton { background: var(--maiz); border: 0; border-radius: 4px; font-weight: 700; padding: .7rem 1.2rem; min-height: 48px; text-decoration: none; color: var(--tinta); display: inline-block; } .boton:hover { background: #ffc93e; } .boton:disabled { background: #d9dee3; color: #5b6673; cursor: not-allowed; }
+  .chico { background: #fff; border: 1px solid #8c98a5; border-radius: 4px; padding: .4rem .8rem; font-weight: 600; min-height: 42px; } .chico:hover, .chico[aria-pressed=true] { background: var(--azul); border-color: var(--azul); color: #fff; } .linkb { background: none; border: 0; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; min-height: 42px; }
+  .filtros { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+  .ok { color: var(--ok); } .al { color: var(--alerta); } .mal { color: var(--mal); } .est { font-weight: 700; }
+  label { display: block; font-weight: 600; margin-bottom: .25rem; } .campo { margin-bottom: .9rem; } .par { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; } input:not([type=checkbox]), select { width: 100%; min-height: 48px; border: 1px solid #8c98a5; border-radius: 4px; background: #fff; padding: .5rem .7rem; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } th { text-align: left; color: var(--gris); font-weight: 600; font-size: .95rem; padding: .4rem .7rem .4rem 0; border-bottom: 2px solid var(--tinta); vertical-align: bottom; } td { padding: .6rem .7rem .6rem 0; border-bottom: 1px solid var(--suave); } .num { text-align: right; white-space: nowrap; } .num + :is(td, th):not(.num) { padding-left: 1.4rem; } small { display: block; color: var(--gris); font-size: .93rem; } tbody tr[data-c] { cursor: pointer; } tbody tr[data-c]:hover { background: #f5f7f9; }
+  /* cosecha */
+  .campo-v { position: relative; border-radius: 4px; overflow: hidden; background: #8d9b5e; } .campo-v canvas { display: block; width: 100%; height: auto; } .parte { position: absolute; left: .9rem; bottom: .9rem; background: #fff; border-radius: 4px; padding: .7rem 1rem; max-width: 24rem; } .parte b { display: block; } .parte.frena { background: var(--maiz); }
+  .lote { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--suave); text-align: left; padding: .7rem 0; } .lote:last-child { border: 0; } .lote:hover b { text-decoration: underline; } .lote span { display: flex; justify-content: space-between; gap: .8rem; } .avance { display: block; height: 7px; background: var(--suave); margin: .4rem 0 .3rem; border-radius: 2px; overflow: hidden; } .avance i { display: block; height: 100%; background: var(--maiz); }
+  .cuatro { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; } .cuatro > div { padding: 0 1.2rem; border-left: 1px solid var(--linea); } .cuatro > div:first-child { padding-left: 0; border: 0; } .cuatro .n { font-size: 1.75rem; display: block; }
+  /* kilos */
+  .faltan { background: var(--azul); color: #fff; border-radius: 4px; padding: 1.5rem 1.6rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 1.5rem 2.5rem; align-items: center; } .faltan .n { font-size: clamp(2.6rem, 5vw, 3.9rem); display: block; line-height: 1; margin: .2rem 0 .4rem; } .faltan ul { list-style: none; } .faltan li { display: flex; justify-content: space-between; gap: 1rem; align-items: center; padding: .55rem 0; border-top: 1px solid #45617f; } .faltan li:first-child { border: 0; } .faltan li b { white-space: nowrap; } .faltan small { color: #cfdae6; }
+  .grilla { overflow-x: auto; } .grilla table { min-width: 860px; table-layout: fixed; } .grilla th:first-child { width: 178px; } .grilla th, .grilla td { border: 0; padding: 2px; } .grilla th[scope=col] { text-align: center; font-size: .9rem; color: var(--gris); } .grilla th[scope=row] { color: var(--tinta); font-size: 1rem; } .grilla th small { font-weight: 400; } .grilla .cel { width: 100%; height: 42px; border: 0; border-radius: 3px; background: #a9c9b2; color: #0d3b1e; font-weight: 700; padding: 0; display: grid; place-items: center; font-size: .95rem; } .cel.p { background: #e3e7eb; color: #5b6673; } .cel.m { background: var(--mal); color: #fff; } .cel.r { background: var(--maiz); color: var(--tinta); } .cel:hover { box-shadow: inset 0 0 0 2px var(--tinta); }
+  .claves { display: flex; flex-wrap: wrap; gap: .4rem 1.3rem; margin-top: .9rem; color: var(--gris); } .claves span { display: flex; gap: .45rem; align-items: center; } .claves .cel { width: 26px; height: 24px; border-radius: 3px; background: #a9c9b2; color: #0d3b1e; display: grid; place-items: center; font-weight: 700; font-size: .85rem; } .claves .cel.p { background: #e3e7eb; color: #5b6673; } .claves .cel.m { background: var(--mal); color: #fff; } .claves .cel.r { background: var(--maiz); color: var(--tinta); }
+  /* ficha */
+  .ra { position: relative; height: clamp(440px, 72vh, 760px); border-radius: 4px; overflow: hidden; background: #b8c9d4; } .ra canvas, .ra video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; } .ra canvas { cursor: grab; z-index: 1; } .ra-c, .ra::after { z-index: 2; } .ra-m, .espera { z-index: 3; } .ra video { object-fit: cover; } .ra::after { content: ''; position: absolute; inset: 16px; pointer-events: none; background: linear-gradient(#fff,#fff) 0 0/34px 3px, linear-gradient(#fff,#fff) 0 0/3px 34px, linear-gradient(#fff,#fff) 100% 0/34px 3px, linear-gradient(#fff,#fff) 100% 0/3px 34px, linear-gradient(#fff,#fff) 0 100%/34px 3px, linear-gradient(#fff,#fff) 0 100%/3px 34px, linear-gradient(#fff,#fff) 100% 100%/34px 3px, linear-gradient(#fff,#fff) 100% 100%/3px 34px; background-repeat: no-repeat; }
+  .ra-c { position: absolute; left: 0; top: 0; pointer-events: none; background: #fff; border-radius: 4px; padding: .6rem .9rem .65rem; width: max-content; max-width: 270px; line-height: 1.3; box-shadow: 0 3px 14px rgba(15,25,35,.3); } .ra-c::after { content: ''; position: absolute; left: 50%; top: 100%; width: 3px; height: 26px; margin-left: -1.5px; background: #fff; } .ra-c .n { font-size: 1.55rem; display: block; } .ra-c .avance { margin: .4rem 0 .35rem; }
+  .ra-m { position: absolute; left: 50%; bottom: 1.5rem; transform: translateX(-50%); display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; width: calc(100% - 3.4rem); } .espera { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 600; } 
+  dialog { border: 0; border-radius: 6px; padding: 0; margin: auto; width: min(680px, calc(100vw - 1.6rem)); max-height: calc(100vh - 2rem); color: var(--tinta); } dialog::backdrop { background: rgba(12,20,30,.6); } .fh { background: var(--azul); color: #fff; padding: 1rem 1.3rem; display: flex; gap: 1rem; align-items: center; } .fh img { width: 92px; height: auto; } .fh button { margin-left: auto; background: none; border: 0; color: #fff; font-size: 1.7rem; width: 44px; height: 44px; } .fh p { color: #dbe4ee; } .fb { padding: 1.2rem 1.3rem 1.4rem; }
+  .pasos { list-style: none; } .pasos li { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: .8rem; padding: .65rem 0; border-bottom: 1px solid var(--suave); align-items: start; } .pasos i { font-style: normal; width: 28px; height: 28px; border-radius: 3px; display: grid; place-items: center; font-weight: 700; background: #a9c9b2; color: #0d3b1e; } .pasos .p i { background: #e3e7eb; color: #5b6673; } .pasos .m i { background: var(--mal); color: #fff; } .pasos .r i { background: var(--maiz); color: var(--tinta); } .pasos b.num { font-size: 1.1rem; }
+  .carta { background: #f3f6f8; border-left: 5px solid var(--maiz); padding: .9rem 1.1rem; margin: 1rem 0; white-space: pre-line; } .fila { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+  /* celular */
+  .cel-v { display: grid; grid-template-columns: 410px minmax(0, 1fr); gap: 2.5rem; align-items: start; } .tel { background: #14181e; border-radius: 38px; padding: 11px; } .tel > div { background: #edf0f2; border-radius: 28px; overflow: hidden; min-height: 690px; } .barra-t { background: var(--azul); color: #fff; padding: .8rem 1.2rem; display: flex; justify-content: space-between; align-items: center; } .barra-t button { background: none; border: 1px solid #9fb2c6; color: #fff; border-radius: 4px; min-height: 40px; padding: .2rem .7rem; font-weight: 600; } .barra-t button[aria-pressed=true] { background: var(--maiz); color: var(--tinta); border-color: var(--maiz); } .cuerpo { padding: 1rem; display: grid; gap: .9rem; } .tel .boton { width: 100%; } .sinred { background: var(--maiz); padding: .6rem 1.2rem; font-weight: 600; }
+  .ticket { background: #fffef8; font-family: 'Courier New', monospace; font-size: .95rem; padding: 1.1rem 1.2rem; transform: rotate(-1.2deg); box-shadow: 0 5px 16px rgba(20,30,40,.25); border-top: 2px dashed #b9b9a8; border-bottom: 2px dashed #b9b9a8; } .ticket div { display: flex; justify-content: space-between; } .ticket h3 { font-family: inherit; text-align: center; font-size: 1rem; margin-bottom: .5rem; } .ticket hr { border: 0; border-top: 1px dashed #777; margin: .45rem 0; }
+  .como { list-style: none; counter-reset: c; max-width: 34rem; } .como li { counter-increment: c; position: relative; padding: 0 0 1.4rem 3.2rem; } .como li::before { content: counter(c); position: absolute; left: 0; top: 0; width: 34px; height: 34px; border-radius: 4px; background: #fff; display: grid; place-items: center; font-weight: 700; } .como li.va::before { background: var(--maiz); } .como b { display: block; font-size: 1.12rem; }
+  /* contratos */
+  .contratos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; } .tramos { height: 26px; background: var(--suave); border-radius: 3px; position: relative; overflow: hidden; margin: .8rem 0 .7rem; } .tramos i { position: absolute; inset: 0 auto 0 0; } .dl div { display: flex; justify-content: space-between; gap: 1rem; padding: .28rem 0; } .dl dt { display: flex; gap: .5rem; align-items: center; } .dl dt::before { content: ''; width: 13px; height: 13px; border-radius: 2px; background: var(--c, transparent); } .dl dd { font-weight: 700; }
+  .cierre { background: #18202a; color: #fff; } .cierre > div { max-width: 1360px; margin: 0 auto; padding: 2.8rem 1.5rem; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.2rem 3rem; } .cierre h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); } .cierre p { color: #ccd4dd; font-size: 1.12rem; margin-bottom: 1.1rem; max-width: 42rem; }
+  #aviso { position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%); background: var(--tinta); color: #fff; padding: .8rem 1.2rem; border-radius: 4px; font-weight: 600; z-index: 9; max-width: calc(100vw - 2rem); }
+  @media (max-width: 1080px) { .cols, .cel-v { grid-template-columns: minmax(0, 1fr); } .cel-v { gap: 1.6rem; } .contratos { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 760px) { .tope > div { flex-wrap: wrap; gap: 0 1rem; padding: 0 1rem; justify-content: space-between; } .tope a { padding: .5rem 0 .2rem; } .vistas { order: 3; flex: 0 0 100%; margin: 0 -1rem; width: 100vw; } .vistas button { min-height: 46px; padding: .3rem .8rem; border-top: 0; } main { padding: 1.1rem 1rem 2.4rem; } h1 { font-size: 1.75rem; } .faltan, .cierre > div { grid-template-columns: minmax(0, 1fr); } .faltan { padding: 1.2rem; } .cuatro { grid-template-columns: 1fr 1fr; gap: 1rem 0; } .cuatro > div:nth-child(odd) { padding-left: 0; border: 0; } .parte { position: static; max-width: none; border-radius: 0; } .tel { max-width: 410px; margin: 0 auto; width: 100%; }
+    .t thead { display: none; } .t tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .8rem; padding: .8rem 0; border-bottom: 1px solid var(--linea); } .t td { border: 0; padding: 0; } .t td[data-t]::before { content: attr(data-t) ': '; color: var(--gris); font-weight: 400; } .t td:nth-child(even) { text-align: right; } .t td.num { white-space: normal; } .t td:nth-child(odd) { text-align: left; } .t td:empty { display: none; } .t .num + :is(td, th):not(.num) { padding-left: 0; } }
+</style>
+</head>
+<body>
+<header class="tope"><div><a href="../"><img src="../jvs-icon.png" alt="" />JV Systems</a><div class="vistas" role="tablist" aria-label="Partes del sistema" id="vistas"></div><button class="linkb" data-a="reset">Reiniciar demo</button></div></header>
+<main id="vista"></main>
+<section class="cierre"><div><h2>¿Cómo controlás hoy que te paguen todos los kilos?</h2><div><p>Lo armamos según cómo trabajan ustedes: con sus lotes, sus destinos, sus tolerancias y la planilla que ya usan. Sirve para productores, contratistas, acopios y transportistas.</p><p>En esta demo los nombres, precios, tarifas y tickets son de ejemplo, y lo que cargues queda en tu navegador.</p><a class="boton" target="_blank" rel="noopener" href="https://wa.me/543434728484?text=Hola%2C%20vi%20la%20demo%20de%20granos%20y%20quer%C3%ADa%20consultar%20por%20un%20sistema%20para%20el%20campo.">Escribinos por WhatsApp</a></div></div></section>
+<dialog id="ficha" aria-label="Detalle del camión"></dialog>
+<div id="aviso" role="status" aria-live="polite" hidden></div>
+<script>
+const $ = id => document.getElementById(id), esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CLAVE = 'jvs-granos-demo-2', HOY = 16; // la demo transcurre el 16 de abril
+const num = n => Math.round(n).toLocaleString('es-AR'), kg = n => num(n) + ' kg', ton = n => (n / 1000).toLocaleString('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' t', plata = n => '$ ' + num(n), dia = d => d > 30 ? (d - 30) + '/5' : d + '/4', pc = n => n.toLocaleString('es-AR', { maximumFractionDigits: 1 }) + ' %';
+// grano: humedad base y cuerpos extraños que se toleran. Los valores reales salen de la tabla de cada destino
+const GRANO = { soja: ['Soja', 13.5, 1], maiz: ['Maíz', 14.5, 1] }, TOL = .005;
+const DEST = { cru: ['Acopio El Cruce', 24, 9800], rio: ['Terminal Río Norte', 148, 27500] }; // nombre, km, tarifa por tonelada
+const TRANS = ['Fletes Arroyo', 'Transporte Quiroga', 'Hermanos Leiva'];
+const LOTE = {
+  2: { n: 'La Tapera', g: 'maiz', ha: 48, p: 1, pts: [[60, 335], [482, 318], [474, 610], [82, 622]] },
+  4: { n: 'La Loma', g: 'soja', ha: 86, p: 1, pts: [[56, 62], [470, 42], [486, 276], [66, 296]] },
+  7: { n: 'El Bajo', g: 'soja', ha: 64, r: 3080, pts: [[540, 42], [872, 60], [866, 292], [540, 276]] },
+  5: { n: 'El Monte', g: 'soja', ha: 40, r: 3000, p: 0, pts: [[540, 322], [800, 336], [792, 560], [540, 604]] },
+  9: { n: 'El Molino', g: 'maiz', ha: 55, r: 8100, p: 0, pts: [[912, 66], [1150, 88], [1142, 408], [904, 392]] } };
+const inicio = () => {
+  let s = 41; const az = (a, b) => { s = s * 16807 % 2147483647; return a + (b - a) * s / 2147483647; };
+  const CH = [['Raúl Medina', 'AC 418 RT'], ['Nelson Ibarra', 'AE 730 KP'], ['Daniel Sosa', 'AB 962 GN'], ['Oscar Franco', 'AF 157 LD'], ['Mario Ríos', 'AD 304 JM'], ['Luis Vera', 'AA 885 QS']];
+  const cam = [], D = { p7: .585, cam, reclamos: {}, fletes: {}, liq: [], con: {
+    A: { g: 'maiz', d: 'cru', t: 390, pr: 288000 }, B: { g: 'soja', d: 'rio', t: 300, pr: 492000 }, C: { g: 'soja', d: 'cru', t: 120, pr: 478000 } } };
+  const mete = (lote, con, d) => { const i = cam.length, c = CH[i % 6], org = Math.round(az(28600, 30300) / 10) * 10, g = GRANO[LOTE[lote].g], dest = org - Math.round(az(1, 10)) * 10, hum = +(g[1] + az(-1.4, 1.3)).toFixed(1), ext = +az(.3, 1.3).toFixed(1);
+    const x = { n: i + 1, cp: 40218 + i * 3, lote, con, tr: i % 6 % 3, ch: c[0], pat: c[1], d, org, dest, hum, ext }; x.desc = toca(x); cam.push(x); return x; };
+  for (let i = 0; i < 13; i++) mete(2, 'A', 1 + (i >> 2)); for (let i = 0; i < 9; i++) mete(4, 'B', 6 + (i >> 1)); mete(7, 'C', 15); mete(7, 'C', 15); const v = mete(7, 'C', 16); v.dest = v.desc = null;
+  // lo que el sistema tiene que encontrar
+  cam[5].dest = cam[5].org - 290; cam[5].desc = toca(cam[5]); cam[13].dest = cam[13].org - 380; cam[13].desc = toca(cam[13]);
+  cam[8].hum = 15.6; cam[8].desc = toca(cam[8]) + 430; cam[17].hum = 14.4; cam[17].desc = toca(cam[17]) + 260;
+  const liq = (id, con, d, l, vence, cob) => { D.liq.push({ id, con, d, vence, cob }); l.forEach(n => cam[n - 1].liq = id); };
+  liq('1180', 'A', 7, [1, 2, 3, 4, 5, 6], 14, 1); liq('1196', 'A', 9, [7, 8, 9, 10, 12, 13], 15, 0); liq('3041', 'B', 13, [14, 15, 16, 17, 18], 23, 0); // el camión 11 quedó afuera
+  return D;
+};
+// descuento que corresponde: secado hasta la humedad base, manipuleo y zaranda
+function toca(c) { const g = GRANO[LOTE[c.lote].g]; return Math.round(c.dest * ((c.hum > g[1] ? (c.hum - g[1]) / (100 - g[1]) * 100 + .25 : 0) + Math.max(0, c.ext - g[2])) / 100); }
+let D; try { D = JSON.parse(localStorage.getItem(CLAVE)); } catch (e) {} if (!D || !D.cam) D = inicio();
+const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(D)); } catch (e) {} };
+let vista = 'Cosecha', filtro = 'todos', sel = 7, F = { paso: 0, red: true, ult: null };
+const cams = () => D.cam.filter(c => !c.local), con = c => D.con[c.con], sum = (l, f) => l.reduce((a, c) => a + f(c), 0), liqDe = c => D.liq.find(l => l.id === c.liq), neto = c => c.dest - c.desc;
+function mirar(c) {
+  const v = c.dest != null, dif = v ? c.org - c.dest : 0, falta = v && dif > c.org * TOL ? dif : 0, t = v ? toca(c) : 0, demas = v && c.desc - t > 30 ? c.desc - t : 0, L = liqDe(c), tarde = v && !L && HOY - c.d > 10, venc = L && !L.cob && L.vence < HOY;
+  return { v, dif, falta, toca: t, demas, L, tarde, venc, pesos: (falta + demas) * con(c).pr / 1000, est: [['ok', '✓'], v ? falta ? ['m', '!'] : ['ok', '✓'] : ['p', '·'], v ? demas ? ['m', '!'] : ['ok', '✓'] : ['p', '·'], L ? ['ok', '✓'] : tarde ? ['m', '!'] : ['p', '·'], L && L.cob ? ['ok', '✓'] : venc ? ['m', '!'] : ['p', '·']].map((e, i) => e[0] === 'm' && D.reclamos[c.n + '-' + i] ? ['r', 'R'] : e) };
+}
+const alarmas = () => cams().flatMap(c => mirar(c).est.map((e, i) => [c, i, e[0]])).filter(x => x[2] === 'm');
+const ETAPA = ['Salió del lote', 'Llegó a la balanza', 'Descuentos', 'Liquidado', 'Cobrado'];
+const rinde = k => LOTE[k].r || sum(cams().filter(c => c.lote == k), c => c.org) / LOTE[k].ha, avance = k => k == 7 ? D.p7 : LOTE[k].p;
+const enTolva = () => Math.max(0, LOTE[7].ha * D.p7 * LOTE[7].r - sum(D.cam.filter(c => c.lote == 7), c => c.org));
+const TOPE = 31000; // con dos tolvas llenas, la cosechadora espera
+
+const cab = (t, p, x = '') => `<div class="cab"><div><h1>${t}</h1><p>${p}</p></div>${x}</div>`;
+const VISTAS = {
+  Cosecha() {
+    return cab('Cosecha en vivo', 'Jueves 16 de abril. Qué se está cosechando, qué salió y cuántos camiones hacen falta.', '<button class="boton" data-v="Celular">Cargar un camión</button>') + `
+    <div class="cols"><div class="pila"><div class="campo-v"><canvas id="mapa" width="1200" height="690" role="img" aria-label="Vista aérea del campo con la cosechadora trabajando en el lote 7"></canvas><div class="parte" id="parte"></div></div>
+      <div class="caja" id="lote"></div></div>
+    <div class="pila"><div class="caja"><h2>Lotes</h2>${Object.keys(LOTE).map(k => `<button class="lote" data-l="${k}"><span><b>Lote ${k}, ${LOTE[k].n}</b><b id="pc${k}"></b></span><i class="avance"><i id="av${k}"></i></i><small>${GRANO[LOTE[k].g][0]}, ${LOTE[k].ha} ha</small></button>`).join('')}</div>
+    <div class="caja"><h2>Para resolver</h2><p><b class="mal">${alarmas().length} avisos</b> en los camiones ya entregados.</p><button class="linkb" data-v="Kilos">Ver dónde faltan kilos</button></div></div></div>`;
+  },
+  Campo() {
+    return cab('El lote en realidad aumentada', 'Apuntás con el celular y cada cosa te muestra sus datos. Arrastrá para mirar alrededor.', '<button class="boton" data-a="camara">Usar la cámara del celular</button>') + `<div class="ra" id="ra"><video id="rav" playsinline muted hidden></video><p class="espera" id="rae">Preparando el campo...</p><div class="ra-m" id="ram"></div></div><p class="nota sep">El campo, las máquinas y los datos son de ejemplo. Con la cámara, el camión aparece donde estés; la imagen no se graba ni sale de tu teléfono.</p>`;
+  },
+  Kilos() {
+    const l = cams(), m = l.map(c => [c, mirar(c)]), fa = sum(m, x => x[1].falta), de = sum(m, x => x[1].demas), ta = m.filter(x => x[1].tarde), ve = D.liq.filter(q => !q.cob && q.vence < HOY), mon = q => sum(l.filter(c => c.liq === q.id), c => neto(c) * con(c).pr / 1000), nf = m.filter(x => x[1].falta).length, nd = m.filter(x => x[1].demas).length;
+    const tot = [sum(l, c => c.org), sum(l, c => c.dest || 0), sum(l, c => c.desc || 0), sum(l.filter(c => c.liq), neto), sum(l.filter(c => liqDe(c)?.cob), neto)];
+    return cab('Dónde faltan kilos', `${l.length} camiones de esta cosecha, controlados uno por uno.`) + `
+    <div class="faltan"><div>Kilos para reclamar<span class="n">${kg(fa + de)}</span>Son ${plata(sum(m, x => x[1].pesos))} al precio de cada contrato.</div>
+    <ul><li><span>Faltaron en el camino<small>${nf} ${nf === 1 ? 'camión llegó' : 'camiones llegaron'} con menos de lo tolerado</small></span><b>${kg(fa)}</b></li><li><span>Descontaron de más<small>${nd} ${nd === 1 ? 'camión' : 'camiones'} con más humedad o zaranda de la que corresponde</small></span><b>${kg(de)}</b></li><li><span>Entregados y sin liquidar<small>${ta.length ? 'Camión ' + ta.map(x => x[0].n).join(', ') + ', hace más de 10 días' : 'Ninguno atrasado'}</small></span><b>${kg(sum(ta, x => neto(x[0])))}</b></li><li><span>Cobros vencidos<small>${ve.length ? 'Liquidación ' + ve.map(q => q.id).join(', ') : 'Ninguno'}</small></span><b>${plata(sum(ve, mon))}</b></li></ul></div>
+    <div class="caja sep"><h2>El recorrido de cada camión</h2><div class="grilla" tabindex="0" role="region" aria-label="Etapas de cada camión"><table><thead><tr><th></th>${l.map(c => `<th scope="col">${c.n}</th>`).join('')}</tr></thead><tbody>${ETAPA.map((e, i) => `<tr><th scope="row">${e}<small>${i === 2 ? '−' : ''}${ton(tot[i])}</small></th>${m.map(([c, x]) => `<td><button class="cel ${x.est[i][0]}" data-c="${c.n}" aria-label="Camión ${c.n}, ${e}: ${{ ok: 'bien', m: 'revisar', p: 'pendiente', r: 'reclamado' }[x.est[i][0]]}">${x.est[i][1]}</button></td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <div class="claves"><span><i class="cel">✓</i>Está bien</span><span><i class="cel m">!</i>Hay que revisar</span><span><i class="cel r">R</i>Ya reclamado</span><span><i class="cel p">·</i>Todavía no</span></div></div>`;
+  },
+  Camiones() {
+    const F2 = { todos: ['Todos', () => 1], mal: ['Para revisar', (c, m) => m.est.some(e => e[0] === 'm')], viaje: ['En viaje', (c, m) => !m.v], liq: ['Sin liquidar', (c, m) => m.v && !m.L] }, l = cams().map(c => [c, mirar(c)]);
+    return cab('Camiones', 'Lo que salió, lo que llegó y lo que falta. Tocá uno para ver su recorrido.') + `<div class="filtros">${Object.keys(F2).map(k => `<button class="chico" data-f="${k}" aria-pressed="${k === filtro}">${F2[k][0]} (${l.filter(x => F2[k][1](...x)).length})</button>`).join('')}</div>
+    <div class="caja"><table class="t"><thead><tr><th>Camión</th><th>Lote y destino</th><th class="num">Salió</th><th class="num">Llegó</th><th class="num">Diferencia</th><th class="num">Descuento</th><th>Estado</th></tr></thead><tbody>${l.filter(x => F2[filtro][1](...x)).reverse().map(([c, m]) => { const malo = m.est.findIndex(e => e[0] === 'm'), rec = m.est.some(e => e[0] === 'r'), e = malo > 0 ? ['mal', [, 'Faltan kilos', 'Descuento de más', 'Sin liquidar', 'Cobro vencido'][malo]] : rec ? ['al', 'Reclamado'] : !m.v ? ['al', 'En viaje'] : m.L?.cob ? ['ok', 'Cobrado'] : m.L ? ['ok', 'Liquidado'] : ['ok', 'Descargado']; return `<tr data-c="${c.n}"><td><button class="linkb" data-c="${c.n}">Camión ${c.n}</button><small>${c.pat}, ${dia(c.d)}</small></td><td>Lote ${c.lote}, ${GRANO[LOTE[c.lote].g][0].toLowerCase()}<small>${DEST[con(c).d][0]}</small></td><td class="num" data-t="Salió">${num(c.org)}</td><td class="num" data-t="Llegó">${m.v ? num(c.dest) : 'en camino'}</td><td class="num ${m.falta ? 'mal est' : ''}" data-t="Diferencia">${m.v ? (m.dif ? '−' + num(m.dif) : '0') : ''}</td><td class="num ${m.demas ? 'mal est' : ''}" data-t="Descuento">${m.v ? num(c.desc) : ''}</td><td class="est ${e[0]}">${e[1]}</td></tr>`; }).join('') || '<tr><td>No hay camiones en esta lista.</td></tr>'}</tbody></table></div>`;
+  },
+  Celular() {
+    const viaje = D.cam.filter(c => c.dest == null), pend = D.cam.filter(c => c.local || c.tlocal).length, t = F.tk && D.cam.find(c => c.n === F.tk.n); let q;
+    if (F.paso === 2 && t) { const k = F.tk; q = `<button class="linkb" data-a="volver" style="text-align:left">Volver</button><div class="ticket"><h3>${DEST[con(t).d][0].toUpperCase()}<br>TICKET DE BALANZA</h3><div><span>Carta de porte</span><span>${t.cp}</span></div><div><span>Patente</span><span>${t.pat}</span></div><hr><div><span>Bruto</span><span>${num(k.br)}</span></div><div><span>Tara</span><span>${num(k.ta)}</span></div><div><b>NETO</b><b>${num(k.br - k.ta)}</b></div><hr><div><span>Humedad</span><span>${pc(k.hum)}</span></div><div><span>Cuerpos extr.</span><span>${pc(k.ext)}</span></div><div><span>Descuento kg</span><span>${num(k.desc)}</span></div></div>` + (k.leido ? `<form id="ftk" class="caja"><div class="par"><div class="campo"><label for="k1">Neto, en kilos</label><input id="k1" inputmode="numeric" value="${k.br - k.ta}" required></div><div class="campo"><label for="k2">Descuento, kg</label><input id="k2" inputmode="numeric" value="${k.desc}" required></div></div><p class="nota" style="margin-bottom:.8rem">Revisá que coincida con el papel.</p><button class="boton">Guardar descarga</button></form>` : '<button class="boton" data-a="leer">Leer la foto del ticket</button>'); }
+    else if (F.paso === 1) { const c = D.cam.find(x => x.n === F.ult), m = c && c.dest != null && mirar(c); q = `<div class="caja">${m ? `<h2 class="${m.falta || m.demas ? 'mal' : 'ok'}">${m.falta ? `Faltan ${kg(m.falta)}` : m.demas ? `Descontaron ${kg(m.demas)} de más` : 'Llegó bien'}</h2><p>Camión ${c.n}: salió con ${kg(c.org)} y descargó ${kg(c.dest)}.</p>${c.local || c.tlocal ? '<p class="nota">Se controla en la oficina cuando vuelva la señal.</p>' : `<button class="linkb" data-c="${c.n}">Ver el camión</button>`}` : c ? `<h2 class="ok">Camión ${c.n} cargado</h2><p>${c.ch} salió con ${kg(c.org)} hacia ${DEST[con(c).d][0]}.</p>` : '<h2>Camiones en viaje</h2><p>Cuando descargan, el chofer manda la foto del ticket.</p>'}</div>` + (viaje.map(x => `<div class="caja"><b>Camión ${x.n}, ${x.ch}</b><p class="nota">${x.pat}. Salió con ${kg(x.org)}.</p><button class="boton" data-tk="${x.n}" style="margin-top:.7rem">Cargar ticket de descarga</button></div>`).join('') || '<p class="nota">No queda ningún camión en viaje.</p>') + '<button class="chico" data-a="otro">Cargar otro camión</button>'; }
+    else { const ch = [['Gustavo Paz', 'AG 226 VB', 1], ['Hugo Acosta', 'AC 591 TF', 2], ['Pedro Luna', 'AE 048 HR', 0]], a = Math.max(8000, Math.min(15200, Math.round(enTolva() / 20) * 10)); q = `<form id="fcar" class="caja"><h2>Cargar un camión</h2><div class="campo"><label for="c1">Camión en el lote</label><select id="c1">${ch.map((c, i) => `<option value="${i}">${c[0]}, ${c[1]}</option>`).join('')}</select></div><div class="campo"><label for="c2">Contrato</label><select id="c2"><option value="C">Soja, ${DEST.cru[0]}</option><option value="B">Soja, ${DEST.rio[0]}</option></select></div><div class="par"><div class="campo"><label for="c3">1.ª tolva, kg</label><input id="c3" inputmode="numeric" value="${num(a)}" required></div><div class="campo"><label for="c4">2.ª tolva, kg</label><input id="c4" inputmode="numeric" value="${num(a - 130)}" required></div></div><p style="margin-bottom:.9rem">Lote 7, El Bajo. Total: <b id="tot">${kg(2 * a - 130)}</b></p><p id="err" class="mal est" role="alert"></p><button class="boton">Cargar y avisar al chofer</button></form><button class="chico" data-a="viajes">Camiones en viaje (${viaje.length})</button>`; F.ch = ch; }
+    return cab('En el lote, con el celular', 'Esto lo usa quien maneja la tolva y el chofer. Probalo completo.') + `<div class="cel-v"><div class="tel"><div><div class="barra-t"><b>Granos</b><button data-a="red" aria-pressed="${!F.red}">${F.red ? 'Cortar la señal' : 'Volver a tener señal'}</button></div>${F.red ? '' : `<p class="sinred">Sin señal. ${pend ? pend + (pend === 1 ? ' carga guardada' : ' cargas guardadas') + ' en el teléfono.' : 'Podés seguir cargando igual.'}</p>`}<div class="cuerpo">${q}</div></div></div>
+    <ol class="como"><li class="${F.paso === 0 ? 'va' : ''}"><b>Cargan el camión</b>Con los kilos de cada tolva. Ya queda qué lote, qué chofer y a qué contrato va.</li><li class="${F.paso === 1 && !(D.cam.find(x => x.n === F.ult)?.dest) ? 'va' : ''}"><b>El camión viaja</b>En la oficina lo ven salir, sin que nadie llame.</li><li class="${F.paso === 2 ? 'va' : ''}"><b>El chofer manda el ticket</b>Una foto de la balanza alcanza. Los números se leen y se confirman.</li><li class="${F.paso === 1 && D.cam.find(x => x.n === F.ult)?.dest ? 'va' : ''}"><b>El sistema compara</b>Si faltan kilos o descontaron de más, avisa en el momento y no tres semanas después.</li></ol></div>`;
+  },
+  Contratos() {
+    const l = cams();
+    return cab('Contratos y cobros', 'Cuánto vendiste, cuánto entregaste y cuánto entró.') + `<div class="contratos">${Object.keys(D.con).map(k => { const C = D.con[k], x = l.filter(c => c.con === k && c.dest != null), e = sum(x, neto), q = sum(x.filter(c => c.liq), neto), co = sum(x.filter(c => liqDe(c)?.cob), neto), T = C.t * 1000, r = Math.max(0, T - e); return `<div class="caja"><h2>${GRANO[C.g][0]}, ${ton(T)}</h2><p class="nota">${DEST[C.d][0]}</p><div class="tramos" role="img" aria-label="Entregado ${pc(e / T * 100)}"><i style="width:${e / T * 100}%;background:var(--maiz)"></i><i style="width:${q / T * 100}%;background:#4c7fb5"></i><i style="width:${co / T * 100}%;background:var(--ok)"></i></div><dl class="dl"><div><dt style="--c:var(--ok)">Cobrado</dt><dd>${ton(co)}</dd></div><div><dt style="--c:#4c7fb5">Liquidado, a cobrar</dt><dd>${ton(q - co)}</dd></div><div><dt style="--c:var(--maiz)">Entregado sin liquidar</dt><dd>${ton(e - q)}</dd></div><div><dt style="--c:var(--suave)">Falta entregar</dt><dd>${ton(r)}</dd></div></dl><div class="campo" style="margin:.8rem 0 0"><label for="pr${k}">Precio por tonelada, en pesos</label><input id="pr${k}" data-pr="${k}" inputmode="numeric" value="${num(C.pr)}"></div><p class="nota" style="margin-top:.6rem">${r ? Math.ceil(r / 29300) === 1 ? 'Falta un camión.' : `Faltan unos ${Math.ceil(r / 29300)} camiones.` : 'Contrato completo.'}</p></div>`; }).join('')}</div>
+    <div class="caja sep"><h2>Liquidaciones</h2><table class="t"><thead><tr><th>Liquidación</th><th>Camiones</th><th class="num">Kilos</th><th class="num">Importe</th><th>Vence</th><th></th></tr></thead><tbody>${D.liq.map(q => { const x = l.filter(c => c.liq === q.id), v = !q.cob && q.vence < HOY; return `<tr><td><b>N.º ${q.id}</b><small>${GRANO[D.con[q.con].g][0]}, ${DEST[D.con[q.con].d][0]}</small></td><td data-t="Camiones">${x.map(c => c.n).join(', ')}</td><td class="num" data-t="Kilos">${num(sum(x, neto))}</td><td class="num" data-t="Importe">${plata(sum(x, neto) * D.con[q.con].pr / 1000)}</td><td class="est ${q.cob ? 'ok' : v ? 'mal' : ''}">${q.cob ? 'Cobrada' : v ? `Venció el ${dia(q.vence)}` : `Vence el ${dia(q.vence)}`}</td><td>${q.cob ? '' : `<button class="chico" data-cob="${q.id}">Ya la cobré</button>`}</td></tr>`; }).join('')}</tbody></table><p class="nota sep">Importes sin impuestos ni gastos comerciales.</p></div>`;
+  },
+  Fletes() {
+    const l = cams().filter(c => c.dest != null);
+    return cab('Fletes', 'Lo que hay que pagarle a cada transportista, con los faltantes a la vista.') + `<div class="caja"><table class="t"><thead><tr><th>Transportista</th><th class="num">Viajes</th><th class="num">Toneladas</th><th class="num">Fletes</th><th class="num">Faltantes</th><th class="num">A pagar</th><th></th></tr></thead><tbody>${TRANS.map((n, i) => { const x = l.filter(c => c.tr === i), b = sum(x, c => c.dest / 1000 * DEST[con(c).d][2]), f = sum(x, c => mirar(c).falta * con(c).pr / 1000), E = D.fletes[i] || {}; return `<tr><td><b>${n}</b></td><td class="num" data-t="Viajes">${x.length}</td><td class="num" data-t="Toneladas">${ton(sum(x, c => c.dest))}</td><td class="num" data-t="Fletes">${plata(b)}</td><td class="num ${f ? 'mal' : ''}" data-t="Faltantes">${f ? plata(f) : 'ninguno'}${f ? `<br><button class="linkb" data-fd="${i}">${E.d ? 'No descontar' : 'Descontar'}</button>` : ''}</td><td class="num" data-t="A pagar"><b>${plata(b - (E.d ? f : 0))}</b></td><td>${E.p ? '<b class="ok">Pagado</b>' : `<button class="chico" data-fp="${i}">Marcar pagado</button>`}</td></tr>`; }).join('')}</tbody></table><p class="nota sep">Tarifas de ejemplo: ${Object.values(DEST).map(d => `${d[0]}, ${d[1]} km, ${plata(d[2])} por tonelada`).join('. ')}.</p></div>`;
+  }
+};
+function pintar(foco) {
+  const n = alarmas().length;
+  $('vistas').innerHTML = Object.keys(VISTAS).map(v => `<button role="tab" data-v="${v}" aria-selected="${v === vista}">${v}${v === 'Kilos' && n ? `<b aria-label="${n} avisos">${n}</b>` : ''}</button>`).join('');
+  $('vista').innerHTML = VISTAS[vista](); if (vista === 'Cosecha') armarMapa(); else cancelAnimationFrame(cuadro); if (campo) { campo.fin(); campo = null; } if (vista === 'Campo') armarCampo();
+  guardar(); if (foco) { const b = $('vistas').querySelector('[aria-selected=true]'); $('vistas').scrollLeft = b.offsetLeft - $('vistas').offsetLeft - 60; }
+}
+function ir(v) { vista = v; pintar(1); scrollTo(0, 0); }
+let tAv; function avisar(t) { $('aviso').textContent = t; $('aviso').hidden = false; clearTimeout(tAv); tAv = setTimeout(() => $('aviso').hidden = true, 4200); }
+
+// ── Ficha del camión y reclamo
+function carta(c, i) {
+  const m = mirar(c), d = DEST[con(c).d][0], cp = `carta de porte ${c.cp}, patente ${c.pat}, del ${dia(c.d)}`;
+  return i === 1 ? `Hola, te escribo por la ${cp}.\nSalió del campo con ${kg(c.org)} y en ${d} descargó ${kg(c.dest)}.\nFaltan ${kg(m.falta)}, más de lo que se tolera (${kg(c.org * TOL)}).\n¿Lo podés revisar?`
+    : i === 2 ? `Hola, te escribo por la ${cp}.\nCon ${pc(c.hum)} de humedad y ${pc(c.ext)} de cuerpos extraños corresponden ${kg(m.toca)} de descuento.\nAplicaron ${kg(c.desc)}, o sea ${kg(m.demas)} de más.\n¿Me lo corrigen en la liquidación?`
+    : i === 3 ? `Hola, la ${cp}, se descargó en ${d} con ${kg(neto(c))} netos.\nTodavía no figura en ninguna liquidación.\n¿Me confirman cuándo sale?` : `Hola, la liquidación ${c.liq} venció el ${dia(m.L.vence)} y todavía no entró el pago.\n¿Me confirman la fecha?`;
+}
+function ficha(n) {
+  const c = D.cam.find(x => x.n === n), m = mirar(c), C = con(c), malo = m.est.findIndex(e => e[0] === 'm'), F = $('ficha');
+  const P = [[`Lote ${c.lote}, ${LOTE[c.lote].n}. ${c.ch}.`, kg(c.org)], [m.v ? m.falta ? `${DEST[C.d][0]}. Faltan ${kg(m.falta)}; se toleran ${kg(c.org * TOL)}.` : `${DEST[C.d][0]}. ${kg(m.dif)} menos, dentro de lo tolerado.` : `En viaje a ${DEST[C.d][0]}, ${DEST[C.d][1]} km.`, m.v ? kg(c.dest) : ''], [m.v ? `Humedad ${pc(c.hum)}, cuerpos extraños ${pc(c.ext)}. ${m.demas ? `Corresponden ${kg(m.toca)}: descontaron ${kg(m.demas)} de más.` : 'Lo aplicado coincide con la tabla.'}` : 'Cuando descargue.', m.v ? '−' + kg(c.desc) : ''], [m.L ? `Liquidación ${m.L.id}, del ${dia(m.L.d)}.` : m.tarde ? `Pasaron ${HOY - c.d} días y no está en ninguna liquidación.` : 'Pendiente.', m.L ? kg(neto(c)) : ''], [m.L ? m.L.cob ? 'Entró el pago.' : m.venc ? `Venció el ${dia(m.L.vence)}.` : `Vence el ${dia(m.L.vence)}.` : 'Pendiente.', m.L ? plata(neto(c) * C.pr / 1000) : '']];
+  F.innerHTML = `<div class="fh"><img src="../logistica/camion.webp" alt="" width="345" height="226"><div><h2 style="margin:0">Camión ${c.n}</h2><p>${c.pat}, ${TRANS[c.tr]}. Carta de porte ${c.cp}</p></div><button data-a="cerrar" aria-label="Cerrar">×</button></div><div class="fb"><ol class="pasos">${P.map((p, i) => `<li class="${m.est[i][0]}"><i>${m.est[i][1]}</i><span><b>${ETAPA[i]}</b><small>${esc(p[0])}</small></span><b class="num">${p[1]}</b></li>`).join('')}</ol>${malo > 0 ? `<h3 style="margin-top:1.1rem">El reclamo ya está escrito</h3><p class="carta" id="carta">${esc(carta(c, malo))}</p><div class="fila"><a class="boton" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(carta(c, malo))}">Mandarlo por WhatsApp</a><button class="chico" data-rec="${c.n}-${malo}">Marcar como reclamado</button></div>` : ''}</div>`;
+  if (!F.open) F.showModal();
+}
+
+// ── Realidad aumentada: la escena está en campo3d.js y se carga solo al abrir esta parte
+let campo = null, pide3, conCam = false, real = false;
+const traer = (u, i) => new Promise((ok, no) => { const e = document.createElement('script'); e.src = u; if (i) { e.integrity = i; e.crossOrigin = 'anonymous'; } e.onload = ok; e.onerror = no; document.head.append(e); });
+const botones = () => { $('ram').innerHTML = conCam ? `<button class="chico" data-ta="${real ? '' : 1}">${real ? 'Verlo en maqueta' : 'Verlo en tamaño real'}</button><button class="chico" data-a="sincam">Volver al campo</button>` : [['camion', 'Camión'], ['cosechadora', 'Cosechadora'], ['silobolsas', 'Silobolsas']].map(b => `<button class="chico" data-m="${b[0]}">${b[1]}</button>`).join(''); };
+async function armarCampo() {
+  conCam = real = false; try { await (pide3 = pide3 || traer('https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js', 'sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu').then(() => traer('campo3d.js?v=3'))); if (vista !== 'Campo' || campo) return;
+    campo = campo3d($('ra'), { pat: 'AG 226 VB', carteles: [
+      { id: 'camion', html: q => `<b>Camión ${D.cam.length + 1}, Gustavo Paz</b><span class="n">${kg(14200 + Math.round(q * 1540) * 10)}</span><span class="avance"><i style="width:${(14200 + q * 15400) / 296}%"></i></span>${q >= 1 ? 'Listo para salir a' : 'Cargando para'} ${DEST.cru[0]}` },
+      { id: 'cosechadora', html: () => `<b>Lote 7, El Bajo</b><span class="n">${(LOTE[7].r / 100).toLocaleString('es-AR')} qq/ha</span>Humedad 14,1 %. Van ${Math.floor(D.p7 * LOTE[7].ha)} de ${LOTE[7].ha} ha` },
+      { id: 'silobolsas', html: () => '<b>Silobolsa 3, soja</b><span class="n">186 t</span>Humedad 13,2 %. Cerrada el 2/4' }] }); $('rae').remove(); botones();
+  } catch (e) { pide3 = null; if ($('rae')) $('rae').textContent = 'No se pudo cargar el 3D. Revisá la conexión o probá en otro navegador.'; console.error(e); }
+}
+
+// ── Vista aérea: el fondo se dibuja una vez; encima van la máquina, la tolva y los camiones
+let cuadro, fondo, foto; const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+const COL = { soja: ['#b08a45', '#a47e3b', '#d8c391'], maiz: ['#c5a24a', '#b18d38', '#dccd9d'], verde: ['#7f9148', '#73863f', '#d8c391'] };
+const camino = (x, p) => { x.beginPath(); p.forEach((q, i) => i ? x.lineTo(...q) : x.moveTo(...q)); };
+function trama(x, k, y0, y1, lista) { // surcos del cultivo, o rastrojo si ya pasó la máquina
+  const L = LOTE[k], C = COL[L.g]; let s = k * 97 + 5; const az = () => (s = s * 16807 % 2147483647) / 2147483647;
+  x.save(); camino(x, L.pts); x.closePath(); x.clip(); x.beginPath(); x.rect(0, y0, 1200, y1 - y0); x.clip(); x.fillStyle = lista ? C[2] : C[0]; x.fillRect(0, 0, 1200, 690);
+  for (let y = 30; y < 640; y += lista ? 12 : 4) { x.fillStyle = lista ? (y / 12 & 1 ? '#cdb780' : '#e2d2a4') : C[1]; x.globalAlpha = lista ? .6 : .55; x.fillRect(0, y, 1200, lista ? 5 : 1.6); }
+  for (let i = 0; i < 420; i++) { const px = az() * 1200, py = 30 + az() * 600, r = 3 + az() * 26; x.globalAlpha = .035; x.fillStyle = az() > .5 ? '#fff' : '#3c2c0c'; x.beginPath(); x.ellipse(px, py, r * 2, r, 0, 0, 7); x.fill(); }
+  x.restore();
+}
+function arbol(x, a, b, r, i) { x.fillStyle = 'rgba(20,28,12,.35)'; x.beginPath(); x.arc(a + r * .45, b + r * .5, r, 0, 7); x.fill(); x.fillStyle = ['#3d5a2a', '#47682f', '#34502a'][i % 3]; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); x.fillStyle = 'rgba(160,190,100,.28)'; x.beginPath(); x.arc(a - r * .3, b - r * .3, r * .5, 0, 7); x.fill(); }
+function armarMapa() {
+  fondo = document.createElement('canvas'); fondo.width = 1200; fondo.height = 690; const x = fondo.getContext('2d'); let s = 77; const az = () => (s = s * 16807 % 2147483647) / 2147483647;
+  x.fillStyle = '#8d9b5e'; x.fillRect(0, 0, 1200, 690); for (let i = 0; i < 1500; i++) { x.globalAlpha = .1; x.fillStyle = az() > .5 ? '#5f7038' : '#b9bd84'; x.beginPath(); x.arc(az() * 1200, az() * 690, 2 + az() * 13, 0, 7); x.fill(); } x.globalAlpha = 1;
+  // caminos de tierra y ruta
+  x.lineJoin = 'round'; for (const [w, c] of [[17, '#a98f63'], [12, '#cbb486']]) { x.lineWidth = w; x.strokeStyle = c; camino(x, [[0, 312], [512, 300], [884, 312], [886, 432], [1200, 440]]); x.stroke(); camino(x, [[512, 0], [512, 662]]); x.stroke(); camino(x, [[886, 0], [886, 662]]); x.stroke(); }
+  x.fillStyle = '#6b6f70'; x.fillRect(0, 648, 1200, 28); x.fillStyle = '#f1efe2'; for (let i = 0; i < 1200; i += 44) x.fillRect(i, 661, 24, 2.5);
+  for (const k in LOTE) { trama(x, k, 0, 690, avance(k) === 1); camino(x, LOTE[k].pts); x.closePath(); x.strokeStyle = 'rgba(70,80,35,.65)'; x.lineWidth = 3; x.stroke(); }
+  // casco: galpón, silos, silobolsas, tanque y monte
+  const som = f => { x.save(); x.shadowColor = 'rgba(20,28,12,.5)'; x.shadowBlur = 5; x.shadowOffsetX = 6; x.shadowOffsetY = 7; f(); x.restore(); };
+  som(() => { x.fillStyle = '#b9c2c7'; x.fillRect(930, 478, 96, 50); }); x.fillStyle = '#98a4aa'; x.fillRect(930, 503, 96, 25); som(() => { x.fillStyle = '#a8553c'; x.fillRect(1060, 486, 46, 36); }); x.fillStyle = '#8d432e'; x.fillRect(1060, 504, 46, 18);
+  [[950, 566], [986, 566], [1022, 566]].forEach(p => { som(() => { x.fillStyle = '#d6dbdd'; x.beginPath(); x.arc(...p, 15, 0, 7); x.fill(); }); x.strokeStyle = '#9aa4a8'; x.lineWidth = 1.5; for (let a = 0; a < 6.3; a += .79) { x.beginPath(); x.moveTo(...p); x.lineTo(p[0] + 15 * Math.cos(a), p[1] + 15 * Math.sin(a)); x.stroke(); } });
+  [[0, 0], [0, 17], [0, 34]].forEach(([a, b]) => som(() => { x.fillStyle = '#f4f5f2'; x.beginPath(); x.roundRect(560 + a, 616 - b * 0 + b * .7, 190, 8, 4); x.fill(); }));
+  som(() => { x.fillStyle = '#5e8a98'; x.beginPath(); x.arc(1124, 560, 15, 0, 7); x.fill(); }); x.strokeStyle = '#c9cfcc'; x.lineWidth = 3; x.stroke();
+  for (let i = 0; i < 34; i++) arbol(x, 1066 + az() * 112, 578 + az() * 52, 7 + az() * 8, i); for (let i = 0; i < 26; i++) arbol(x, 916 + i * 9.6, 460 + az() * 6, 5 + az() * 4, i); for (let i = 0; i < 17; i++) arbol(x, 818 + az() * 48, 350 + i * 14, 6 + az() * 7, i); for (let i = 0; i < 24; i++) arbol(x, 26 + az() * 12, 60 + i * 24, 5 + az() * 5, i);
+  fondo.hecho = 0; foto = foto || Object.assign(new Image(), { src: '../logistica/camion.webp' }); if (!foto.complete) foto.onload = () => vista === 'Cosecha' && dibujar(performance.now());
+  loteFicha(); numeros(); cancelAnimationFrame(cuadro); antes = performance.now(); dibujar(antes);
+}
+let antes = 0, tn = 0;
+function dibujar(t) {
+  const c = $('mapa'); if (!c) return; const x = c.getContext('2d'), dt = Math.min(.1, (t - antes) / 1000); antes = t;
+  const frena = enTolva() >= TOPE || D.p7 >= 1; if (!frena && !quieto.matches) D.p7 = Math.min(1, D.p7 + dt * .0032);
+  const L = LOTE[7], y0 = 46, alto = 246, filas = 20, fy = alto / filas, f = Math.min(filas - .001, D.p7 * filas), i = Math.floor(f), av = f - i, der = i % 2 === 0, yy = y0 + i * fy;
+  if (fondo.hecho !== i || !fondo.ini) { fondo.ini = 1; fondo.hecho = i; const g = fondo.getContext('2d'); trama(g, 7, 0, yy, true); }
+  x.drawImage(fondo, 0, 0); const mx = der ? 548 + av * 312 : 860 - av * 312, my = yy + fy / 2;
+  x.save(); camino(x, L.pts); x.closePath(); x.clip(); x.fillStyle = '#dccb9b'; der ? x.fillRect(540, yy, mx - 540, fy) : x.fillRect(mx, yy, 880 - mx, fy); if (D.p7 >= 1) x.fillRect(540, 40, 340, 260); x.restore();
+  if (sel) { camino(x, LOTE[sel].pts); x.closePath(); x.strokeStyle = '#fff'; x.lineWidth = 4; x.stroke(); }
+  // cosechadora vista de arriba, con polvo
+  const giro = quieto.matches || frena ? 0 : t / 130; x.save(); x.translate(mx, my); if (!der) x.scale(-1, 1);
+  if (!frena && !quieto.matches) for (let k = 0; k < 7; k++) { const q = (t / 900 + k / 7) % 1; x.globalAlpha = .3 * (1 - q); x.fillStyle = '#efe0b5'; x.beginPath(); x.arc(-24 - q * 46, Math.sin(k * 9) * 7, 5 + q * 11, 0, 7); x.fill(); } x.globalAlpha = 1;
+  x.shadowColor = 'rgba(20,20,10,.5)'; x.shadowBlur = 4; x.shadowOffsetY = 5; x.fillStyle = '#c7302b'; x.fillRect(17, -17, 9, 34); x.fillStyle = '#1c1c1c'; [[-14, -12], [-14, 9], [5, -14], [5, 10]].forEach(r => x.fillRect(r[0], r[1], 10, 4)); x.fillStyle = '#d0342c'; x.beginPath(); x.roundRect(-20, -10, 36, 20, 3); x.fill(); x.shadowColor = 'transparent'; x.fillStyle = '#7e1a17'; x.fillRect(-16, -6, 15, 12); x.fillStyle = '#e5b23a'; x.fillRect(-14, -4, 11, 8); x.fillStyle = '#26343d'; x.fillRect(5, -6, 9, 12); x.strokeStyle = '#f3d9a0'; x.lineWidth = 1.5; for (let k = 0; k < 6; k++) { const q = ((giro + k * 5.6) % 34) - 17; x.beginPath(); x.moveTo(18, q); x.lineTo(26, q); x.stroke(); } x.restore();
+  // tractor con tolva, al costado del camino, y los camiones reales
+  x.save(); x.translate(560, 284); x.shadowColor = 'rgba(20,20,10,.5)'; x.shadowBlur = 4; x.shadowOffsetY = 5; x.fillStyle = '#d8a017'; x.beginPath(); x.roundRect(-4, -9, 34, 18, 3); x.fill(); x.fillStyle = '#2c6a38'; x.fillRect(35, -7, 22, 14); x.shadowColor = 'transparent'; x.fillStyle = '#e8d08c'; x.fillRect(0, -5, 26 * Math.min(1, enTolva() / TOPE), 10); x.fillStyle = '#17324a'; x.fillRect(43, -5, 8, 10); x.restore();
+  const camion = (px, py, inv, w, txt) => { x.save(); x.translate(px, py); if (inv) x.scale(-1, 1); if (foto.complete && foto.naturalWidth) x.drawImage(foto, -w / 2, -w * .5, w, w * .655); x.restore(); if (txt) { x.font = "700 17px 'Barlow Semi Condensed',sans-serif"; const a = x.measureText(txt).width + 14; x.fillStyle = '#17375e'; x.beginPath(); x.roundRect(px - a / 2, py - w * .5 - 22, a, 22, 3); x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(txt, px, py - w * .5 - 5); } };
+  camion(668, 306, 0, 78, 'Esperando carga'); D.cam.filter(q => q.dest == null && !q.local).slice(-4).forEach((q, k) => { const u = quieto.matches ? .5 : (t / 26000 + k * .31 + .35) % 1, dd = u * 1290 - 45; camion(dd, 664, 0, 84, 'Camión ' + q.n); });
+  for (const k in LOTE) { const p = LOTE[k].pts, a = sum(p, q => q[0]) / 4, b = k == 7 ? 84 : sum(p, q => q[1]) / 4; x.font = "700 25px 'Barlow Semi Condensed',sans-serif"; x.textAlign = 'center'; x.lineWidth = 5; x.strokeStyle = 'rgba(45,35,12,.8)'; x.lineJoin = 'round'; const s = `Lote ${k}`; x.strokeText(s, a, b); x.fillStyle = '#fff'; x.fillText(s, a, b); }
+  if (t - tn > 500 || t < tn) { tn = t; numeros(); } if (!quieto.matches) cuadro = requestAnimationFrame(dibujar);
+}
+function numeros() {
+  if (!$('parte')) return; const e = enTolva(), frena = e >= TOPE, fin = D.p7 >= 1;
+  const h = fin && !frena ? '<b>El lote 7 está terminado</b>La máquina sigue en el lote 5.' : frena ? `<b>La cosechadora está frenada</b>Las tolvas están llenas (${ton(e)}). Falta cargar un camión.` : `<b>Cosechando el lote 7</b>${ton(e)} en las tolvas, esperando camión.`;
+  if ($('parte').innerHTML !== h) $('parte').innerHTML = h; $('parte').className = 'parte' + (frena ? ' frena' : '');
+  for (const k in LOTE) { const p = avance(k); $('pc' + k).textContent = p === 1 ? 'Listo' : p ? Math.floor(p * 100) + ' %' : 'Sin empezar'; $('av' + k).style.width = p * 100 + '%'; }
+  if (sel == 7 && $('l-ha')) loteFicha();
+}
+function loteFicha() {
+  const L = LOTE[sel], p = avance(sel), r = rinde(sel), x = cams().filter(c => c.lote == sel), falta = L.ha * (1 - p) * r + (sel == 7 ? enTolva() : 0), h = `<h2>Lote ${sel}, ${L.n}</h2><div class="cuatro"><div><span class="n" id="l-ha">${(L.ha * p).toLocaleString('es-AR', { maximumFractionDigits: 1 })} de ${L.ha} ha</span>cosechadas</div><div><span class="n">${(r / 100).toLocaleString('es-AR', { maximumFractionDigits: 1 })} qq/ha</span>${p ? 'rinde' : 'rinde estimado'}</div><div><span class="n">${ton(sum(x, c => c.org))}</span>${x.length ? `en ${x.length} camiones` : 'todavía sin camiones'}</div><div><span class="n">${falta > 500 ? Math.ceil(falta / 29300) : 'Ninguno'}</span>${falta > 500 ? 'camiones para terminar' : 'camión pendiente'}</div></div>`;
+  if ($('lote').innerHTML !== h) $('lote').innerHTML = h;
+}
+const ent = v => parseInt(String(v).replace(/[^\d]/g, ''), 10) || 0;
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-v],[data-a],[data-c],[data-l],[data-f],[data-rec],[data-cob],[data-fd],[data-fp],[data-tk],[data-m],[data-ta]');
+  if (e.target === $('ficha')) return $('ficha').close();
+  if (e.target.id === 'mapa') { const c = e.target, r = c.getBoundingClientRect(), px = (e.clientX - r.left) * 1200 / r.width, py = (e.clientY - r.top) * 690 / r.height, x = c.getContext('2d'); for (const k in LOTE) { camino(x, LOTE[k].pts); x.closePath(); if (x.isPointInPath(px, py)) sel = k; } loteFicha(); if (quieto.matches) dibujar(performance.now()); return; }
+  if (!b) return; const d = b.dataset;
+  if (d.v) return ir(d.v); if (d.c) return ficha(+d.c); if (d.f) { filtro = d.f; return pintar(); }
+  if (d.m) return campo && campo.mirar(d.m); if (d.ta != null) { real = !!d.ta; campo.tamano(!real); return botones(); }
+  if (d.l) { sel = d.l; loteFicha(); if (quieto.matches) dibujar(performance.now()); return; }
+  if (d.rec) { D.reclamos[d.rec] = 1; pintar(); ficha(+d.rec.split('-')[0]); return avisar('Quedó marcado como reclamado.'); }
+  if (d.cob) { D.liq.find(l => l.id === d.cob).cob = 1; pintar(); return avisar(`Liquidación ${d.cob} cobrada.`); }
+  if (d.fd) { const i = D.fletes[d.fd] = D.fletes[d.fd] || {}; i.d = !i.d; return pintar(); } if (d.fp) { (D.fletes[d.fp] = D.fletes[d.fp] || {}).p = 1; pintar(); return avisar('Flete marcado como pagado.'); }
+  if (d.tk) { const c = D.cam.find(x => x.n === +d.tk), falta = D.probado ? 60 : 370, ta = 14860, net = c.org - falta, x = { n: c.n, ta, br: net + ta, hum: 14.1, ext: 1.2 }; x.desc = toca({ ...c, dest: net, hum: x.hum, ext: x.ext }); F.tk = x; F.paso = 2; return pintar(); }
+  ({ async camara() { if (!campo || conCam) return; try { await campo.camara($('rav')); $('rav').hidden = false; conCam = true; botones(); } catch (e) { avisar('No pudimos abrir la cámara. Entrá desde el celular y aceptá el permiso.'); } }, sincam() { campo.campo(); $('rav').hidden = true; conCam = real = false; botones(); }, reset() { D = inicio(); sel = 7; filtro = 'todos'; F = { paso: 0, red: true, ult: null }; ir('Cosecha'); avisar('La demo volvió a empezar.'); }, cerrar() { $('ficha').close(); }, volver() { F.paso = 1; pintar(); }, leer() { F.tk.leido = 1; pintar(); $('k1').focus(); }, otro() { F.paso = 0; pintar(); }, viajes() { F.paso = 1; F.ult = null; pintar(); },
+    red() { F.red = !F.red; if (F.red) { const n = D.cam.filter(c => c.local || c.tlocal).length; D.cam.forEach(c => { delete c.local; delete c.tlocal; }); if (n) avisar(n === 1 ? 'Volvió la señal: se envió 1 carga a la oficina.' : `Volvió la señal: se enviaron ${n} cargas a la oficina.`); } pintar(); } })[d.a]?.();
+});
+document.addEventListener('input', e => { if (e.target.id === 'c3' || e.target.id === 'c4') $('tot').textContent = kg(ent($('c3').value) + ent($('c4').value)); });
+document.addEventListener('change', e => { const k = e.target.dataset?.pr; if (k) { const v = ent(e.target.value); if (v) D.con[k].pr = v; pintar(); } });
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'fcar') { const a = ent($('c3').value), b = ent($('c4').value), t = a + b, h = F.ch[$('c1').value]; if (t < 5000 || t > 38000) { $('err').textContent = t > 38000 ? 'Son demasiados kilos para un camión. Revisá los números.' : 'Faltan los kilos de las tolvas.'; return; }
+    const n = D.cam.length + 1; D.cam.push({ n, cp: 40218 + (n - 1) * 3, lote: 7, con: $('c2').value, tr: h[2], ch: h[0], pat: h[1], d: HOY, org: t, dest: null, desc: null, hum: null, ext: null, ...(F.red ? {} : { local: 1 }) }); D.p7 = Math.min(1, Math.max(D.p7, (sum(D.cam.filter(c => c.lote == 7), c => c.org) + 1500) / LOTE[7].r / LOTE[7].ha)); F.ult = n; F.paso = 1; pintar(); avisar(F.red ? `Camión ${n} en viaje. En la oficina ya lo ven.` : 'Guardado en el teléfono. Se envía cuando vuelva la señal.'); }
+  if (e.target.id === 'ftk') { const c = D.cam.find(x => x.n === F.tk.n), n = ent($('k1').value), q = ent($('k2').value); if (!n || n > c.org * 1.1) return avisar('Ese neto no coincide con lo que salió del campo. Revisalo.'); c.dest = n; c.desc = q; c.hum = F.tk.hum; c.ext = F.tk.ext; if (!F.red) c.tlocal = 1; D.probado = 1; F.ult = c.n; F.paso = 1; F.tk = null; pintar(); }
+});
+addEventListener('pagehide', guardar); document.fonts?.ready.then(() => quieto.matches && vista === 'Cosecha' && dibujar(performance.now()));
+pintar();
+</script>
+</body>
+</html>
