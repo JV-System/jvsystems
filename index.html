@@ -42,13 +42,16 @@
     "priceRange": "$$"
   }
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" />
   <style>
     :root {
       --bg:       #07101d;
       --navy:     #0d1b2e;
       --navy2:    #122240;
       --blue:     #1a3a6e;
-      --accent:   #ff8c00;
+      --accent:   #f59e0b;
       --accent2:  #ffb800;
       --gray:     #94a3b8;
       --gray2:    #64748b;
@@ -224,135 +227,6 @@
     nav { z-index: 100; }
     .stats, footer, .wa-float { position: relative; z-index: 2; }
 
-    /* ── HERO ── */
-    .hero {
-      min-height: 100vh;
-      display: flex; align-items: center; justify-content: center;
-      padding: 6rem 2rem 4rem;
-      text-align: center;
-    }
-    .hero-inner { max-width: 780px; }
-    .hero-badge {
-      display: inline-flex; align-items: center; gap: .5rem;
-      background: rgba(255,140,0,0.1); border: 1px solid rgba(255,140,0,0.28);
-      color: var(--accent); font-size: .78rem; font-weight: 700;
-      letter-spacing: .08em; text-transform: uppercase;
-      padding: .4rem 1rem; border-radius: 99px; margin-bottom: 1.75rem;
-    }
-    .hero-badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: blink 1.4s infinite; }
-    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
-    .hero h1 {
-      font-size: clamp(2.4rem, 6vw, 4rem);
-      font-weight: 900; line-height: 1.1;
-      margin-bottom: 1.25rem;
-    }
-    .hero h1 em { font-style: normal; color: var(--accent); }
-    .hero p {
-      font-size: clamp(1rem, 2.5vw, 1.2rem);
-      color: rgba(255,255,255,0.55);
-      max-width: 580px; margin: 0 auto 2.25rem;
-      line-height: 1.7;
-    }
-    /* Logo átomo */
-    .logo-atom {
-      position: relative; width: 150px; height: 150px;
-      margin: 0 auto 2.5rem;
-    }
-    .hero-logo {
-      width: 150px; height: 150px; border-radius: 28px;
-      position: relative; z-index: 2;
-      box-shadow: 0 8px 40px rgba(0,0,0,0.55), 0 0 30px rgba(26,58,110,0.4);
-    }
-    .orbit {
-      position: absolute; border-radius: 50%;
-      border: 1px solid rgba(100,180,255,0.28);
-      top: 50%; left: 50%; transform-origin: center center;
-    }
-    .orbit .dot {
-      position: absolute; border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 8px rgba(255,140,0,0.9), 0 0 20px rgba(255,140,0,0.4);
-    }
-    .o1 { width: 210px; height: 70px; margin-top: -35px; margin-left: -105px; }
-    .o1 .dot { width: 7px; height: 7px; top: -3.5px; left: 50%; margin-left: -3.5px; }
-    .o2 { width: 230px; height: 80px; margin-top: -40px; margin-left: -115px; border-color: rgba(100,180,255,0.18); }
-    .o2 .dot { width: 5px; height: 5px; top: -2.5px; left: 20%; background: #64b4ff; box-shadow: 0 0 8px rgba(100,180,255,0.9); }
-    .o3 { width: 190px; height: 60px; margin-top: -30px; margin-left: -95px; border-color: rgba(255,140,0,0.15); }
-    .o3 .dot { width: 5px; height: 5px; top: -2.5px; left: 75%; background: var(--accent2); box-shadow: 0 0 8px rgba(255,184,0,0.9); }
-    @keyframes orbitSpin1 { from { transform: rotate(-20deg); } to { transform: rotate(340deg); } }
-    @keyframes orbitSpin2 { from { transform: rotate(50deg); }  to { transform: rotate(-310deg); } }
-    @keyframes orbitSpin3 { from { transform: rotate(110deg); } to { transform: rotate(470deg); } }
-    .o1 { animation: orbitSpin1 3.2s linear infinite; }
-    .o2 { animation: orbitSpin2 4.8s linear infinite; }
-    .o3 { animation: orbitSpin3 6s linear infinite; }
-
-    /* ── HERO WIDGETS FLOTANTES ── */
-    .hw-widgets { position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden; }
-    .hw {
-      position:absolute;
-      background:rgba(13,27,46,0.82);
-      border:1px solid rgba(255,255,255,.1);
-      border-radius:14px;
-      padding:14px 16px;
-      backdrop-filter:blur(12px);
-      min-width:160px;
-      box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.08);
-      opacity:.85;
-      transition:opacity .3s;
-    }
-    .hw-label { font-size:.62rem;font-weight:700;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px; }
-    .hw-val { font-size:1.5rem;font-weight:900;display:flex;align-items:center;gap:8px; }
-    .hw-badge { font-size:.62rem;font-weight:700;padding:.15rem .45rem;border-radius:4px; }
-    .hw-badge.up { background:rgba(52,211,153,.15);color:#34d399; }
-    .hw-badge.down { background:rgba(248,113,113,.15);color:#f87171; }
-    .hw-sub { font-size:.6rem;color:rgba(255,255,255,.35);margin-top:2px; }
-    .hw-bar { flex:1;border-radius:3px 3px 0 0;min-width:14px; }
-    .hw-code { font-size:.65rem;color:rgba(255,255,255,.6);min-width:195px; }
-    .hw-step { display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.52rem;color:rgba(255,255,255,.45);text-align:center; }
-    .hw-step.active { color:#f59e0b; }
-    .hw-step.active div { color:#f59e0b;font-weight:700; }
-    @keyframes hwFloat1 {
-      0%,100% { transform:translateY(0px) rotate(-1deg); opacity:.85; }
-      33%      { transform:translateY(-14px) rotate(.5deg); opacity:.95; }
-      66%      { transform:translateY(-6px) rotate(-0.5deg); opacity:.9; }
-    }
-    @keyframes hwFloat2 {
-      0%,100% { transform:translateY(0px) rotate(1deg); opacity:.8; }
-      40%      { transform:translateY(-18px) rotate(-1deg); opacity:.95; }
-      70%      { transform:translateY(-8px) rotate(.5deg); opacity:.88; }
-    }
-    @keyframes hwFloat3 {
-      0%,100% { transform:translateY(0px); opacity:.75; }
-      50%      { transform:translateY(-12px); opacity:.9; }
-    }
-    @media(max-width:768px){ .hw-widgets { display:none; } .code-deco-desktop { display:none!important; } }
-    @media(min-width:769px){ .code-deco-desktop { display:block!important; } }
-
-    /* Ola hero */
-    .hero-wave {
-      position: absolute; inset: 0; z-index: 0;
-      overflow: hidden; pointer-events: none;
-    }
-    .hero-wave svg { width: 100%; height: 100%; position: absolute; inset: 0; }
-    .wave-ribbon {
-      fill: url(#waveGrad);
-      opacity: 0.13;
-      animation: waveMorph 8s ease-in-out infinite alternate;
-    }
-    .wave-ribbon2 {
-      fill: url(#waveGrad2);
-      opacity: 0.07;
-      animation: waveMorph2 11s ease-in-out infinite alternate;
-    }
-    @keyframes waveMorph {
-      0%   { d: path("M-80,340 C180,180 420,480 720,260 S1180,80 1520,200 L1520,340 C1200,240 920,460 620,340 S220,480 -80,420 Z"); }
-      100% { d: path("M-80,300 C220,420 480,140 760,320 S1220,160 1520,280 L1520,380 C1200,280 880,500 580,360 S180,300 -80,380 Z"); }
-    }
-    @keyframes waveMorph2 {
-      0%   { d: path("M-80,260 C260,100 540,400 840,200 S1280,340 1520,160 L1520,260 C1240,360 980,180 680,320 S280,200 -80,300 Z"); }
-      100% { d: path("M-80,320 C300,480 580,200 880,380 S1300,200 1520,320 L1520,400 C1240,300 920,500 620,360 S240,420 -80,380 Z"); }
-    }
-    .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
     .btn-primary {
       background: linear-gradient(135deg, #ff9500, #ffcc00);
       color: #07101d; font-weight: 900; font-size: .95rem;
@@ -1116,16 +990,6 @@
       /* Tipografía base mobile */
       html { font-size: 15px; }
 
-      /* Hero */
-      .hero { padding: 5rem 1.25rem 3rem; }
-      .hero h1 { font-size: clamp(2rem, 8vw, 3rem); }
-      .hero p  { font-size: .95rem; }
-      .logo-atom { width: 110px; height: 110px; }
-      .hero-logo { width: 110px; height: 110px; border-radius: 20px; }
-      .o1 { width: 160px; height: 55px; margin-top: -27px; margin-left: -80px; }
-      .o2 { width: 175px; height: 62px; margin-top: -31px; margin-left: -87px; }
-      .o3 { width: 148px; height: 48px; margin-top: -24px; margin-left: -74px; }
-      .hero-btns { flex-direction: column; align-items: center; }
       .btn-primary, .btn-outline { width: 100%; max-width: 300px; text-align: center; font-size: 1rem; }
 
       /* Headings de sección */
@@ -1579,39 +1443,107 @@
     .marc-hw-text strong { color: var(--white); font-weight: 800; }
     @media (max-width: 768px) { .marcacion-section { padding: 3.5rem 1.25rem; } }
 
+    /* ── MENÚ (rediseño dic 2026) ── */
+    :root { --font: 'Inter',system-ui,-apple-system,'Segoe UI',sans-serif; --ambar:#f59e0b; --linea:rgba(148,163,184,.16); }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--ambar); outline-offset: 3px; }
+    .nav-top { padding: .8rem max(1.5rem, calc((100vw - 1200px) / 2)); background: rgba(8,13,24,.86); border-bottom: 1px solid var(--linea); gap: 1rem; }
+    .nav-logo { text-decoration: none; color: var(--white); }
+    .nav-logo-text { font-size: 1.05rem; font-weight: 700; letter-spacing: 0; white-space: nowrap; }
+    .nav-logo-text span { color: inherit; }
+    .nav-links { gap: 1.6rem; }
+    .nav-links a { background: none; border: 0; padding: .4rem 0; border-radius: 0; font-size: .9rem; font-weight: 500; letter-spacing: 0; color: #a9b4c4; white-space: nowrap; }
+    .nav-links a:hover { background: none; color: var(--white); }
+    .nav-right { display: flex; align-items: center; gap: .9rem; }
+    .lang-switch { margin: 0; gap: 0; border-color: var(--linea); }
+    .lang-btn { font-size: .8rem; font-weight: 600; letter-spacing: 0; color: #94a3b8; }
+    .lang-btn.active { background: none; color: var(--ambar); }
+    .nav-cta { display: inline-flex; align-items: center; gap: .5rem; background: var(--ambar); color: #0b1220; font-size: .88rem; font-weight: 600; letter-spacing: 0; padding: .65rem 1.1rem; border-radius: 9px; box-shadow: none; white-space: nowrap; }
+    .nav-cta:hover { opacity: 1; background: #fbb034; }
+    .ico { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    .nav-mobile-menu { visibility: hidden; transition: transform .22s ease, opacity .22s ease, visibility .22s; }
+    .nav-mobile-menu.open { visibility: visible; }
+    @media (max-width: 1080px) {
+      .nav-links, .nav-top .nav-cta, .nav-top .lang-switch { display: none; }
+      .nav-burger, .nav-mobile-menu, .lang-switch-mobile { display: flex; }
+    }
+    .nav-bottom-item { text-transform: none; letter-spacing: 0; font-size: .75rem; font-weight: 500; color: #a9b4c4; min-width: 64px; min-height: 44px; }
+    .nav-bottom-item .ico { width: 21px; height: 21px; stroke-width: 1.8; }
+    .wa-float { color: #fff; }
+    .wa-float svg { width: 30px; height: 30px; fill: currentColor; }
+
+    /* ── PORTADA (rediseño dic 2026) ── */
+    .hero {
+      min-height: min(100vh, 860px); overflow: hidden;
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); align-items: center; gap: 3.5rem;
+      padding: 7rem max(1.5rem, calc((100vw - 1200px) / 2)) 4rem;
+      background:
+        radial-gradient(520px 420px at 62% 38%, rgba(37,99,235,.20), transparent 70%),
+        radial-gradient(620px 460px at 96% 22%, rgba(245,158,11,.10), transparent 70%),
+        radial-gradient(520px 420px at 4% 96%, rgba(245,158,11,.09), transparent 70%),
+        #0a0f1b;
+    }
+    .hero-tag { display: flex; align-items: center; gap: .6rem; color: #a9b4c4; font-size: .8rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 1.4rem; }
+    .hero-tag::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--ambar); flex-shrink: 0; }
+    .hero h1 { font-size: clamp(2.2rem, 4.1vw, 3.35rem); font-weight: 700; line-height: 1.1; letter-spacing: -.03em; margin-bottom: 1.3rem; text-wrap: balance; }
+    .hero h1 em { font-style: normal; color: var(--ambar); }
+    .hero-desc { font-size: 1.1rem; line-height: 1.65; color: #b3bdcc; max-width: 33rem; margin-bottom: 1.9rem; }
+    .hero-btns { display: flex; gap: .8rem; flex-wrap: wrap; }
+    .btn-h { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; padding: .9rem 1.35rem; border-radius: 10px; font-size: 1rem; font-weight: 600; text-decoration: none; transition: background .15s, border-color .15s; }
+    .btn-h.lleno { background: var(--ambar); color: #0b1220; box-shadow: 0 8px 26px rgba(245,158,11,.22); }
+    .btn-h.lleno:hover { background: #fbb034; }
+    .btn-h.borde { color: var(--white); border: 1px solid rgba(148,163,184,.32); background: rgba(148,163,184,.07); }
+    .btn-h.borde:hover { border-color: rgba(203,213,225,.6); background: rgba(148,163,184,.13); }
+    .hero-notas { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; margin-top: 1.8rem; color: #94a3b8; font-size: .88rem; }
+    .hero-notas li { display: flex; align-items: center; gap: .45rem; }
+    .hero-notas .ico { color: #34d399; }
+
+    .hero-vista { position: relative; padding: 0 1.5rem 3rem 0; }
+    .hero-vista::before { content: ''; position: absolute; inset: -5% 6% 4% -3%; border-radius: 20px; border: 1px solid rgba(148,163,184,.14); background: rgba(148,163,184,.05); transform: rotate(-5deg); }
+    .ventana { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid rgba(148,163,184,.28); background: #111627; box-shadow: 0 30px 70px rgba(0,0,0,.55); }
+    .ventana-barra { display: flex; align-items: center; gap: .55rem; padding: .7rem .95rem; border-bottom: 1px solid var(--linea); font-size: .82rem; font-weight: 600; color: #e2e8f0; }
+    .ventana-barra img { width: 20px; height: 20px; }
+    .ventana-barra small { margin-left: auto; font-size: .75rem; font-weight: 500; color: #94a3b8; }
+    .ventana > img { display: block; width: 100%; height: auto; padding: .5rem .5rem 0; }
+    .celular { position: absolute; right: 0; bottom: 0; width: 27%; border-radius: 20px; overflow: hidden; border: 5px solid #1c2436; outline: 1px solid rgba(148,163,184,.35); box-shadow: 0 24px 50px rgba(0,0,0,.6); background: #1c2436; }
+    .celular img { display: block; width: 100%; height: auto; border-radius: 14px; }
+
+    @media (max-width: 960px) {
+      .hero { grid-template-columns: minmax(0, 1fr); gap: 2.75rem; min-height: 0; padding: 6.25rem 1.25rem 3rem; }
+      .hero-vista { max-width: 620px; width: 100%; margin: 0 auto; }
+    }
+    @media (max-width: 560px) {
+      .hero h1 { font-size: clamp(2.1rem, 10vw, 2.7rem); }
+      .hero-btns { flex-direction: column; }
+      .hero-vista { padding: 0 .5rem 2.25rem 0; }
+      .celular { width: 31%; border-width: 3px; border-radius: 14px; }
+      .celular img { border-radius: 10px; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .ventana { animation: subir .7s ease-out both; }
+      .celular { animation: subir .7s .15s ease-out both; }
+      @keyframes subir { from { transform: translateY(26px); } to { transform: none; } }
+    }
+
     /* ── PILARES (unidades de negocio) ── */
-    .pilares {
-      display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap;
-      max-width: 1100px; margin: 0 auto; padding: 0 2rem 3.5rem;
-      position: relative; z-index: 2;
-    }
-    .pilar {
-      flex: 1; min-width: 230px; max-width: 320px;
-      display: flex; gap: .9rem; align-items: flex-start;
-      background: var(--card-bg); border: 1px solid rgba(255,255,255,0.06);
-      border-radius: var(--radius); padding: 1.25rem 1.4rem;
-      text-decoration: none; color: inherit;
-      transition: border-color .2s, transform .2s;
-    }
-    .pilar:hover { border-color: rgba(255,140,0,0.3); transform: translateY(-3px); }
-    .pilar-icon { font-size: 1.6rem; flex-shrink: 0; }
-    .pilar-text strong { display: block; font-size: .92rem; font-weight: 800; margin-bottom: .3rem; color: var(--white); }
-    .pilar-text span { font-size: .8rem; color: rgba(255,255,255,0.55); line-height: 1.5; }
-    @media (max-width: 768px) {
-      .pilares { padding: 0 1.25rem 2.5rem; gap: 1rem; }
-      .pilar { min-width: 100%; max-width: none; }
-    }
+    .pilares { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; max-width: 1200px; margin: 0 auto; padding: 2.5rem 0 3rem; position: relative; z-index: 2; }
+    .pilar { display: flex; gap: 1rem; align-items: flex-start; background: #0f1626; border: 1px solid var(--linea); border-radius: var(--radius); padding: 1.35rem 1.4rem; text-decoration: none; color: inherit; transition: border-color .2s; }
+    .pilar:hover { border-color: rgba(245,158,11,.5); }
+    .pilar .ico { width: 24px; height: 24px; stroke-width: 1.8; color: var(--ambar); margin-top: .1rem; }
+    .pilar-text strong { display: block; font-size: 1rem; font-weight: 600; margin-bottom: .3rem; color: var(--white); }
+    .pilar-text span { font-size: .9rem; color: #a9b4c4; line-height: 1.5; }
+    @media (max-width: 1240px) { .pilares { padding-left: 1.5rem; padding-right: 1.5rem; } }
+    @media (max-width: 860px) { .pilares { grid-template-columns: 1fr; gap: .8rem; padding: 1.5rem 1.25rem 2.5rem; } }
   </style>
 </head>
 <body>
 
 
 <!-- NAV -->
-<nav>
-  <div class="nav-logo">
+<nav class="nav-top">
+  <a href="#inicio" class="nav-logo">
     <img src="jvs-icon.png" alt="JV Systems" />
     <div class="nav-logo-text">JV <span>SYSTEMS</span></div>
-  </div>
+  </a>
   <div class="nav-links">
     <a href="#sobre" data-i18n="nav.sobre">Sobre mí</a>
     <a href="#sistemas" data-i18n="nav.sis">Sistemas</a>
@@ -1620,15 +1552,17 @@
     <a href="#proceso" data-i18n="nav.proceso">Proceso</a>
     <a href="#contacto" data-i18n="nav.contacto">Contacto</a>
   </div>
+  <div class="nav-right">
   <div class="lang-switch" id="langSwitch" role="group" aria-label="Idioma / Language / Idioma">
-    <button type="button" class="lang-btn" data-lang="es" aria-label="Español" title="Español">🇦🇷 ES</button>
-    <button type="button" class="lang-btn" data-lang="en" aria-label="English" title="English">🇺🇸 EN</button>
-    <button type="button" class="lang-btn" data-lang="pt" aria-label="Português" title="Português">🇧🇷 PT</button>
+    <button type="button" class="lang-btn" data-lang="es" aria-label="Español" title="Español">ES</button>
+    <button type="button" class="lang-btn" data-lang="en" aria-label="English" title="English">EN</button>
+    <button type="button" class="lang-btn" data-lang="pt" aria-label="Português" title="Português">PT</button>
   </div>
-  <a href="#contacto" class="nav-cta" data-i18n="nav.cta">Consultá tu proyecto</a>
+  <a href="#contacto" class="nav-cta"><span data-i18n="nav.cta">Consultá tu proyecto</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   <button class="nav-burger" id="navBurger" aria-label="Menú">
     <span></span><span></span><span></span>
   </button>
+  </div>
 </nav>
 
 <!-- MENÚ MÓVIL -->
@@ -1641,68 +1575,55 @@
   <a href="#contacto" data-i18n="nav.contacto" onclick="cerrarMenu()">Contacto</a>
   <a href="#contacto" class="nav-mobile-cta" data-i18n="nav.cta2" onclick="cerrarMenu()">Consultá tu proyecto →</a>
   <div class="lang-switch lang-switch-mobile" role="group" aria-label="Idioma / Language / Idioma">
-    <button type="button" class="lang-btn" data-lang="es" aria-label="Español" title="Español">🇦🇷 ES</button>
-    <button type="button" class="lang-btn" data-lang="en" aria-label="English" title="English">🇺🇸 EN</button>
-    <button type="button" class="lang-btn" data-lang="pt" aria-label="Português" title="Português">🇧🇷 PT</button>
+    <button type="button" class="lang-btn" data-lang="es" aria-label="Español" title="Español">ES</button>
+    <button type="button" class="lang-btn" data-lang="en" aria-label="English" title="English">EN</button>
+    <button type="button" class="lang-btn" data-lang="pt" aria-label="Português" title="Português">PT</button>
   </div>
 </div>
 
-<!-- HERO -->
-<section class="hero" style="position:relative;overflow:hidden">
-  <!-- Ola animada de fondo -->
-  <div class="hero-wave" aria-hidden="true">
-    <svg viewBox="0 0 1520 560" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="waveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#1a3a6e"/>
-          <stop offset="50%" stop-color="#4a90c4"/>
-          <stop offset="100%" stop-color="#1a3a6e"/>
-        </linearGradient>
-        <linearGradient id="waveGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#ff8c00"/>
-          <stop offset="100%" stop-color="#1a3a6e"/>
-        </linearGradient>
-      </defs>
-      <path class="wave-ribbon" d="M-80,340 C180,180 420,480 720,260 S1180,80 1520,200 L1520,340 C1200,240 920,460 620,340 S220,480 -80,420 Z"/>
-      <path class="wave-ribbon2" d="M-80,260 C260,100 540,400 840,200 S1280,340 1520,160 L1520,260 C1240,360 980,180 680,320 S280,200 -80,300 Z"/>
-    </svg>
-  </div>
-
-
-  <div class="hero-inner reveal" style="position:relative;z-index:2">
-    <div class="logo-atom">
-      <img src="sabores/jvs-logo.png" alt="JV Systems" class="hero-logo" onerror="this.src='sabores/jvs-icon.png'" />
-      <div class="orbit o1"><span class="dot"></span></div>
-      <div class="orbit o2"><span class="dot"></span></div>
-      <div class="orbit o3"><span class="dot"></span></div>
-    </div>
-    <div class="hero-badge" data-i18n="hero.badge">● Sistemas a medida · Soluciones Digitales</div>
-    <h1 data-i18n="hero.title">Tu negocio necesita<br><em>su propio sistema</em></h1>
-    <p data-i18n="hero.desc">Diseño y desarrollo sistemas digitales adaptados exactamente a como funciona tu empresa. Sin plantillas genéricas, sin funciones que no usás.</p>
+<!-- PORTADA -->
+<section class="hero" id="inicio">
+  <div class="hero-texto">
+    <div class="hero-tag" data-i18n="hero.badge">Sistemas a medida · Ingeniería digital</div>
+    <h1 data-i18n="hero.title">Tu negocio necesita <em>su propio sistema.</em></h1>
+    <p class="hero-desc" data-i18n="hero.desc">Diseñamos y desarrollamos software de gestión adaptado a cómo trabaja tu empresa: órdenes, facturación, turnos, asistencia y tableros. Sin plantillas genéricas ni funciones innecesarias.</p>
     <div class="hero-btns">
-      <a href="#contacto" class="btn-outline" data-i18n="hero.cta">Contame tu idea →</a>
+      <a href="#contacto" class="btn-h lleno"><span data-i18n="hero.cta">Contame tu idea</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a href="#sistemas" class="btn-h borde" data-i18n="hero.cta2">Ver sistemas desarrollados</a>
     </div>
+    <ul class="hero-notas">
+      <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i18n="hero.n1">Sistemas en producción</span></li>
+      <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i18n="hero.n2">Soporte directo</span></li>
+      <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i18n="hero.n3">Crece con tu negocio</span></li>
+    </ul>
+  </div>
+  <div class="hero-vista">
+    <div class="ventana">
+      <div class="ventana-barra"><img src="jvs-icon.png" alt="" /><span data-i18n="hero.v1">Tablero comercial</span><small data-i18n="hero.v2">Datos de ejemplo</small></div>
+      <img src="img/portada-tablero.webp" width="1400" height="845" fetchpriority="high" alt="Tablero comercial de JV Systems con ventas, órdenes y productos" />
+    </div>
+    <div class="celular"><img src="img/portada-celular.webp" width="600" height="955" alt="Portal del empleado en el celular, con vacaciones, recibos y solicitudes" /></div>
   </div>
 </section>
 
 <!-- PILARES: UNIDADES DE NEGOCIO -->
 <div class="pilares reveal">
   <a href="#sistemas" class="pilar">
-    <div class="pilar-icon">🛠️</div>
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/></svg>
     <div class="pilar-text">
       <strong data-i18n="pilar.sistemas.t">Sistemas a Medida</strong>
       <span data-i18n="pilar.sistemas.d">Software que se adapta a tu negocio, no al revés</span>
     </div>
   </a>
   <a href="#marcacion" class="pilar">
-    <div class="pilar-icon">🕐</div>
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
     <div class="pilar-text">
       <strong data-i18n="pilar.marc.t">Registro de Marcaciones</strong>
       <span data-i18n="pilar.marc.d">Control de asistencia desde el celular o con terminal física</span>
     </div>
   </a>
   <a href="#bi" class="pilar">
-    <div class="pilar-icon">📊</div>
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg>
     <div class="pilar-text">
       <strong data-i18n="pilar.bi.t">Dashboards a Medida</strong>
       <span data-i18n="pilar.bi.d">Tus datos convertidos en decisiones, en tiempo real</span>
@@ -2326,14 +2247,15 @@
 </footer>
 
 <!-- WhatsApp flotante -->
-<a href="https://wa.me/543434728484?text=Hola%20Juan%2C%20me%20gustar%C3%ADa%20conocer%20c%C3%B3mo%20una%20soluci%C3%B3n%20digital%20a%20medida%20podr%C3%ADa%20mejorar%20la%20gesti%C3%B3n%20de%20mi%20negocio." target="_blank" class="wa-float" id="waFloat" data-i18n-title="wa.title" title="Escribir por WhatsApp">💬</a>
+<a href="https://wa.me/543434728484?text=Hola%20Juan%2C%20me%20gustar%C3%ADa%20conocer%20c%C3%B3mo%20una%20soluci%C3%B3n%20digital%20a%20medida%20podr%C3%ADa%20mejorar%20la%20gesti%C3%B3n%20de%20mi%20negocio." target="_blank" class="wa-float" id="waFloat" data-i18n-title="wa.title" title="Escribir por WhatsApp" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
 
 <!-- BARRA INFERIOR MÓVIL -->
 <nav class="nav-bottom" aria-label="Navegación móvil">
   <div class="nav-bottom-inner">
-    <a href="#sobre"    class="nav-bottom-item"><span class="nb-icon">👤</span><span data-i18n="nav.sobre">Sobre mí</span></a>
-    <a href="#bi"       class="nav-bottom-item"><span class="nb-icon">📊</span><span data-i18n="nav.bi">Dashboards</span></a>
-    <a href="#proceso"  class="nav-bottom-item"><span class="nb-icon">⚙️</span><span data-i18n="nav.proceso">Proceso</span></a>
+    <a href="#sistemas" class="nav-bottom-item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/></svg><span data-i18n="nav.sis">Sistemas</span></a>
+    <a href="#bi"       class="nav-bottom-item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg><span data-i18n="nav.bi">Dashboards</span></a>
+    <a href="#proceso"  class="nav-bottom-item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H15a3 3 0 010 6H9a3 3 0 000 6h6.5"/></svg><span data-i18n="nav.proceso">Proceso</span></a>
+    <a href="#contacto" class="nav-bottom-item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 01-8 8H4l2-3.2A8 8 0 1121 12z"/></svg><span data-i18n="nav.contacto">Contacto</span></a>
   </div>
 </nav>
 
@@ -2426,10 +2348,10 @@ const I18N = {
     'nav.sobre': 'About', 'nav.casos': 'Success stories', 'nav.sis': 'Systems','nav.marc': 'Attendance', 'nav.bi': 'Dashboards', 'nav.proceso': 'Process', 'nav.contacto': 'Contact',
     'nav.cta': 'Discuss your project', 'nav.cta2': 'Discuss your project →',
 
-    'hero.badge': '● Custom Systems · Digital Solutions',
-    'hero.title': `Your business needs<br><em>its own system</em>`,
-    'hero.desc': `I design and build digital systems tailored exactly to how your company works. No generic templates, no features you'll never use.`,
-    'hero.cta': 'Tell me your idea →',
+    'hero.badge': 'Custom systems · Digital engineering',
+    'hero.title': `Your business needs <em>its own system.</em>`,
+    'hero.desc': `We design and build management software shaped around how your company works: orders, invoicing, bookings, attendance and dashboards. No generic templates, no unnecessary features.`,
+    'hero.cta': 'Tell me your idea', 'hero.cta2': 'See systems we built', 'hero.n1': 'Systems in production', 'hero.n2': 'Direct support', 'hero.n3': 'Grows with your business', 'hero.v1': 'Sales dashboard', 'hero.v2': 'Sample data',
 
     'pilar.sistemas.t': 'Custom Systems', 'pilar.sistemas.d': 'Software that adapts to your business, not the other way around',
     'pilar.marc.t': 'Attendance Tracking', 'pilar.marc.d': 'Clock in/out from a phone or with a physical terminal',
@@ -2606,10 +2528,10 @@ const I18N = {
     'nav.sobre': 'Sobre mim', 'nav.casos': 'Casos de sucesso', 'nav.sis': 'Sistemas','nav.marc': 'Marcação', 'nav.bi': 'Dashboards', 'nav.proceso': 'Processo', 'nav.contacto': 'Contato',
     'nav.cta': 'Consulte seu projeto', 'nav.cta2': 'Consulte seu projeto →',
 
-    'hero.badge': '● Sistemas sob medida · Soluções Digitais',
-    'hero.title': 'Seu negócio precisa<br><em>do seu próprio sistema</em>',
-    'hero.desc': 'Projeto e desenvolvo sistemas digitais adaptados exatamente à forma como sua empresa funciona. Sem modelos genéricos, sem funções que você não vai usar.',
-    'hero.cta': 'Conte sua ideia →',
+    'hero.badge': 'Sistemas sob medida · Engenharia digital',
+    'hero.title': 'Seu negócio precisa <em>do seu próprio sistema.</em>',
+    'hero.desc': 'Projetamos e desenvolvemos software de gestão adaptado à forma como sua empresa trabalha: ordens, faturamento, agendamentos, ponto e dashboards. Sem modelos genéricos nem funções desnecessárias.',
+    'hero.cta': 'Conte sua ideia', 'hero.cta2': 'Ver sistemas desenvolvidos', 'hero.n1': 'Sistemas em produção', 'hero.n2': 'Suporte direto', 'hero.n3': 'Cresce com o seu negócio', 'hero.v1': 'Painel comercial', 'hero.v2': 'Dados de exemplo',
 
     'pilar.sistemas.t': 'Sistemas sob Medida', 'pilar.sistemas.d': 'Software que se adapta ao seu negócio, não o contrário',
     'pilar.marc.t': 'Registro de Ponto', 'pilar.marc.d': 'Controle de presença pelo celular ou com terminal físico',
