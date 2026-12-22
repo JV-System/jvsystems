@@ -297,7 +297,7 @@
     .sis-intro { font-size: 1.1rem; line-height: 1.6; color: #4a5465; max-width: 42rem; margin-bottom: 3.5rem; }
     .sis-grilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4rem 3rem; align-items: start; }
     .sis-foto { display: block; border-radius: 8px; overflow: hidden; border: 1px solid #d9dee6; margin-bottom: 1.3rem; background: #eef0f4; }
-    .sis-foto img { display: block; width: 100%; height: auto; }
+    .sis-foto img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; object-position: top; }
     .sis h3 { font-size: 1.4rem; font-weight: 700; letter-spacing: -.015em; margin-bottom: .5rem; }
     .sis-item p { font-size: 1.05rem; line-height: 1.6; color: #3d4757; max-width: 38rem; }
     .sis-item p + p { margin-top: .8rem; }
@@ -420,7 +420,7 @@
     </div>
   </div>
   <figure class="hero-foto">
-    <img src="img/sis-ordenpro.webp" width="1400" height="816" fetchpriority="high" alt="Pantalla de facturación de OrdenPro, con órdenes cobradas y pendientes" />
+    <img src="img/sis-ordenpro.webp?v=2" width="1400" height="816" fetchpriority="high" alt="Pantalla de facturación de OrdenPro, con órdenes cobradas y pendientes" />
     <figcaption><span data-i18n="hero.pie">OrdenPro, el sistema que desarrollamos para una empresa de servicios técnicos. Los datos son de ejemplo.</span> <a href="/ordenpro/" target="_blank" rel="noopener" class="enlace" data-i18n="hero.demo">Entrá y probalo</a></figcaption>
   </figure>
 </section>
@@ -431,30 +431,30 @@
   <p class="sis-intro" data-i18n="sis.desc">Cada uno salió de un problema puntual de un negocio. Donde había información de clientes, pusimos datos de ejemplo.</p>
   <div class="sis-grilla">
     <article class="sis-item">
-      <div class="sis-foto"><img src="img/sis-ordenes.webp" width="1200" height="750" loading="lazy" alt="OrdenPro: historial de órdenes de servicio" /></div>
+      <div class="sis-foto"><img src="img/sis-ordenes.webp?v=2" width="1200" height="750" loading="lazy" alt="OrdenPro: historial de órdenes de servicio" /></div>
       <h3 data-i18n="sis.a.h">Órdenes de servicio y facturación</h3>
       <p data-i18n="sis.a.p1">Las órdenes iban en papel y por WhatsApp. Algunas se perdían y otras se facturaban tarde.</p>
       <p data-i18n="sis.a.p2">Ahora el técnico la carga desde el celular, el cliente firma en la pantalla y le llega el comprobante. La factura de AFIP sale del mismo sistema.</p>
       <p><a href="/ordenpro/" target="_blank" rel="noopener" class="enlace" data-i18n="sis.a.l">Probar OrdenPro</a></p>
     </article>
     <article class="sis-item">
-      <div class="sis-foto"><img src="img/sis-tienda.webp" width="1200" height="750" loading="lazy" alt="Tienda online con productos, precios y ofertas" /></div>
+      <div class="sis-foto"><img src="img/sis-tienda.webp?v=2" width="1200" height="750" loading="lazy" alt="Tienda online con productos, precios y ofertas" /></div>
       <h3 data-i18n="sis.b.h">Tienda online</h3>
       <p data-i18n="sis.b.p1">El cliente elige, arma el carrito y paga con Mercado Pago. El dueño cambia precios y stock solo, y ve qué se vende y qué no.</p>
     </article>
     <article class="sis-item">
-      <div class="sis-foto"><img src="img/sis-turnos.webp" width="1200" height="750" loading="lazy" alt="Agenda de turnos con recordatorios por WhatsApp" /></div>
+      <div class="sis-foto"><img src="img/sis-turnos.webp?v=2" width="1200" height="750" loading="lazy" alt="Agenda de turnos con recordatorios por WhatsApp" /></div>
       <h3 data-i18n="sis.c.h">Turnos online</h3>
       <p data-i18n="sis.c.p1">El cliente reserva solo y el negocio ve la agenda del día, los cobros y a quién hay que recordarle el turno.</p>
       <p><a href="/barberpro/demo/" target="_blank" rel="noopener" class="enlace" data-i18n="sis.c.l">Probar la demo de una barbería</a></p>
     </article>
     <article class="sis-item">
-      <div class="sis-foto"><img src="img/sis-horas.webp" width="1200" height="750" loading="lazy" alt="Panel de asistencia con el mapa de marcaciones del equipo" /></div>
+      <div class="sis-foto"><img src="img/sis-horas.webp?v=2" width="1200" height="750" loading="lazy" alt="Panel de asistencia con el mapa de marcaciones del equipo" /></div>
       <h3 data-i18n="sis.d.h">Control de horarios</h3>
       <p data-i18n="sis.d.p1">Cada empleado marca desde su teléfono, esté en planta o en una obra. En la oficina ven quién llegó, dónde está y cuántas horas lleva cada proyecto.</p>
     </article>
     <article class="sis-item">
-      <div class="sis-foto"><img src="img/sis-reparto.webp" width="1200" height="750" loading="lazy" alt="Flota de vehículos y mapa de entregas" /></div>
+      <div class="sis-foto"><img src="img/sis-reparto.webp?v=2" width="1200" height="750" loading="lazy" alt="Flota de vehículos y mapa de entregas" /></div>
       <h3 data-i18n="sis.e.h">Pedidos y reparto</h3>
       <p data-i18n="sis.e.p1">Del pedido a la entrega: qué hay que preparar, qué vehículo lo lleva y cómo vienen las ventas del mes.</p>
       <p><a href="sabores/dashboard-preview.html" target="_blank" rel="noopener" class="enlace" data-i18n="sis.e.l">Abrir el tablero de ejemplo</a></p>
@@ -499,7 +499,7 @@
       <a href="sabores/dashboard-preview.html" target="_blank" rel="noopener" class="enlace" data-i18n="bi.openBtn">Abrir el tablero de ejemplo</a>
     </div>
   </div>
-  <img class="tablero" src="img/sis-tablero.webp" width="1800" height="489" loading="lazy" alt="Tablero de ventas con ingresos, órdenes y tendencia diaria, con datos de ejemplo" />
+  <img class="tablero" src="img/sis-tablero.webp?v=2" width="1800" height="489" loading="lazy" alt="Tablero de ventas con ingresos, órdenes y tendencia diaria, con datos de ejemplo" />
 </section>
 
 <!-- PROCESO -->
