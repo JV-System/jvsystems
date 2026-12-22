@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Fiestas y eventos: invitación, confirmación e ingreso con QR | JV Systems</title>
-<meta name="description" content="Probá la demo: invitación digital, confirmación con menú, mesas e ingreso con QR para cumpleaños de 15, casamientos y eventos." />
+<title>Organizador de fiestas: invitados, mesas, gastos y tareas | JV Systems</title>
+<meta name="description" content="Probá la demo: organizá bodas, cumpleaños, 15 y bautismos. Invitados, plano de mesas, gastos, tareas, compras, invitación e ingreso con QR." />
 <link rel="canonical" href="https://jvsystems.com.ar/eventos/" />
 <meta name="theme-color" content="#0b1019" />
 <link rel="icon" type="image/png" href="../jvs-icon.png" />
@@ -58,7 +58,7 @@
   .entrada span { display: block; color: var(--gris); margin-top: .3rem; }
 
   /* organizador y puerta */
-  .panel, .puerta { max-width: 1200px; margin: 0 auto; padding: 2.2rem 1.25rem 4rem; }
+  .panel, .puerta { padding: 2.2rem max(1.25rem, calc((100vw - 1160px) / 2)) 4rem; }
   .cab { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.4rem; }
   .cab p { color: var(--gris); }
   .nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #fff; border: 1px solid var(--linea); border-radius: 10px; margin-bottom: 1.5rem; }
@@ -107,28 +107,52 @@
     .lector, .res { min-height: 240px; } .lector video { height: 280px; }
   }
   @media (max-width: 420px) { .persona { grid-template-columns: minmax(0, 1fr) 128px; } .entrada { grid-template-columns: minmax(0, 1fr); } .entrada svg { max-width: 210px; margin: 0 auto; } }
+  .tira { background: #fff; border-bottom: 1px solid var(--linea); display: flex; align-items: center; gap: .6rem 1.2rem; flex-wrap: wrap; padding: .6rem max(1.25rem, calc((100vw - 1160px) / 2)); }
+  .tira select { width: auto; max-width: 100%; font-weight: 700; } .tira .linkb:last-child { margin-left: auto; }
+  .vistas { overflow-x: auto; scrollbar-width: none; } .vistas button { white-space: nowrap; padding: .6rem .75rem; }
+  .invita { background: var(--f1); color: var(--f2); min-height: 640px; } .respuesta { background: var(--f2); } .respuesta p { color: #fff; opacity: .88; }
+  .tapa h1 { overflow-wrap: anywhere; } .tapa h1.largo { font-size: clamp(2.8rem, 5.6vw, 5rem); }
+  #vista h2 { font-size: 1.7rem; letter-spacing: -.02em; line-height: 1.2; }
+  .aviso { background: #dff1e6; color: #0d4a2a; border-radius: 8px; padding: .7rem 1rem; margin-bottom: 1.2rem; font-weight: 600; display: flex; gap: 1rem; justify-content: space-between; align-items: center; } .aviso.mal { background: #fbe2e0; color: #7d1a14; }
+  .cols { grid-template-columns: minmax(0, 1fr) 340px; } .cols > .caja { margin-top: 0; } .mitad { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; } .mitad > .caja { margin: 0; }
+  .nums button { background: none; border: 0; text-align: left; padding: 1rem 1.3rem; } .nums button + button { border-left: 1px solid var(--linea); } .nums button:hover { background: #f7f8fa; }
+  input[type=number], input[type=date], input[type=time], input[type=tel] { width: 100%; min-height: 46px; padding: .6rem .8rem; border: 1px solid #aab3c0; border-radius: 8px; background: #fff; }
+  .par { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .8rem; } .nota { color: var(--gris); }
+  .items { list-style: none; } .items li { display: flex; gap: .8rem; align-items: center; padding: .6rem 0; border-bottom: 1px solid #eceff3; } .items li:last-child { border: 0; } .items li > span, .items li > label { flex: 1; min-width: 0; overflow-wrap: anywhere; margin: 0; font-weight: 400; } .items small { display: block; color: var(--gris); font-size: .92rem; } .items small.tarde { color: #b3261e; font-weight: 600; }
+  .items input[type=checkbox] { width: 22px; height: 22px; accent-color: #1d4f91; flex-shrink: 0; } .items .ok { text-decoration: line-through; color: #6b7585; } .items time { font-weight: 700; width: 3.4rem; font-variant-numeric: tabular-nums; } .items b { white-space: nowrap; font-variant-numeric: tabular-nums; } .items input[type=number] { width: 88px; min-height: 42px; }
+  .x { background: none; border: 0; color: #6b7585; font-size: 1.35rem; line-height: 1; width: 40px; height: 40px; border-radius: 7px; flex-shrink: 0; } .x:hover { background: #eef1f5; color: #b3261e; }
+  .prog { height: 12px; border-radius: 6px; background: #e4e8ee; overflow: hidden; margin: .5rem 0 .9rem; } .prog i { display: block; height: 100%; background: #1d4f91; } .prog.pasa i { background: #b3261e; }
+  .marco { overflow-x: auto; background: #fff; border: 1px solid var(--linea); border-radius: 10px; } .salon { position: relative; min-width: 640px; background: #faf8f4; }
+  .fijo { position: absolute; transform: translate(-50%, -50%); background: #ebe5d9; color: #5d5442; border-radius: 6px; display: grid; place-items: center; font-weight: 600; }
+  .mesa { position: absolute; width: 116px; height: 116px; transform: translate(-50%, -50%); border: 0; background: none; touch-action: none; cursor: grab; user-select: none; } .mesa.larga { width: 170px; }
+  .mesa > span { position: absolute; inset: 17px; border-radius: 50%; background: #fff; border: 2px solid #8a94a5; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: .86rem; font-weight: 600; line-height: 1.25; overflow: hidden; padding: 0 .3rem; } .mesa.larga > span { border-radius: 8px; inset: 26px 10px; } .mesa.sel > span { border: 3px solid var(--tinta); background: #fff3d9; } .mesa.cabe > span { border-color: var(--ok); background: #e9f6ee; }
+  .mesa i { position: absolute; width: 13px; height: 13px; margin: -6.5px; border-radius: 50%; background: #fff; border: 1.5px solid #8a94a5; } .mesa i.o { background: #1d4f91; border-color: #1d4f91; }
+  .grupo { padding: .6rem 0; border-bottom: 1px solid #eceff3; } .grupo:last-child { border: 0; } .fichas { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .ficha { background: #eef1f5; border: 1px solid transparent; border-radius: 7px; padding: .4rem .7rem; min-height: 40px; text-align: left; } .ficha.todo { font-weight: 600; background: #dbe6f4; } .ficha[aria-pressed=true] { background: var(--tinta); color: #fff; }
+  dialog { border: 0; border-radius: 12px; padding: 1.6rem; width: min(560px, calc(100vw - 2rem)); max-height: 90vh; margin: auto; color: var(--tinta); } dialog::backdrop { background: rgba(11,16,25,.6); } dialog h2 { font-size: 1.45rem; margin-bottom: 1.1rem; } .pie { display: flex; gap: .6rem 1.2rem; align-items: center; flex-wrap: wrap; margin-top: .4rem; }
+  td .chico { margin: .1rem 0; } td:last-child { text-align: right; white-space: nowrap; }
+  .cel { display: none; }
+  @media (max-width: 860px) { .cel { display: inline; } .cols > .marco { order: 1; } .cols, .mitad { grid-template-columns: minmax(0, 1fr); } .vistas button { flex: none; padding: .5rem .8rem; } .tira { padding: .6rem 1rem; } .nums button:nth-child(3) { border-left: 0; } .nums button:nth-child(n+3) { border-top: 1px solid var(--linea); } .invita { min-height: 0; } }
 </style>
 </head>
 <body>
 
 <header class="barra">
   <a href="../"><img src="../jvs-icon.png" alt="" />JV Systems</a>
-  <div class="vistas" role="tablist" aria-label="Partes de la demo">
-    <button role="tab" data-v="invitado" aria-selected="true">Invitación</button>
-    <button role="tab" data-v="panel" aria-selected="false">Organizador</button>
-    <button role="tab" data-v="puerta" aria-selected="false">Puerta</button>
-  </div>
+  <div class="vistas" role="tablist" aria-label="Partes del organizador" id="vistas"></div>
 </header>
+<div class="tira"><select id="evento" aria-label="Evento"></select><button class="linkb" data-a="datos">Datos del evento</button><button class="linkb" data-a="nuevo">Nuevo evento</button><button class="linkb" data-a="reset">Reiniciar la demo</button></div>
 
 <main>
-<section class="invita" id="v-invitado">
+<section class="panel" id="dinamica"><div id="aviso" role="status" aria-live="polite"></div><div id="vista"></div></section>
+<section class="invita" id="v-invitado" hidden>
   <div class="tapa">
-    <p class="mis">Mis 15</p>
-    <h1>Martina</h1>
+    <p class="mis" id="pre"></p>
+    <h1 id="nombre"></h1>
     <p class="falta" id="falta"></p>
     <dl>
-      <div><dt id="fecha"></dt><dd>Desde las 21:00</dd></div>
-      <div><dt>Salón Los Álamos</dt><dd>Vestimenta elegante</dd></div>
+      <div><dt id="fecha"></dt><dd id="hora"></dd></div>
+      <div><dt id="lugar"></dt></div>
     </dl>
     <button class="linkb" id="agendar">Guardar la fecha en mi calendario</button>
   </div>
@@ -150,28 +174,6 @@
   </div>
 </section>
 
-<section class="panel" id="v-panel" hidden>
-  <div class="cab">
-    <div><h2>Los 15 de Martina</h2><p>Esto ve quien organiza. Los invitados son de ejemplo.</p></div>
-    <div class="filas" style="margin:0"><button class="boton claro" id="bajar">Descargar lista para el salón</button><button class="linkb" id="reset">Reiniciar la demo</button></div>
-  </div>
-  <div class="nums" id="nums"></div>
-  <div class="cols">
-    <div class="caja">
-      <div class="filtro">
-        <div><label for="busca">Buscar</label><input type="search" id="busca" /></div>
-        <div><label for="filtro">Mostrar</label><select id="filtro"><option value="">Todos</option><option value="si">Confirmados</option><option value="falta">Sin responder</option><option value="no">No vienen</option></select></div>
-      </div>
-      <table><thead><tr><th>Grupo</th><th>Respuesta</th><th>Mesa</th><th></th></tr></thead><tbody id="filas"></tbody></table>
-    </div>
-    <div>
-      <div class="caja"><h3>Menús para el catering</h3><div id="menus"></div></div>
-      <div class="caja"><h3>Lugares por mesa</h3><div id="mesas"></div></div>
-      <div class="caja"><h3>Temas pedidos</h3><ul class="temas" id="temas"></ul></div>
-    </div>
-  </div>
-</section>
-
 <section class="puerta" id="v-puerta" hidden>
   <div class="cab"><div><h2>Ingreso</h2><p id="dentro"></p></div></div>
   <div class="dosp">
@@ -186,10 +188,11 @@
 </section>
 </main>
 
+<dialog id="dlg"></dialog>
 <section class="cierre">
   <h2>¿Tenés una fiesta o un evento?</h2>
   <div>
-    <p>Lo armamos con tu fecha, tus colores y tus fotos. Sirve para 15, casamientos, fiestas de empresa y eventos con entrada. Esta demo guarda todo solo en tu navegador: no se envía ningún dato.</p>
+    <p>Lo armamos con tu fecha, tus colores y tus fotos, para que toda la familia organice desde el celular. Sirve para bodas, cumpleaños, 15, bautismos y cualquier reunión. Esta demo guarda todo solo en tu navegador: no se envía ningún dato.</p>
     <a class="boton" target="_blank" rel="noopener" href="https://wa.me/543434728484?text=Hola%2C%20vi%20la%20demo%20de%20eventos%20y%20quer%C3%ADa%20consultar%20para%20mi%20fiesta.">Consultar por WhatsApp</a>
   </div>
 </section>
@@ -198,116 +201,232 @@
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const MENUS = ['Común', 'Vegetariano', 'Sin TACC', 'Infantil'];
-const MESAS = 6, LUGARES = 10, CLAVE = 'jvs-eventos-demo-1';
-const pers = n => n === 1 ? '1 persona' : n + ' personas';
-
-// La fecha siempre queda en el futuro: un sábado, dentro de unas seis semanas
-const FECHA = new Date(); FECHA.setDate(FECHA.getDate() + 40); FECHA.setDate(FECHA.getDate() + (6 - FECHA.getDay())); FECHA.setHours(21, 0, 0, 0);
-
+const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const MENUS = ['Común', 'Vegetariano', 'Sin TACC', 'Infantil'], CLAVE = 'jvs-eventos-demo-2', DIA = 864e5;
+const pl = (n, u, p) => n + ' ' + (n === 1 ? u : p || u + 's'), pers = n => pl(n, 'persona');
+const plata = n => (n < 0 ? '-$ ' : '$ ') + Math.abs(Math.round(n)).toLocaleString('es-AR'), corta = t => new Date(t).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }), iso = t => new Date(t).toLocaleDateString('sv');
+let nId = 0; const uid = () => 'B' + Date.now().toString(36).slice(-6).toUpperCase() + (nId++).toString(36).toUpperCase();
+const TIPOS = {
+  quince: { n: '15 años', pre: 'Mis 15', c: ['#f6c3cf', '#5c1230'], rubros: ['Salón', 'Catering', 'Música y luces', 'Vestido', 'Fotos y video', 'Torta y mesa dulce'], tareas: [[90, 'Reservar el salón'], [75, 'Contratar fotos y video'], [60, 'Elegir el vestido'], [45, 'Mandar las invitaciones'], [20, 'Definir el menú con el catering'], [15, 'Ensayar el vals'], [10, 'Cerrar la lista de invitados'], [7, 'Armar las mesas'], [3, 'Pasar la lista de temas al DJ']], dia: [['18:00', 'Peinado y maquillaje'], ['20:00', 'Llega el catering'], ['21:00', 'Recepción de invitados'], ['22:00', 'Entrada y vals'], ['22:30', 'Cena'], ['00:30', 'Brindis y torta'], ['01:00', 'Baile'], ['05:00', 'Cierre']] },
+  boda: { n: 'Casamiento', pre: 'Nos casamos', c: ['#dfe6d5', '#22382b'], rubros: ['Salón', 'Catering', 'Vestido y traje', 'Fotos y video', 'Música y luces', 'Flores', 'Alianzas'], tareas: [[150, 'Reservar salón y fecha del civil'], [120, 'Contratar catering'], [90, 'Elegir vestido y traje'], [60, 'Mandar las invitaciones'], [40, 'Comprar las alianzas'], [30, 'Preparar los papeles del civil'], [15, 'Cerrar la lista de invitados'], [10, 'Armar las mesas'], [5, 'Confirmar horarios con proveedores']], dia: [['17:00', 'Preparativos y fotos'], ['19:30', 'Ceremonia'], ['20:30', 'Recepción'], ['21:30', 'Entrada de la pareja'], ['22:00', 'Cena'], ['00:00', 'Brindis, torta y vals'], ['00:30', 'Baile'], ['05:00', 'Cierre']] },
+  cumple: { n: 'Cumpleaños', pre: 'Te invito a mi cumple', c: ['#ffd95a', '#1f3a7d'], rubros: ['Lugar', 'Comida', 'Torta', 'Animación', 'Decoración', 'Bolsitas'], tareas: [[30, 'Reservar el lugar'], [21, 'Mandar las invitaciones'], [15, 'Encargar la torta'], [10, 'Contratar la animación'], [5, 'Comprar decoración y bolsitas'], [2, 'Hacer las compras'], [1, 'Preparar la comida']], dia: [['15:00', 'Armar y decorar'], ['17:00', 'Llegan los invitados'], ['17:30', 'Juegos'], ['18:30', 'Merienda'], ['19:15', 'Torta y velitas'], ['20:00', 'Despedida y bolsitas']] },
+  bautismo: { n: 'Bautismo o comunión', pre: 'Te invitamos a celebrar', c: ['#cfe3f3', '#173a59'], rubros: ['Salón', 'Comida', 'Torta', 'Recuerdos', 'Fotos'], tareas: [[60, 'Confirmar fecha en la iglesia'], [40, 'Reservar el lugar'], [30, 'Mandar las invitaciones'], [15, 'Encargar torta y recuerdos'], [5, 'Armar las mesas']], dia: [['11:00', 'Ceremonia'], ['12:30', 'Recepción'], ['13:00', 'Almuerzo'], ['15:30', 'Torta'], ['17:00', 'Cierre']] },
+  otro: { n: 'Otra reunión', pre: 'Te invitamos', c: ['#e3e6ec', '#1b2433'], rubros: ['Lugar', 'Comida', 'Bebida', 'Música'], tareas: [[30, 'Reservar el lugar'], [20, 'Mandar las invitaciones'], [7, 'Cerrar la lista de invitados'], [2, 'Hacer las compras']], dia: [['19:00', 'Preparar el lugar'], ['21:00', 'Llegan los invitados'], ['22:00', 'Cena'], ['02:00', 'Cierre']] }
+};
+// nombre, unidad, cantidad por adulto, cantidad por chico
+const COMPRAS = [['Gaseosa y agua', 'l', 1, .6], ['Cerveza y vino', 'l', .6, 0], ['Hielo', 'kg', .5, .3], ['Bocaditos', 'unid.', 8, 5], ['Torta', 'kg', .12, .1], ['Vasos y platos descartables', 'unid.', 3, 3], ['Servilletas', 'unid.', 5, 5]];
+const sabado = (d, h) => { const f = new Date(); f.setDate(f.getDate() + d); f.setDate(f.getDate() + (6 - f.getDay())); f.setHours(h, 0, 0, 0); return +f; };
+const lugarMesa = i => i < 2 ? [i ? 86 : 14, 80] : [[14, 38, 62, 86][(i - 2) % 4], 215 + 135 * Math.floor((i - 2) / 4)];
+const nuevaMesa = (i, cap = 10, nom, forma = 'redonda') => { const [x, y] = lugarMesa(i); return { id: uid(), nom: nom || 'Mesa ' + (i + 1), cap, forma, x, y }; };
+function crear(tipo, nom, fecha, lugar, tope, mesas) {
+  const T = TIPOS[tipo];
+  return { id: uid(), tipo, nom, fecha, lugar, tope, mio: '', grupos: [], mesas: Array.from({ length: mesas }, (_, i) => nuevaMesa(i)), gastos: T.rubros.map(r => ({ id: uid(), rubro: r, prov: '', tel: '', total: 0, vence: 0, pagos: [] })),
+    tareas: T.tareas.map(([d, t]) => ({ id: uid(), t, quien: '', vence: Math.max(fecha - d * DIA, Date.now()), ok: false })), dia: T.dia.map(([h, t]) => ({ id: uid(), h, t, quien: '' })), compras: COMPRAS.map(([n, u, a, c]) => ({ n, u, a, c, ok: false })) };
+}
 function ejemplo() {
-  const g = (id, e, mesa, tema, ...p) => ({ id, estado: e, mesa, tema, ingreso: '', personas: p.map(x => { const [n, m] = x.split('/'); return { n, m: MENUS[m || 0] }; }) });
-  return { mio: '', grupos: [
-    g('A01','si',1,'','Laura Benítez','Hugo Benítez','Tomás Benítez/3'), g('A02','si',1,'Callejero Fino','Sofía Ramírez','Paula Ramírez/1'),
-    g('A03','si',2,'','Carlos Ibarra','Mónica Ibarra/2'), g('A04','falta',0,'','Familia Godoy'), g('A05','si',2,'Tini','Valentina Sosa'),
-    g('A06','si',3,'','Diego Ferreyra','Ana Ferreyra','Luz Ferreyra/3','Beto Ferreyra/3'), g('A07','no',0,'','Marcela Ríos'),
-    g('A08','si',3,'La Mosca','Jorge Acosta','Silvia Acosta'), g('A09','falta',0,'','Camila Vera'), g('A10','si',4,'','Lucas Medina/1','Julieta Paz/1'),
-    g('A11','si',0,'','Norma Quiroga/2','Raúl Quiroga'), g('A12','falta',0,'','Familia Luna'), g('A13','si',4,'Damas Gratis','Bruno Castro','Mía Castro/3') ] };
+  const llenar = (e, gr, ga, quien, hechas) => {
+    e.grupos = gr.map((r, i) => { const [estado, mesa, tema, ps] = r.split('|'); return { id: e.id.slice(0, 1) + (100 + i), estado, tema, ingreso: '', personas: ps.split(', ').map(x => { const [n, m] = x.split('/'); return { n, m: MENUS[m || 0], mesa: +mesa ? e.mesas[mesa - 1].id : '' }; }) }; });
+    ga.forEach(([prov, total, dias, ...pagos], i) => Object.assign(e.gastos[i], { prov, total, vence: dias ? Date.now() + dias * DIA : 0, pagos: pagos.map(p => ({ q: p[0], m: p[1] })) }));
+    e.tareas.forEach((t, i) => { t.vence = e.fecha - TIPOS[e.tipo].tareas[i][0] * DIA; t.quien = quien[i % quien.length]; t.ok = i < hechas; }); e.dia.forEach((d, i) => d.quien = i % 2 ? '' : quien[(i / 2) % quien.length]);
+    return e;
+  };
+  const q = crear('quince', 'Martina', sabado(40, 21), 'Salón Los Álamos', 6500000, 7), b = crear('boda', 'Lucía y Andrés', sabado(110, 19), 'Quinta El Ceibo', 12000000, 6), c = crear('cumple', 'Benja cumple 6', sabado(12, 17), 'Casa de los abuelos', 600000, 3);
+  q.id = 'Q'; b.id = 'W'; c.id = 'C'; Object.assign(q.mesas[0], { nom: 'Familia', cap: 12, forma: 'larga' }); q.mesas[1].nom = 'Amigas'; Object.assign(b.mesas[0], { nom: 'Principal', forma: 'larga' }); c.mesas.forEach((m, i) => { m.cap = 8; m.nom = ['Chicos', 'Familia', 'Amigos'][i]; });
+  llenar(q, ['si|1||Laura Benítez, Hugo Benítez, Tomás Benítez/3', 'si|1|Callejero Fino|Sofía Ramírez, Paula Ramírez/1', 'si|1||Norma Quiroga/2, Raúl Quiroga', 'si|1||Elsa Molina, Oscar Molina', 'si|2|Tini|Valentina Sosa', 'si|2|Emilia|Camila Vera, Luana Vera', 'si|2||Abril Funes/1, Zoe Funes', 'si|2||Renata Gil, Juana Gil, Pilar Gil', 'si|3||Carlos Ibarra, Mónica Ibarra/2', 'si|3||Diego Ferreyra, Ana Ferreyra, Luz Ferreyra/3, Beto Ferreyra/3', 'si|4|La Mosca|Jorge Acosta, Silvia Acosta', 'si|4||Lucas Medina/1, Julieta Paz/1', 'si|4|Damas Gratis|Bruno Castro, Mía Castro/3', 'si|5||Mario Luna, Rita Luna, Iván Luna, Eva Luna/3', 'si|0||Graciela Torres, Omar Torres, Nina Torres/3', 'si|0||Pablo Ríos, Clara Ríos', 'falta|0||Familia Godoy', 'falta|0||Teresa Ojeda', 'falta|0||Familia Villalba', 'no|0||Marcela Suárez'],
+    [['Salón Los Álamos', 1800000, 12, ['Mamá', 900000]], ['Catering Sabores', 2400000, 25, ['Papá', 800000]], ['DJ Nico', 550000, 38, ['Abuelos', 150000]], ['Modista Elvira', 420000, 0, ['Abuelos', 420000]], ['Foto Lumen', 480000, 30, ['Mamá', 200000]], ['Dulce Amelia', 260000, 35]], ['Mamá', 'Papá', 'Martina', 'Tía Laura'], 3);
+  llenar(b, ['si|1||Marta Peralta, Luis Peralta', 'si|1||Susana Vega, Héctor Vega/2', 'si|2||Matías Roldán, Carla Roldán', 'si|0||Familia Bustos, Nora Bustos, Leo Bustos/3', 'falta|0||Primos de Córdoba', 'falta|0||Julián Prado'], [['Quinta El Ceibo', 3200000, 20, ['Lucía', 1000000]], ['Catering Sabores', 4600000, 45, ['Andrés', 900000]]], ['Lucía', 'Andrés', 'Madrina'], 1);
+  llenar(c, ['si|1||Tobías Gómez/3, Lola Gómez/3', 'si|1||Felipe Arce/3', 'si|2||Abuela Rosa, Abuelo Tito', 'si|0||Emma Ruiz/3, Paula Ruiz', 'falta|0||Bautista León/3'], [['Casa de los abuelos', 0, 0], ['', 180000, 8], ['Dulce Amelia', 85000, 9, ['Mamá', 40000]], ['Payaso Pipo', 120000, 12]], ['Mamá', 'Papá', 'Abuela'], 2);
+  return { act: 'Q', evs: [q, b, c] };
 }
-let D;
-try { D = JSON.parse(localStorage.getItem(CLAVE)); } catch (e) {}
-if (!D || !Array.isArray(D.grupos)) D = ejemplo();
+let D; try { D = JSON.parse(localStorage.getItem(CLAVE)); } catch (e) {} if (!D || !Array.isArray(D.evs) || !D.evs.length) D = ejemplo();
 const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(D)); } catch (e) {} };
-const van = () => D.grupos.filter(g => g.estado === 'si');
-const suma = l => l.reduce((a, g) => a + g.personas.length, 0);
+let E, actual = 'Resumen', elegido = null, mesaSel = '', previo = '', pagar = '';
+const T = () => TIPOS[E.tipo], van = () => E.grupos.filter(g => g.estado === 'si'), gente = () => van().flatMap(g => g.personas), suma = l => l.reduce((a, g) => a + g.personas.length, 0), en = id => gente().filter(p => p.mesa === id), porId = (l, id) => l.find(x => x.id === id);
+const titulo = () => ({ quince: 'Los 15 de ', boda: 'Casamiento de ' }[E.tipo] || '') + E.nom;
+const mesaDe = g => [...new Set(g.personas.map(p => p.mesa))].map(i => porId(E.mesas, i)).filter(Boolean).map(m => m.nom).join(' y ');
+const pagado = g => g.pagos.reduce((a, p) => a + p.m, 0), fechaL = () => { const f = new Date(E.fecha).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }); return f[0].toUpperCase() + f.slice(1); }, hora = () => new Date(E.fecha).toTimeString().slice(0, 5);
+const faltan = () => { const n = Math.ceil((new Date(E.fecha).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / DIA); return n > 1 ? `Faltan ${n} días` : n === 1 ? 'Falta 1 día' : n === 0 ? '¡Es hoy!' : 'Ya pasó'; };
+const avisar = (t, mal, des) => { $('aviso').innerHTML = t ? `<div class="aviso${mal ? ' mal' : ''}"><span>${esc(t)}</span>${des ? '<button class="linkb" data-a="deshacer">Deshacer</button>' : ''}</div>` : ''; if (t && $('aviso').getBoundingClientRect().top < 70) scrollTo(0, 0); };
+const listo = (t, mal, des) => { guardar(); pintar(); avisar(t, mal, des); };
+const foto = () => previo = JSON.stringify(D), wa = t => open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener');
+const cab = (t, d, x = '') => `<div class="cab"><div><h2>${t}</h2><p>${d}</p></div>${x}</div>`, X = (a, id, t) => `<button class="x" data-a="${a}" data-id="${id}" aria-label="Borrar ${esc(t)}">×</button>`;
+const tareaLi = t => { const tarde = !t.ok && t.vence < new Date().setHours(0, 0, 0, 0); return `<li><input type="checkbox" id="t${t.id}" data-c="tarea" data-id="${t.id}"${t.ok ? ' checked' : ''}><label for="t${t.id}" class="${t.ok ? 'ok' : ''}">${esc(t.t)}<small class="${tarde ? 'tarde' : ''}">${t.quien ? esc(t.quien) + ', ' : ''}${tarde ? 'venció el' : 'para el'} ${corta(t.vence)}</small></label>`; };
+const minutos = h => { const [a, b] = h.split(':').map(Number), m = a * 60 + b; return m < 480 && new Date(E.fecha).getHours() >= 12 ? m + 1440 : m; };
 
-/* ---------- vistas ---------- */
-function ver(v) {
-  document.querySelectorAll('.vistas button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === v));
-  for (const x of ['invitado', 'panel', 'puerta']) $('v-' + x).hidden = x !== v;
-  if (v !== 'puerta') apagar();
-  if (v === 'invitado') pintarInv(); if (v === 'panel') pintarPanel(); if (v === 'puerta') pintarPuerta();
-  scrollTo(0, 0);
+const V = {
+  Resumen() {
+    const g = gente(), sin = g.filter(p => !p.mesa).length, fr = E.grupos.filter(x => x.estado === 'falta').length, tot = E.gastos.reduce((a, x) => a + x.total, 0), pag = E.gastos.reduce((a, x) => a + pagado(x), 0), pend = E.tareas.filter(t => !t.ok).sort((a, b) => a.vence - b.vence), venc = E.gastos.filter(x => x.vence && x.total > pagado(x)).sort((a, b) => a.vence - b.vence);
+    return cab(esc(titulo()), `${fechaL()} a las ${hora()}, ${esc(E.lugar || 'lugar a definir')}. ${faltan()}.`) +
+      `<div class="nums">${[['Invitados', g.length, g.length === 1 ? 'persona confirmada' : 'personas confirmadas'], ['Invitados', fr, 'sin responder'], ['Mesas', sin, sin === 1 ? 'persona sin mesa' : 'personas sin mesa'], ['Tareas', pend.length, 'tareas por hacer']].map(([v, n, t]) => `<button data-v="${v}"><b>${n}</b><span>${t}</span></button>`).join('')}</div>
+      <div class="mitad"><div class="caja"><h3>Lo próximo para hacer</h3><ul class="items">${pend.slice(0, 5).map(t => tareaLi(t) + '</li>').join('') || '<li>Está todo hecho.</li>'}</ul></div>
+      <div class="caja"><h3>Gastos</h3><p>Ya se pagaron <b>${plata(pag)}</b> de ${plata(tot)}</p><div class="prog"><i style="width:${tot ? Math.min(100, pag / tot * 100) : 0}%"></i></div><ul class="items">${venc.slice(0, 4).map(x => `<li><span>${esc(x.prov || x.rubro)}<small>vence el ${corta(x.vence)}</small></span><b>${plata(x.total - pagado(x))}</b></li>`).join('') || '<li>No hay pagos con vencimiento.</li>'}</ul><button class="linkb" data-v="Gastos">Ver todos los gastos</button></div></div>`;
+  },
+  Invitados() {
+    const g = gente();
+    return cab('Invitados', `${pers(g.length)} confirmadas. Lo que responden desde la invitación aparece acá.`.replace('1 persona confirmadas', '1 persona confirmada'), `<div class="filas" style="margin:0"><button class="boton" data-a="grupo">Agregar invitados</button><button class="boton claro" data-a="csv">Descargar lista</button></div>`) +
+      `<div class="cols"><div class="caja"><div class="filtro"><div><label for="busca">Buscar</label><input type="search" id="busca"></div><div><label for="filtro">Mostrar</label><select id="filtro"><option value="">Todos</option><option value="si">Confirmados</option><option value="falta">Sin responder</option><option value="no">No vienen</option></select></div></div>
+      <table><thead><tr><th>Grupo</th><th>Respuesta</th><th>Mesa</th><th></th></tr></thead><tbody id="filas"></tbody></table></div>
+      <div><div class="caja"><h3>Menús</h3>${MENUS.map(m => `<div class="lin"><span>${m}</span><b>${g.filter(p => p.m === m).length}</b></div>`).join('')}</div><div class="caja"><h3>Temas pedidos</h3><ul class="temas">${van().filter(x => x.tema).map(x => `<li>${esc(x.tema)}</li>`).join('') || '<li>Todavía no hay pedidos.</li>'}</ul></div></div></div>`;
+  },
+  Mesas() {
+    const sin = van().map(g => ({ g, l: g.personas.map((p, i) => i).filter(i => !g.personas[i].mesa) })).filter(x => x.l.length), m = porId(E.mesas, mesaSel), n = elegido ? quienes().length : 0, alto = Math.max(500, ...E.mesas.map(x => x.y + 85));
+    const mesa = x => { const o = en(x.id).length, lar = x.forma === 'larga'; return `<button class="mesa${lar ? ' larga' : ''}${x.id === mesaSel ? ' sel' : ''}${n && x.cap - o >= n ? ' cabe' : ''}" data-m="${x.id}" style="left:${x.x}%;top:${x.y}px" aria-label="${esc(x.nom)}, ${o} de ${x.cap} lugares ocupados">${Array.from({ length: x.cap }, (_, i) => { let a, b; if (lar) { const f = Math.ceil(x.cap / 2), s = i >= f, k = s ? x.cap - f : f; a = 85 + ((s ? i - f : i) + .5 - k / 2) * (150 / k); b = s ? 100 : 16; } else { const r = i / x.cap * 2 * Math.PI - Math.PI / 2; a = 58 + 50 * Math.cos(r); b = 58 + 50 * Math.sin(r); } return `<i class="${i < o ? 'o' : ''}" style="left:${a.toFixed(1)}px;top:${b.toFixed(1)}px"></i>`; }).join('')}<span>${esc(x.nom)}<br>${o} de ${x.cap}</span></button>`; };
+    const fi = (g, i, t, c = '') => `<button class="ficha ${c}" data-g="${esc(g.id)}" data-i="${i}" aria-pressed="${!!elegido && elegido.g === g.id && elegido.i === String(i)}">${t}</button>`;
+    return cab('Mesas', n ? `Ahora tocá la mesa donde van. En verde, donde hay lugar para ${pers(n)}.` : 'Tocá a alguien y después su mesa. Arrastrá las mesas para armar el salón.', `<div class="filas" style="margin:0"><button class="boton" data-a="acomodar">Acomodar a los que faltan</button><button class="boton claro" data-a="mesaMas">Agregar mesa</button></div>`) +
+      `<div class="cols"><div class="marco" tabindex="-1"><div class="salon" id="salon" style="height:${alto}px"><div class="fijo" style="left:50%;top:95px;width:32%;height:110px">Pista</div><div class="fijo" style="left:50%;top:18px;width:20%;height:28px">Música</div><div class="fijo" style="left:50%;top:${alto - 14}px;width:16%;height:28px">Entrada</div>${E.mesas.map(mesa).join('')}</div></div>
+      <div>${m ? `<div class="caja"><h3>${esc(m.nom)}, ${en(m.id).length} de ${m.cap}</h3><div class="fichas">${van().flatMap(g => g.personas.map((p, i) => p.mesa === m.id ? fi(g, i, esc(p.n) + (p.m !== MENUS[0] ? `, ${p.m === 'Sin TACC' ? 'sin TACC' : p.m.toLowerCase()}` : '')) : '')).join('') || '<p class="nota">Todavía no hay nadie.</p>'}</div>${n && elegido.i !== '*' && gente().length && quienes()[0].mesa ? '<button class="linkb" data-a="sacar">Sacar de la mesa</button><br>' : ''}<button class="linkb" data-a="mesaEd">Cambiar nombre, lugares o forma</button></div>` : ''}
+      <div class="caja"><h3>Sin mesa</h3>${sin.map(({ g, l }) => `<div class="grupo"><div class="fichas">${l.length > 1 ? fi(g, '*', `Los ${l.length} juntos`, 'todo') : ''}${l.map(i => fi(g, i, esc(g.personas[i].n))).join('')}</div></div>`).join('') || `<p class="nota">${gente().length ? 'Todos los confirmados tienen mesa.' : 'Todavía no hay invitados confirmados.'}</p>`}</div></div></div>`;
+  },
+  Gastos() {
+    const tot = E.gastos.reduce((a, x) => a + x.total, 0), pag = E.gastos.reduce((a, x) => a + pagado(x), 0), n = gente().length, q = {}; E.gastos.forEach(x => x.pagos.forEach(p => q[p.q] = (q[p.q] || 0) + p.m));
+    return cab('Gastos y proveedores', 'Cuánto sale, cuánto se pagó y quién lo puso.', '<button class="boton" data-a="gasto">Agregar gasto</button>') +
+      `<div class="cols"><div class="caja"><table><thead><tr><th>Gasto</th><th>Total</th><th>Resta</th><th></th></tr></thead><tbody>${E.gastos.map(x => `<tr><td>${esc(x.rubro)}<small>${esc(x.prov || 'Sin proveedor')}${x.vence && x.total > pagado(x) ? ', vence el ' + corta(x.vence) : ''}</small></td><td>${plata(x.total)}</td><td><span class="est ${x.total && x.total <= pagado(x) ? 'si' : ''}">${x.total && x.total <= pagado(x) ? 'Pagado' : `<span class="cel">Resta </span>${plata(x.total - pagado(x))}`}</span></td><td>${x.total > pagado(x) ? `<button class="chico" data-a="pagar" data-id="${x.id}">Pagar</button> ` : ''}<button class="chico" data-a="gasto" data-id="${x.id}">Editar</button></td></tr>`).join('') || '<tr><td>No hay gastos cargados.</td></tr>'}</tbody></table></div>
+      <div><div class="caja"><h3>Presupuesto</h3><p><b>${plata(tot)}</b> de ${plata(E.tope)}</p><div class="prog${tot > E.tope ? ' pasa' : ''}"><i style="width:${E.tope ? Math.min(100, tot / E.tope * 100) : 0}%"></i></div><div class="lin"><span>${tot > E.tope ? 'Se pasa por' : 'Queda libre'}</span><b>${plata(Math.abs(E.tope - tot))}</b></div><div class="lin"><span>Ya pagado</span><b>${plata(pag)}</b></div><div class="lin"><span>Falta pagar</span><b>${plata(tot - pag)}</b></div>${n ? `<div class="lin"><span>Por invitado</span><b>${plata(tot / n)}</b></div>` : ''}</div>
+      <div class="caja"><h3>Quién puso cuánto</h3>${Object.entries(q).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="lin"><span>${esc(k)}</span><b>${plata(v)}</b></div>`).join('') || '<p class="nota">Todavía no hay pagos.</p>'}</div></div></div>`;
+  },
+  Tareas() {
+    const l = [...E.tareas].sort((a, b) => a.ok - b.ok || a.vence - b.vence), h = l.filter(t => t.ok).length;
+    return cab('Tareas', `${h} de ${l.length} hechas. Cada una con su responsable y su fecha.`, '<button class="boton claro" data-a="waTareas">Mandar pendientes por WhatsApp</button>') +
+      `<div class="cols"><div class="caja"><ul class="items">${l.map(t => tareaLi(t) + X('bTarea', t.id, t.t) + '</li>').join('') || '<li>No hay tareas.</li>'}</ul></div><form class="caja" data-f="tarea"><h3>Agregar una tarea</h3><div class="campo"><label for="tt">Qué hay que hacer</label><input type="text" id="tt" maxlength="90" required></div><div class="par"><div class="campo"><label for="tq">Quién</label><input type="text" id="tq" maxlength="30"></div><div class="campo"><label for="tv">Para el</label><input type="date" id="tv" required value="${iso(Math.min(E.fecha, Date.now() + 7 * DIA))}"></div></div><button class="boton">Agregar</button></form></div>`;
+  },
+  Compras() {
+    const g = gente(), c = g.filter(p => p.m === 'Infantil').length, a = g.length - c;
+    return cab('Compras', `Calculado para ${pl(a, 'adulto')} y ${pl(c, 'chico')} confirmados. Cambia solo cuando alguien responde.`) +
+      `<div class="cols"><div class="caja"><ul class="items">${E.compras.map((x, i) => `<li><input type="checkbox" id="k${i}" data-c="compra" data-id="${i}"${x.ok ? ' checked' : ''}><label for="k${i}" class="${x.ok ? 'ok' : ''}">${esc(x.n)}<small>${x.a.toLocaleString('es-AR')} ${x.u} por adulto, ${x.c.toLocaleString('es-AR')} por chico</small></label><b>${(Math.ceil((a * x.a + c * x.c) * 2 - 1e-9) / 2).toLocaleString('es-AR')} ${x.u}</b>${X('bCompra', i, x.n)}</li>`).join('') || '<li>La lista está vacía.</li>'}</ul></div>
+      <form class="caja" data-f="compra"><h3>Agregar o cambiar</h3><p class="nota" style="margin-bottom:1rem">Las cantidades son orientativas. Si escribís un producto que ya está, se actualiza.</p><div class="campo"><label for="kn">Producto</label><input type="text" id="kn" maxlength="40" required list="kl"><datalist id="kl">${E.compras.map(x => `<option value="${esc(x.n)}">`).join('')}</datalist></div><div class="par"><div class="campo"><label for="ka">Por adulto</label><input type="number" id="ka" min="0" step="any" value="1" required></div><div class="campo"><label for="kc">Por chico</label><input type="number" id="kc" min="0" step="any" value="1" required></div></div><div class="campo"><label for="ku">Se mide en</label><select id="ku"><option>unid.</option><option>kg</option><option>l</option></select></div><button class="boton">Guardar</button></form></div>`;
+  },
+  'El día'() {
+    const l = [...E.dia].sort((a, b) => minutos(a.h) - minutos(b.h)), pr = E.gastos.filter(x => x.prov && x.total);
+    return cab('El día', `${fechaL()}. El paso a paso para que todos sepan qué sigue.`, '<button class="boton claro" data-a="waDia">Compartir por WhatsApp</button>') +
+      `<div class="cols"><div class="caja"><ul class="items">${l.map(d => `<li><time>${d.h}</time><span>${esc(d.t)}${d.quien ? `<small>${esc(d.quien)}</small>` : ''}</span>${X('bDia', d.id, d.t)}</li>`).join('') || '<li>Todavía no hay horarios.</li>'}</ul></div><div><form class="caja" data-f="dia"><h3>Agregar un momento</h3><div class="campo"><label for="dt">Qué pasa</label><input type="text" id="dt" maxlength="70" required></div><div class="par"><div class="campo"><label for="dh">Hora</label><input type="time" id="dh" required></div><div class="campo"><label for="dq">Quién se ocupa</label><input type="text" id="dq" maxlength="30"></div></div><button class="boton">Agregar</button></form>
+      <div class="caja"><h3>Proveedores</h3><ul class="items">${pr.map(x => `<li><span>${esc(x.prov)}<small>${esc(x.rubro)}${x.tel ? ', ' + esc(x.tel) : ''}</small></span></li>`).join('') || '<li>Se cargan desde Gastos.</li>'}</ul></div></div></div>`;
+  }
+};
+const TABS = [...Object.keys(V), 'Invitación', 'Puerta'];
+$('vistas').innerHTML = TABS.map(v => `<button role="tab" data-v="${v}">${v}</button>`).join('');
+function pintar() {
+  E = porId(D.evs, D.act) || D.evs[0]; D.act = E.id;
+  $('evento').innerHTML = D.evs.map(e => `<option value="${e.id}"${e === E ? ' selected' : ''}>${esc(TIPOS[e.tipo].n + ': ' + e.nom)}</option>`).join('');
+  document.querySelectorAll('#vistas button').forEach(b => { const s = b.dataset.v === actual; b.setAttribute('aria-selected', s); if (s) b.parentNode.scrollLeft = b.offsetLeft - b.parentNode.offsetLeft - 60; });
+  const sc = document.querySelector('.marco'), sl = sc ? sc.scrollLeft : 0, din = !!V[actual];
+  $('v-invitado').hidden = actual !== 'Invitación'; $('v-puerta').hidden = actual !== 'Puerta'; $('dinamica').hidden = !din; $('vista').innerHTML = din ? V[actual]() : '';
+  if (actual !== 'Puerta') apagar(); else pintarPuerta(); if (actual === 'Invitación') pintarInv(); if (actual === 'Invitados') pintarFilas();
+  const s2 = document.querySelector('.marco'); if (s2) s2.scrollLeft = sl;
 }
-document.querySelectorAll('.vistas button').forEach(b => b.onclick = () => ver(b.dataset.v));
+function ir(v) { actual = v; elegido = null; mesaSel = ''; avisar(''); pintar(); scrollTo(0, 0); }
+const TXT = { si: 'Confirmado', no: 'No viene', falta: 'Sin responder' };
+function pintarFilas() {
+  const q = norm($('busca').value), e = $('filtro').value, l = E.grupos.filter(g => (!e || g.estado === e) && norm(g.personas.map(p => p.n).join(' ')).includes(q));
+  $('filas').innerHTML = l.map(g => `<tr><td>${esc(g.personas[0].n)}${g.personas.length > 1 ? `<small>con ${g.personas.slice(1).map(p => esc(p.n)).join(', ')}</small>` : ''}</td><td><span class="est ${g.estado}">${g.ingreso ? 'Ingresó ' + esc(g.ingreso) : TXT[g.estado]}</span></td><td>${g.estado === 'si' ? esc(mesaDe(g) || 'Sin mesa') : ''}</td><td>${g.estado === 'falta' ? `<button class="chico" data-a="recordar" data-id="${esc(g.id)}">Recordar</button> ` : ''}<button class="chico" data-a="grupo" data-id="${esc(g.id)}">Editar</button></td></tr>`).join('') || '<tr><td colspan="4">No hay invitados para mostrar.</td></tr>';
+}
+
+/* ---------- mesas ---------- */
+function quienes() { const g = elegido && porId(E.grupos, elegido.g); if (!g) return []; return elegido.i === '*' ? g.personas.filter(p => !p.mesa) : [g.personas[elegido.i]].filter(Boolean); }
+function tocarMesa(id) {
+  const l = quienes(), m = porId(E.mesas, id);
+  if (l.length && !l.every(p => p.mesa === id)) {
+    const libres = m.cap - en(id).length; if (l.length > libres) return avisar(`En ${m.nom} ${libres === 1 ? 'queda 1 lugar' : 'quedan ' + libres + ' lugares'} y son ${l.length}. Elegí otra mesa o ubicalos de a uno.`, true);
+    l.forEach(p => p.mesa = id); elegido = null; mesaSel = id; return listo(`${l.map(p => p.n).join(', ')}: ${m.nom}.`);
+  }
+  elegido = null; mesaSel = mesaSel === id ? '' : id; pintar();
+}
+let arr = null;
+document.addEventListener('pointerdown', e => { const b = e.target.closest('.mesa'); if (b && e.button === 0) arr = { b, m: porId(E.mesas, b.dataset.m), x: e.clientX, y: e.clientY, x0: b.offsetLeft, y0: b.offsetTop, mov: false }; });
+document.addEventListener('pointermove', e => {
+  if (!arr) return; const dx = e.clientX - arr.x, dy = e.clientY - arr.y; if (!arr.mov && Math.hypot(dx, dy) < 7) return; arr.mov = true;
+  const s = $('salon'), mx = arr.b.offsetWidth / 2; arr.m.x = +(Math.min(s.clientWidth - mx, Math.max(mx, arr.x0 + dx)) / s.clientWidth * 100).toFixed(2); arr.m.y = Math.round(Math.min(s.clientHeight - 58, Math.max(58, arr.y0 + dy))); arr.b.style.left = arr.m.x + '%'; arr.b.style.top = arr.m.y + 'px';
+});
+let salto = false; const soltar = () => { if (arr && arr.mov) { salto = true; setTimeout(() => salto = false, 50); guardar(); } arr = null; };
+document.addEventListener('pointerup', soltar); document.addEventListener('pointercancel', soltar);
+document.addEventListener('keydown', e => { const b = e.target.closest && e.target.closest('.mesa'), k = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] }[e.key]; if (!b || !k) return; e.preventDefault(); const m = porId(E.mesas, b.dataset.m); m.x = Math.min(91, Math.max(9, m.x + k[0])); m.y = Math.min($('salon').clientHeight - 58, Math.max(58, m.y + k[1])); b.style.left = m.x + '%'; b.style.top = m.y + 'px'; guardar(); });
+
+/* ---------- ventanas ---------- */
+let alGuardar = null, filasP = [];
+function ventana(t, cuerpo, ok, borrar) { $('dlg').innerHTML = `<form><h2>${t}</h2>${cuerpo}<p id="dErr" class="est falta" role="alert"></p><div class="pie"><button class="boton">Guardar</button><button type="button" class="linkb" data-a="cerrar">Cancelar</button>${borrar ? `<button type="button" class="linkb" style="margin-left:auto;color:#b3261e" data-a="${borrar[0]}" data-id="${borrar[1]}">${borrar[2]}</button>` : ''}</div></form>`; alGuardar = ok; $('dlg').showModal(); }
+const val = id => $(id).value.trim(), num = id => Math.max(0, +$(id).value || 0), campo = (id, l, t, v = '', x = '') => `<div class="campo"><label for="${id}">${l}</label><input type="${t}" id="${id}" value="${esc(v)}" ${x}></div>`;
+const filaP = (k, i, p) => `<div class="persona"><div><label for="${k}n${i}">Nombre y apellido</label><input type="text" id="${k}n${i}" maxlength="50" autocomplete="off" value="${esc(p.n)}"${i ? '' : ' required'}></div><div><label for="${k}m${i}">Menú</label><select id="${k}m${i}">${MENUS.map(m => `<option${m === p.m ? ' selected' : ''}>${m}</option>`).join('')}</select></div></div>`;
+const leerP = (k, l) => l.map((p, i) => ({ ...p, n: val(k + 'n' + i), m: $(k + 'm' + i).value })), vacia = () => ({ n: '', m: MENUS[0], mesa: '' });
+function ventanaEvento(e) {
+  ventana(e ? 'Datos del evento' : 'Nuevo evento', `<div class="campo"><label for="eT">Qué festejan</label><select id="eT">${Object.keys(TIPOS).map(k => `<option value="${k}"${e && e.tipo === k ? ' selected' : ''}>${TIPOS[k].n}</option>`).join('')}</select></div>` + campo('eN', 'Nombre', 'text', e ? e.nom : '', 'required maxlength="40"') + `<div class="par">${campo('eF', 'Fecha', 'date', iso(e ? e.fecha : Date.now() + 60 * DIA), 'required')}${campo('eH', 'Hora', 'time', e ? new Date(e.fecha).toTimeString().slice(0, 5) : '21:00', 'required')}</div>` + campo('eL', 'Lugar', 'text', e ? e.lugar : '', 'maxlength="60"') + `<div class="par">${campo('eP', 'Presupuesto', 'number', e ? e.tope : '', 'min="0"')}${e ? '' : campo('eC', 'Invitados (aprox.)', 'number', 50, 'min="1" max="400" required')}</div>${e ? '' : '<p class="nota" style="margin-bottom:1rem">Te dejamos cargadas las tareas, los gastos y los horarios más comunes para que los ajustes.</p>'}`, () => {
+    const f = +new Date($('eF').value + 'T' + $('eH').value), n = val('eN'); if (!n || isNaN(f)) return 'Completá el nombre y la fecha.';
+    if (e) { Object.assign(e, { tipo: $('eT').value, nom: n, fecha: f, lugar: val('eL'), tope: num('eP') }); listo('Datos guardados.'); }
+    else { const x = crear($('eT').value, n, f, val('eL'), num('eP'), Math.min(40, Math.ceil(num('eC') / 10))); D.evs.push(x); D.act = x.id; actual = 'Resumen'; elegido = null; mesaSel = ''; listo(`Listo, ya podés organizar ${n}.`); }
+  }, e && D.evs.length > 1 ? ['bEvento', e.id, 'Borrar evento'] : null);
+}
+const A = {
+  cerrar() { $('dlg').close(); },
+  deshacer() { if (previo) D = JSON.parse(previo); previo = ''; listo('Volvió como estaba.'); },
+  reset() { D = ejemplo(); elegido = null; mesaSel = ''; limpiarInv(); mostrar('', 'Listo para escanear', 'Acá aparece cuántos pasan y en qué mesa están.'); ir('Resumen'); listo('La demo volvió al principio.'); },
+  nuevo() { ventanaEvento(); }, datos() { ventanaEvento(E); },
+  bEvento(id) { foto(); D.evs = D.evs.filter(e => e.id !== id); $('dlg').close(); ir('Resumen'); listo('Evento borrado.', false, true); },
+  grupo(id) {
+    const g = porId(E.grupos, id); filasP = g ? g.personas.map(p => ({ ...p })) : [vacia()];
+    ventana(g ? 'Editar grupo' : 'Agregar invitados', `<div id="gP"></div><button type="button" class="linkb" data-a="gMas" style="margin-bottom:.8rem">Agregar otra persona</button><div class="campo"><label for="gE">Respuesta</label><select id="gE">${Object.keys(TXT).map(k => `<option value="${k}"${(g ? g.estado : 'falta') === k ? ' selected' : ''}>${TXT[k]}</option>`).join('')}</select></div>`, () => {
+      const l = leerP('g', filasP).filter(p => p.n), es = $('gE').value; if (!l.length) return 'Escribí al menos un nombre.'; if (es !== 'si') l.forEach(p => p.mesa = '');
+      if (g) { g.personas = l; g.estado = es; if (es !== 'si') g.ingreso = ''; } else E.grupos.unshift({ id: uid(), estado: es, tema: '', ingreso: '', personas: l }); listo('Invitados guardados.');
+    }, g ? ['bGrupo', g.id, 'Borrar grupo'] : null); pintarG();
+  },
+  gMas() { filasP = leerP('g', filasP); if (filasP.length < 12) filasP.push(vacia()); pintarG(); $('gn' + (filasP.length - 1)).focus(); },
+  bGrupo(id) { foto(); E.grupos = E.grupos.filter(g => g.id !== id); if (E.mio === id) E.mio = ''; $('dlg').close(); listo('Grupo borrado.', false, true); },
+  recordar(id) { const g = porId(E.grupos, id); wa(`Hola ${g.personas[0].n}, ¿vienen? ${titulo()}, ${fechaL().toLowerCase()} a las ${hora()}. Confirmen acá así reservamos el lugar: https://jvsystems.com.ar/eventos/`); },
+  csv() { const c = t => { t = String(t); if (/^[=+\-@]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; }; bajarArchivo('invitados-por-mesa.csv', 'text/csv', '\ufeffMesa;Nombre;Menú\r\n' + gente().map(p => [(porId(E.mesas, p.mesa) || { nom: 'Sin mesa' }).nom, p.n, p.m]).sort((a, b) => a[0].localeCompare(b[0], 'es', { numeric: true })).map(r => r.map(c).join(';')).join('\r\n')); },
+  acomodar() {
+    foto(); let n = 0, no = 0; const l = van().map(g => g.personas.filter(p => !p.mesa)).filter(x => x.length).sort((a, b) => b.length - a.length); if (!l.length) return avisar('Ya están todos ubicados.');
+    l.forEach(x => { const m = E.mesas.map(m => [m, m.cap - en(m.id).length]).filter(y => y[1] >= x.length).sort((a, b) => a[1] - b[1])[0]; if (m) { x.forEach(p => p.mesa = m[0].id); n += x.length; } else no += x.length; }); elegido = null;
+    listo(`${n === 1 ? 'Se ubicó 1 persona' : `Se ubicaron ${n} personas`}, sin separar grupos.${no ? ` Para ${pers(no)} no alcanza el lugar: agregá una mesa.` : ''}`, !!no, n > 0);
+  },
+  mesaMas() { let i = 0; while (E.mesas.some(m => { const [x, y] = lugarMesa(i); return Math.abs(m.x - x) < 15 && Math.abs(m.y - y) < 100; })) i++; let k = E.mesas.length + 1; while (E.mesas.some(m => m.nom === 'Mesa ' + k)) k++; const m = nuevaMesa(i, 10, 'Mesa ' + k); E.mesas.push(m); mesaSel = m.id; elegido = null; listo(`${m.nom} agregada.`); },
+  mesaEd() { const m = porId(E.mesas, mesaSel); ventana('Editar mesa', campo('mN', 'Nombre', 'text', m.nom, 'required maxlength="16"') + `<div class="par">${campo('mC', 'Lugares', 'number', m.cap, 'min="1" max="24" required')}<div class="campo"><label for="mF">Forma</label><select id="mF"><option value="redonda">Redonda</option><option value="larga"${m.forma === 'larga' ? ' selected' : ''}>Larga</option></select></div></div>`, () => { const c = Math.floor(num('mC')), o = en(m.id).length; if (!val('mN') || c < 1 || c > 24) return 'Poné un nombre y entre 1 y 24 lugares.'; if (c < o) return `Hay ${pers(o)} en esta mesa. Sacá a alguien antes de achicarla.`; Object.assign(m, { nom: val('mN'), cap: c, forma: $('mF').value }); listo('Mesa guardada.'); }, ['bMesa', m.id, 'Borrar mesa']); },
+  bMesa(id) { foto(); E.grupos.forEach(g => g.personas.forEach(p => { if (p.mesa === id) p.mesa = ''; })); E.mesas = E.mesas.filter(m => m.id !== id); mesaSel = ''; elegido = null; $('dlg').close(); listo('Mesa borrada. Quienes estaban ahí quedaron sin mesa.', false, true); },
+  sacar() { quienes().forEach(p => p.mesa = ''); elegido = null; listo('Quedó sin mesa.'); },
+  gasto(id) {
+    const x = porId(E.gastos, id); ventana(x ? 'Editar gasto' : 'Agregar gasto', campo('xR', 'Qué es', 'text', x ? x.rubro : '', 'required maxlength="40"') + `<div class="par">${campo('xP', 'Proveedor', 'text', x ? x.prov : '', 'maxlength="40"')}${campo('xT', 'Teléfono', 'tel', x ? x.tel : '', 'maxlength="25"')}${campo('xM', 'Precio total', 'number', x ? x.total : '', 'min="0" required')}${campo('xV', 'Vence el', 'date', x && x.vence ? iso(x.vence) : '')}</div>`, () => { if (!val('xR')) return 'Escribí qué es.'; const d = { rubro: val('xR'), prov: val('xP'), tel: val('xT'), total: num('xM'), vence: $('xV').value ? +new Date($('xV').value + 'T12:00') : 0 }; if (x && d.total < pagado(x)) return `Ya se pagaron ${plata(pagado(x))}. El total no puede ser menor.`; if (x) Object.assign(x, d); else E.gastos.push({ id: uid(), pagos: [], ...d }); listo('Gasto guardado.'); }, x ? ['bGasto', x.id, 'Borrar gasto'] : null);
+  },
+  pagar(id) { const x = porId(E.gastos, id), r = x.total - pagado(x); ventana('Pago de ' + esc(x.prov || x.rubro), `<p class="nota" style="margin-bottom:1rem">Falta pagar ${plata(r)}.</p><div class="par">${campo('pM', 'Cuánto se pagó', 'number', r, `min="1" max="${r}" step="any" required`)}${campo('pQ', 'Quién pagó', 'text', '', 'required maxlength="30"')}</div>`, () => { const m = num('pM'); if (!m || m > r) return `Poné un monto de hasta ${plata(r)}.`; if (!val('pQ')) return 'Anotá quién pagó.'; x.pagos.push({ q: val('pQ'), m }); listo(`Pago de ${plata(m)} anotado.`); }); },
+  bGasto(id) { foto(); E.gastos = E.gastos.filter(x => x.id !== id); $('dlg').close(); listo('Gasto borrado.', false, true); },
+  bTarea(id) { foto(); E.tareas = E.tareas.filter(x => x.id !== id); listo('Tarea borrada.', false, true); },
+  bDia(id) { foto(); E.dia = E.dia.filter(x => x.id !== id); listo('Momento borrado.', false, true); },
+  bCompra(i) { foto(); E.compras.splice(+i, 1); listo('Producto borrado.', false, true); },
+  waTareas() { const l = E.tareas.filter(t => !t.ok).sort((a, b) => a.vence - b.vence); if (!l.length) return avisar('No hay tareas pendientes.'); wa(`${titulo()}, lo que falta:\n` + l.map(t => `- ${t.t}${t.quien ? ' (' + t.quien + ')' : ''}, para el ${corta(t.vence)}`).join('\n')); },
+  waDia() { wa(`${titulo()}, ${fechaL().toLowerCase()}\n` + [...E.dia].sort((a, b) => minutos(a.h) - minutos(b.h)).map(d => `${d.h} ${d.t}${d.quien ? ' (' + d.quien + ')' : ''}`).join('\n')); }
+};
+const pintarG = () => $('gP').innerHTML = filasP.map((p, i) => filaP('g', i, p)).join('');
+const F = {
+  tarea() { const v = +new Date($('tv').value + 'T12:00'); if (!val('tt') || isNaN(v)) return; E.tareas.push({ id: uid(), t: val('tt'), quien: val('tq'), vence: v, ok: false }); listo('Tarea agregada.'); },
+  dia() { if (!val('dt') || !$('dh').value) return; E.dia.push({ id: uid(), h: $('dh').value, t: val('dt'), quien: val('dq') }); listo('Momento agregado.'); },
+  compra() { const n = val('kn'); if (!n) return; const d = { n, u: $('ku').value, a: num('ka'), c: num('kc') }, x = E.compras.find(y => norm(y.n) === norm(n)); if (x) Object.assign(x, d); else E.compras.push({ ...d, ok: false }); listo('Lista actualizada.'); }
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || salto) return; const d = b.dataset;
+  if (d.v) ir(d.v); else if (d.m) tocarMesa(d.m); else if (d.g) { const ig = elegido && elegido.g === d.g && elegido.i === d.i; elegido = ig ? null : { g: d.g, i: d.i }; avisar(''); pintar(); if (elegido && innerWidth <= 860) scrollTo(0, scrollY + document.querySelector('.marco').getBoundingClientRect().top - 130); } else if (d.a) A[d.a](d.id);
+});
+document.addEventListener('submit', e => { if (e.target.id === 'form') return; e.preventDefault(); if (e.target.closest('dialog')) { const r = alGuardar(); if (r) $('dErr').textContent = r; else $('dlg').close(); } else F[e.target.dataset.f](); });
+document.addEventListener('change', e => { const t = e.target, c = t.dataset.c; if (t.id === 'evento') { D.act = t.value; guardar(); limpiarInv(); mostrar('', 'Listo para escanear', 'Acá aparece cuántos pasan y en qué mesa están.'); ir(actual); } else if (t.id === 'filtro') pintarFilas(); else if (c === 'tarea') { porId(E.tareas, t.dataset.id).ok = t.checked; listo(''); } else if (c === 'compra') { E.compras[t.dataset.id].ok = t.checked; listo(''); } });
+document.addEventListener('input', e => { if (e.target.id === 'busca') pintarFilas(); });
 
 /* ---------- invitación ---------- */
-const f = FECHA.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
-$('fecha').textContent = f[0].toUpperCase() + f.slice(1);
-$('falta').textContent = 'Faltan ' + Math.ceil((FECHA - Date.now()) / 864e5) + ' días';
-let cant = 0;
-function agregarPersona() {
-  if (cant >= 8) return;
-  cant++;
-  const d = document.createElement('div'); d.className = 'persona';
-  d.innerHTML = `<div><label for="n${cant}">Nombre y apellido</label><input type="text" id="n${cant}" maxlength="50" autocomplete="off" required /></div><div><label for="m${cant}">Menú</label><select id="m${cant}">${MENUS.map(m => `<option>${m}</option>`).join('')}</select></div>`;
-  $('personas').append(d); botones();
-}
-const botones = () => { $('mas').hidden = cant >= 8; $('menos').hidden = cant < 2; };
-$('mas').onclick = () => { agregarPersona(); $('n' + cant).focus(); };
-$('menos').onclick = () => { $('personas').lastElementChild.remove(); cant--; botones(); };
-agregarPersona();
-
+let inv = [vacia()];
+const pintarFI = () => { $('personas').innerHTML = inv.map((p, i) => filaP('i', i, p)).join(''); $('mas').hidden = inv.length >= 8; $('menos').hidden = inv.length < 2; };
+function limpiarInv() { inv = [vacia()]; $('tema').value = ''; pintarFI(); }
+$('mas').onclick = () => { inv = leerP('i', inv); inv.push(vacia()); pintarFI(); $('in' + (inv.length - 1)).focus(); };
+$('menos').onclick = () => { inv = leerP('i', inv).slice(0, -1); pintarFI(); };
 function responder(estado) {
-  const personas = [];
-  for (let i = 1; i <= cant; i++) { const n = $('n' + i).value.trim(); if (n) personas.push({ n, m: $('m' + i).value }); }
-  if (!personas.length) { $('n1').value = ''; $('form').reportValidity(); return; }
-  const id = 'B' + Date.now().toString(36).slice(-6).toUpperCase();
-  D.grupos.unshift({ id, estado, mesa: 0, tema: estado === 'si' ? $('tema').value.trim() : '', ingreso: '', personas });
-  D.mio = id; guardar(); pintarInv(); $('listoT').focus();
+  const l = leerP('i', inv).filter(p => p.n); if (!l.length) { $('in0').value = ''; $('form').reportValidity(); return; }
+  const id = uid(); E.grupos.unshift({ id, estado, tema: estado === 'si' ? val('tema') : '', ingreso: '', personas: l }); E.mio = id; guardar(); pintarInv(); $('listoT').focus();
 }
-$('form').onsubmit = e => { e.preventDefault(); responder('si'); };
-$('noVoy').onclick = () => responder('no');
+$('form').onsubmit = e => { e.preventDefault(); responder('si'); }; $('noVoy').onclick = () => responder('no');
 function pintarInv() {
-  const g = D.grupos.find(x => x.id === D.mio);
-  $('form').hidden = !!g; $('listo').hidden = !g; if (!g) return;
-  const si = g.estado === 'si';
-  $('listoT').textContent = si ? '¡Te esperamos!' : 'Gracias por avisar';
-  $('listoP').textContent = si ? 'Mostrá este QR en la puerta. Sirve para todo el grupo.' : 'Quien organiza ya lo ve en su lista.';
-  $('entrada').hidden = $('irPuerta').hidden = !si;
-  if (!si) return;
-  $('enNom').textContent = g.personas[0].n; $('enCant').textContent = pers(g.personas.length);
-  $('enMesa').textContent = g.mesa ? 'Mesa ' + g.mesa : 'La mesa la asigna quien organiza';
-  if (window.qrcode) { qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8']; const q = qrcode(0, 'M'); q.addData(['JVE', g.id, g.personas.length, g.personas[0].n].join('|')); q.make(); $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 8, scalable: true }); }
-  else $('qr').textContent = 'Código ' + g.id;
+  const s = $('v-invitado').style; s.setProperty('--f1', T().c[0]); s.setProperty('--f2', T().c[1]);
+  $('pre').textContent = T().pre; $('nombre').textContent = E.nom; $('nombre').className = E.nom.length > 9 ? 'largo' : ''; $('falta').textContent = faltan(); $('fecha').textContent = fechaL(); $('hora').textContent = `Desde las ${hora()}`; $('lugar').textContent = E.lugar || 'Lugar a confirmar';
+  const g = porId(E.grupos, E.mio); $('form').hidden = !!g; $('listo').hidden = !g; if (!g) return; const si = g.estado === 'si';
+  $('listoT').textContent = si ? '¡Te esperamos!' : 'Gracias por avisar'; $('listoP').textContent = si ? 'Mostrá este QR en la puerta. Sirve para todo el grupo.' : 'La familia ya lo ve en su lista.'; $('entrada').hidden = $('irPuerta').hidden = !si; if (!si) return;
+  $('enNom').textContent = g.personas[0].n; $('enCant').textContent = pers(g.personas.length); $('enMesa').textContent = mesaDe(g) || 'La familia todavía no asignó la mesa';
+  if (window.qrcode) { qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8']; const q = qrcode(0, 'M'); q.addData(['JVE', g.id, g.personas.length, g.personas[0].n].join('|')); q.make(); $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 8, scalable: true }); } else $('qr').textContent = 'Código ' + g.id;
 }
-$('otra').onclick = () => { D.mio = ''; guardar(); $('form').reset(); while (cant > 1) $('menos').onclick(); pintarInv(); $('n1').focus(); };
-$('irPuerta').onclick = () => { const id = D.mio; ver('puerta'); ingresar(id); };
+$('otra').onclick = () => { E.mio = ''; guardar(); limpiarInv(); pintarInv(); $('in0').focus(); };
+$('irPuerta').onclick = () => { const id = E.mio; ir('Puerta'); ingresar(id); };
 function bajarArchivo(nombre, tipo, txt) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: tipo })); a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
-$('agendar').onclick = () => {
-  const z = d => d.toISOString().replace(/[-:]|\.\d+/g, '');
-  bajarArchivo('15-de-martina.ics', 'text/calendar', ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//JV Systems//Eventos//ES', 'BEGIN:VEVENT', 'UID:demo-martina@jvsystems.com.ar', 'DTSTAMP:' + z(new Date()), 'DTSTART:' + z(FECHA), 'DTEND:' + z(new Date(+FECHA + 288e5)), 'SUMMARY:Los 15 de Martina (demo)', 'LOCATION:Salón Los Álamos', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n'));
-};
-
-/* ---------- organizador ---------- */
-const TXT = { si: 'Confirmado', no: 'No viene', falta: 'Sin responder' };
-function pintarPanel() {
-  const v = van(), falta = D.grupos.filter(g => g.estado === 'falta').length;
-  $('nums').innerHTML = [[suma(v), 'personas confirmadas'], [falta, 'invitaciones sin responder'], [suma(v.filter(g => !g.mesa)), 'personas sin mesa'], [suma(v.filter(g => g.ingreso)), 'ya ingresaron']].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join('');
-  $('menus').innerHTML = MENUS.map(m => `<div class="lin"><span>${m}</span><b>${v.reduce((a, g) => a + g.personas.filter(p => p.m === m).length, 0)}</b></div>`).join('');
-  $('mesas').innerHTML = Array.from({ length: MESAS }, (_, i) => { const n = suma(v.filter(g => g.mesa === i + 1)); return `<div class="lin${n > LUGARES ? ' llena' : ''}"><span>Mesa ${i + 1}</span><b>${n} de ${LUGARES}</b></div>`; }).join('');
-  $('temas').innerHTML = v.filter(g => g.tema).map(g => `<li>${esc(g.tema)}</li>`).join('') || '<li>Todavía no hay pedidos.</li>';
-  pintarFilas();
-}
-function pintarFilas() {
-  const q = norm($('busca').value), e = $('filtro').value;
-  const l = D.grupos.filter(g => (!e || g.estado === e) && norm(g.personas.map(p => p.n).join(' ')).includes(q));
-  $('filas').innerHTML = l.map(g => `<tr data-id="${esc(g.id)}"><td>${esc(g.personas[0].n)}<small>${g.estado === 'si' ? (g.personas.length > 1 ? 'con ' + g.personas.slice(1).map(p => esc(p.n)).join(', ') : 'viene sin acompañantes') : ''}</small></td><td><span class="est ${g.estado}">${g.ingreso ? 'Ingresó ' + esc(g.ingreso) : TXT[g.estado]}</span></td><td>${g.estado === 'si' ? `<select aria-label="Mesa de ${esc(g.personas[0].n)}"><option value="0">Sin mesa</option>${Array.from({ length: MESAS }, (_, i) => `<option value="${i + 1}"${g.mesa === i + 1 ? ' selected' : ''}>Mesa ${i + 1}</option>`).join('')}</select>` : ''}</td><td>${g.estado === 'falta' ? '<button class="chico">Recordar</button>' : ''}</td></tr>`).join('') || '<tr><td colspan="4">No hay invitados con ese filtro.</td></tr>';
-}
-const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-$('busca').oninput = $('filtro').onchange = pintarFilas;
-$('filas').onchange = e => { const g = D.grupos.find(x => x.id === e.target.closest('tr').dataset.id); g.mesa = +e.target.value; guardar(); pintarPanel(); };
-$('filas').onclick = e => {
-  if (!e.target.matches('.chico')) return;
-  const g = D.grupos.find(x => x.id === e.target.closest('tr').dataset.id);
-  open('https://wa.me/?text=' + encodeURIComponent(`Hola ${g.personas[0].n}, ¿vienen a los 15 de Martina el ${f}? Confirmen acá así reservamos el lugar: https://jvsystems.com.ar/eventos/`), '_blank', 'noopener');
-};
-$('bajar').onclick = () => {
-  const c = t => { t = String(t); if (/^[=+\-@]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
-  const l = van().sort((a, b) => (a.mesa || 99) - (b.mesa || 99)).flatMap(g => g.personas.map(p => [g.mesa || 'Sin mesa', p.n, p.m].map(c).join(';')));
-  bajarArchivo('invitados-por-mesa.csv', 'text/csv', '\ufeffMesa;Nombre;Menú\r\n' + l.join('\r\n'));
-};
-$('reset').onclick = () => { D = ejemplo(); guardar(); $('form').reset(); while (cant > 1) $('menos').onclick(); $('busca').value = $('filtro').value = ''; pintarPanel(); mostrar('', 'Listo para escanear', 'Acá aparece cuántos pasan y en qué mesa están.'); };
+$('agendar').onclick = () => { const z = d => new Date(d).toISOString().replace(/[-:]|\.\d+/g, ''), k = t => t.replace(/([\\;,])/g, '\\$1'); bajarArchivo('evento.ics', 'text/calendar', ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//JV Systems//Eventos//ES', 'BEGIN:VEVENT', 'UID:demo-' + E.id + '@jvsystems.com.ar', 'DTSTAMP:' + z(Date.now()), 'DTSTART:' + z(E.fecha), 'DTEND:' + z(E.fecha + 216e5), 'SUMMARY:' + k(titulo()), 'LOCATION:' + k(E.lugar), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')); };
 
 /* ---------- puerta ---------- */
 const mostrar = (c, t, d) => { $('res').className = 'res ' + c; $('res').innerHTML = `<b>${esc(t)}</b><span>${esc(d)}</span>`; };
@@ -319,9 +438,9 @@ function pintarPuerta() {
 $('buscaP').oninput = pintarPuerta;
 $('listaP').onclick = e => { if (e.target.dataset.id) ingresar(e.target.dataset.id); };
 function ingresar(id) {
-  const g = D.grupos.find(x => x.id === id);
-  if (!g || g.estado !== 'si') return mostrar('mal', 'No está en la lista', 'Buscalo por apellido o consultá con quien organiza.');
-  const donde = `${g.personas[0].n}, ${g.mesa ? 'mesa ' + g.mesa : 'sin mesa asignada'}`;
+  const g = E.grupos.find(x => x.id === id);
+  if (!g || g.estado !== 'si') return mostrar('mal', 'No está en la lista', 'Buscalo por apellido o consultá con la familia.');
+  const donde = `${g.personas[0].n}, ${mesaDe(g) || 'sin mesa asignada'}`;
   if (g.ingreso) mostrar('rep', 'Este QR ya se usó', `${donde}. Ingresó a las ${g.ingreso}.`);
   else { g.ingreso = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false }); guardar(); mostrar('ok', g.personas.length === 1 ? 'Pasa 1 persona' : `Pasan ${g.personas.length} personas`, donde); }
   pintarPuerta();
@@ -330,10 +449,10 @@ function leido(t) {
   const p = t.split('|');
   if (p[0] !== 'JVE' || p.length < 4) return mostrar('mal', 'Este QR no es de la fiesta', 'Pedile que abra la entrada desde la invitación.');
   // La demo no tiene servidor: si la entrada se sacó en otro celular, se arma con los datos del propio QR
-  if (!D.grupos.some(g => g.id === p[1])) { const n = Math.min(8, Math.max(1, parseInt(p[2]) || 1)), nom = p.slice(3).join('|').slice(0, 50); D.grupos.unshift({ id: p[1].slice(0, 12), estado: 'si', mesa: 0, tema: '', ingreso: '', personas: Array.from({ length: n }, (_, i) => ({ n: i ? 'Acompañante ' + i : nom, m: MENUS[0] })) }); p[1] = p[1].slice(0, 12); }
+  if (!E.grupos.some(g => g.id === p[1])) { const n = Math.min(8, Math.max(1, parseInt(p[2]) || 1)), nom = p.slice(3).join('|').slice(0, 50); E.grupos.unshift({ id: p[1].slice(0, 12), estado: 'si', tema: '', ingreso: '', personas: Array.from({ length: n }, (_, i) => ({ n: i ? 'Acompañante ' + i : nom, m: MENUS[0], mesa: '' })) }); p[1] = p[1].slice(0, 12); }
   ingresar(p[1]);
 }
-$('simular').onclick = () => { const g = van().find(x => !x.ingreso); if (g) ingresar(g.id); else mostrar('rep', 'Ya entraron todos', 'Reiniciá la demo desde Organizador para probar otra vez.'); };
+$('simular').onclick = () => { const g = van().find(x => !x.ingreso); if (g) ingresar(g.id); else mostrar('rep', 'Ya entraron todos', 'Reiniciá la demo con el botón de arriba para probar otra vez.'); };
 let flujo = null, ultimo = '', cuando = 0;
 function apagar() { if (flujo) flujo.getTracks().forEach(t => t.stop()); flujo = null; $('video').hidden = true; $('lectorTxt').hidden = false; }
 const cargar = (src, sri) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.integrity = sri; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = no; document.head.append(s); });
@@ -357,7 +476,7 @@ $('camara').onclick = async () => {
   };
   mirar();
 };
-pintarInv();
+pintarFI(); pintar();
 </script>
 </body>
 </html>
