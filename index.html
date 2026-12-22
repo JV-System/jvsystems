@@ -12,13 +12,13 @@
     gtag('config', 'G-4X148BJ408');
   </script>
   <title>JV Systems — Sistemas a Medida | Juan Villanueva</title>
-  <meta name="description" content="Desarrollo sistemas a medida para cualquier rubro: órdenes de servicio y facturación, tiendas online con cobros, turnos, marcación laboral, dashboards e integración industrial con PLC. Sistemas reales en producción." />
+  <meta name="description" content="Desarrollamos sistemas a medida para cualquier rubro: órdenes de servicio y facturación, tiendas online con cobros, turnos, marcación laboral, dashboards e integración industrial con PLC. Sistemas reales en producción." />
   <link rel="canonical" href="https://jvsystems.com.ar/" />
   <meta name="theme-color" content="#07101d" />
   <link rel="icon" type="image/png" href="jvs-icon.png" />
   <!-- Open Graph (WhatsApp, Instagram, etc.) -->
   <meta property="og:title" content="JV Systems — Sistemas Digitales a Medida" />
-  <meta property="og:description" content="Diseño y desarrollo sistemas digitales adaptados exactamente a como funciona tu empresa. Sin plantillas genéricas." />
+  <meta property="og:description" content="Desarrollamos sistemas a medida: órdenes de trabajo, facturación, turnos y control de horarios." />
   <meta property="og:image" content="https://jvsystems.com.ar/og-image.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -68,23 +68,6 @@
       background: var(--bg);
       color: var(--white);
       overflow-x: hidden;
-    }
-
-    /* ── FONDO ANIMADO ── */
-    #bgCanvas {
-      position: fixed; inset: 0; z-index: 0;
-      pointer-events: none;
-      opacity: 1;
-    }
-    body::before {
-      content: '';
-      position: fixed; inset: 0; z-index: 1;
-      background:
-        radial-gradient(ellipse 80% 60% at 20% 20%, rgba(7,16,29,0.72) 0%, transparent 60%),
-        radial-gradient(ellipse 60% 50% at 80% 80%, rgba(7,16,29,0.65) 0%, transparent 55%),
-        radial-gradient(ellipse 50% 40% at 50% 50%, rgba(7,16,29,0.55) 0%, transparent 70%),
-        linear-gradient(180deg, rgba(7,16,29,0.6) 0%, transparent 30%, transparent 70%, rgba(7,16,29,0.7) 100%);
-      pointer-events: none;
     }
 
     /* ── NAV ── */
@@ -144,17 +127,8 @@
       transition: color .15s;
       -webkit-tap-highlight-color: transparent;
     }
-    .nav-bottom-item .nb-icon { font-size: 1.25rem; line-height: 1; }
     .nav-bottom-item:hover,
     .nav-bottom-item.active { color: var(--accent); }
-    .nav-bottom-cta {
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      color: #07101d !important; border-radius: 10px;
-      padding: .4rem .85rem !important;
-      font-weight: 900 !important;
-      box-shadow: 0 4px 14px rgba(255,140,0,0.35);
-    }
-    .nav-bottom-cta .nb-icon { font-size: 1.1rem; }
 
     @media (max-width: 768px) {
       .nav-bottom { display: block; }
@@ -225,320 +199,7 @@
     /* ── SECCIONES ── */
     section { position: relative; z-index: 2; }
     nav { z-index: 100; }
-    .stats, footer, .wa-float { position: relative; z-index: 2; }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #ff9500, #ffcc00);
-      color: #07101d; font-weight: 900; font-size: .95rem;
-      padding: .875rem 2rem; border-radius: 10px; text-decoration: none;
-      box-shadow: 0 6px 28px rgba(255,148,0,0.55), 0 0 0 0 rgba(255,148,0,0.4);
-      transition: transform .15s, box-shadow .15s;
-      animation: btnPulse 2.8s ease-in-out infinite;
-      position: relative; z-index: 3;
-    }
-    @keyframes btnPulse {
-      0%, 100% { box-shadow: 0 6px 28px rgba(255,148,0,0.55), 0 0 0 0 rgba(255,148,0,0.35); }
-      50%       { box-shadow: 0 8px 36px rgba(255,148,0,0.7), 0 0 0 10px rgba(255,148,0,0); }
-    }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(255,148,0,0.7); animation: none; }
-    .btn-outline {
-      background: transparent;
-      border: 1.5px solid rgba(255,255,255,0.2);
-      color: rgba(255,255,255,0.8); font-weight: 700; font-size: .95rem;
-      padding: .875rem 2rem; border-radius: 10px; text-decoration: none;
-      transition: border-color .2s, color .2s;
-    }
-    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
-
-    /* ── STATS ── */
-    .stats {
-      display: flex; justify-content: center; gap: 3rem; flex-wrap: wrap;
-      padding: 2.5rem 2rem;
-      border-top: 1px solid rgba(255,255,255,0.05);
-      border-bottom: 1px solid rgba(255,255,255,0.05);
-    }
-    .stat { text-align: center; }
-    .stat-num { font-size: 2.2rem; font-weight: 900; color: var(--accent); }
-    .stat-lbl { font-size: .78rem; color: var(--gray); font-weight: 600; text-transform: uppercase; letter-spacing: .07em; margin-top: .2rem; }
-
-    /* ── SOBRE MÍ ── */
-    .sobre {
-      padding: 6rem 2rem;
-      max-width: 1100px; margin: 0 auto;
-      display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
-    }
-    @media (max-width: 768px) { .sobre { grid-template-columns: 1fr; gap: 2rem; } }
-    .sobre-text .section-tag {
-      font-size: .75rem; font-weight: 700; color: var(--accent);
-      text-transform: uppercase; letter-spacing: .1em; margin-bottom: .875rem;
-    }
-    .sobre-text h2 { font-size: clamp(1.8rem, 3.5vw, 2.5rem); font-weight: 900; margin-bottom: 1.25rem; line-height: 1.2; }
-    .sobre-text h2 em { font-style: normal; color: var(--accent); }
-    .sobre-text p { color: rgba(255,255,255,0.6); line-height: 1.75; margin-bottom: 1rem; font-size: .97rem; }
-    .skills {
-      display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem;
-    }
-    .skill-tag {
-      background: rgba(26,58,110,0.5); border: 1px solid rgba(26,58,110,0.8);
-      color: rgba(255,255,255,0.75); font-size: .78rem; font-weight: 600;
-      padding: .35rem .85rem; border-radius: 99px;
-    }
-    .sobre-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 20px; padding: 2rem;
-      backdrop-filter: blur(8px);
-      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
-    }
-    .sobre-card-row {
-      display: flex; align-items: center; gap: 1rem;
-      padding: .875rem 0;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-    }
-    .sobre-card-row:last-child { border-bottom: none; }
-    .sobre-icon {
-      width: 42px; height: 42px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--blue), var(--navy2));
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.2rem; flex-shrink: 0;
-    }
-    .sobre-row-text strong { display: block; font-size: .92rem; font-weight: 700; }
-    .sobre-row-text span { font-size: .78rem; color: var(--gray); }
-
-    /* ── SISTEMAS (CARRUSEL) ── */
-    .sistemas-section {
-      padding: 5rem 2rem;
-      max-width: 1200px; margin: 0 auto;
-    }
-    .section-header { text-align: center; margin-bottom: 3.5rem; }
-    .section-header .section-tag {
-      font-size: .75rem; font-weight: 700; color: var(--accent);
-      text-transform: uppercase; letter-spacing: .1em; margin-bottom: .875rem; display: block;
-    }
-    .section-header h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 900; }
-    .section-header p { color: rgba(255,255,255,0.5); margin-top: .75rem; font-size: .97rem; }
-
-    /* Carrusel */
-    .carousel-wrap { position: relative; overflow: hidden; }
-    .carousel-track {
-      display: flex; transition: transform .5s cubic-bezier(.4,0,.2,1);
-    }
-    .carousel-slide {
-      min-width: 100%; padding: 0 .5rem;
-    }
-    .sistema-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 20px; overflow: hidden;
-      backdrop-filter: blur(8px);
-      box-shadow: 0 24px 80px rgba(0,0,0,0.5);
-      display: grid; grid-template-columns: 1fr 1fr; min-height: 460px;
-    }
-    @media (max-width: 768px) { .sistema-card { grid-template-columns: 1fr; } }
-
-    .sistema-mockup {
-      background: #060e1a;
-      display: flex; align-items: center; justify-content: center;
-      position: relative; overflow: hidden; min-height: 340px;
-      border-right: 1px solid rgba(255,140,0,0.1);
-      cursor: pointer;
-    }
-    .sistema-mockup:hover .mockup-browser { box-shadow: 0 12px 40px rgba(0,0,0,0.7), 0 0 0 2px rgba(255,140,0,0.35); }
-    .mockup-hint {
-      position: absolute; bottom: .75rem; right: .75rem;
-      background: rgba(0,0,0,0.65); border: 1px solid rgba(255,140,0,0.3);
-      color: rgba(255,255,255,0.7); font-size: .72rem; font-weight: 700;
-      padding: .3rem .65rem; border-radius: 6px; pointer-events: none;
-      letter-spacing: .04em;
-    }
-    @media (max-width: 768px) { .sistema-mockup { display: none; } }
-    .mockup-browser {
-      width: 88%; border-radius: 10px; overflow: hidden;
-      box-shadow: 0 12px 40px rgba(0,0,0,0.7);
-      border: 1px solid rgba(255,255,255,0.08);
-    }
-    .mockup-bar {
-      background: #1a2535; padding: .5rem .75rem;
-      display: flex; align-items: center; gap: .4rem;
-    }
-    .mockup-dot { width: 8px; height: 8px; border-radius: 50%; }
-    .mockup-dot:nth-child(1) { background: #ff5f56; }
-    .mockup-dot:nth-child(2) { background: #ffbd2e; }
-    .mockup-dot:nth-child(3) { background: #27c93f; }
-    .mockup-url {
-      background: rgba(255,255,255,0.07); border-radius: 4px;
-      font-size: .62rem; color: rgba(255,255,255,0.3);
-      padding: .2rem .6rem; margin-left: .5rem; flex: 1;
-    }
-    /* Screenshot real dentro del mockup */
-    .mockup-shots {
-      position: relative; width: 100%; height: 280px; overflow: hidden; background: #060e1a;
-    }
-    .mockup-shots img {
-      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-      object-fit: cover; object-position: top left;
-      transition: opacity .6s ease;
-    }
-    .mockup-shots img.hidden { opacity: 0; }
-    .mockup-shots img.visible { opacity: 1; }
-
-    .sistema-info { padding: 2.25rem 2rem; display: flex; flex-direction: column; justify-content: center; }
-    .sistema-num { font-size: .72rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .1em; margin-bottom: .5rem; }
-    .sistema-title { font-size: 1.5rem; font-weight: 900; margin-bottom: .3rem; }
-    .sistema-client { font-size: .82rem; color: var(--gray); margin-bottom: 1.25rem; }
-    .sistema-why {
-      background: rgba(255,140,0,0.06); border-left: 3px solid var(--accent);
-      border-radius: 0 8px 8px 0; padding: .75rem 1rem;
-      margin-bottom: 1.25rem;
-    }
-    .sistema-why-label { font-size: .7rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .08em; margin-bottom: .3rem; }
-    .sistema-why p { font-size: .84rem; color: rgba(255,255,255,0.65); line-height: 1.5; }
-    .sistema-features { list-style: none; display: flex; flex-direction: column; gap: .45rem; margin-bottom: 1.5rem; }
-    .sistema-features li {
-      font-size: .83rem; color: rgba(255,255,255,0.7);
-      display: flex; align-items: flex-start; gap: .5rem;
-    }
-    .sistema-features li::before { content: '✓'; color: var(--accent); font-weight: 800; flex-shrink: 0; }
-    .sistema-link {
-      display: inline-flex; align-items: center; gap: .4rem;
-      color: var(--accent); font-size: .82rem; font-weight: 700;
-      text-decoration: none; border: 1px solid rgba(255,140,0,0.3);
-      padding: .45rem 1rem; border-radius: 8px;
-      transition: background .15s;
-    }
-    .sistema-link:hover { background: rgba(255,140,0,0.1); }
-    .sistema-ctas { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
-    .sistema-link.demo {
-      background: var(--accent); color: #0b1220; border-color: var(--accent);
-      box-shadow: 0 8px 24px rgba(255,148,0,0.28);
-    }
-    .sistema-link.demo:hover { background: #ffa51f; }
-
-    /* Controles carrusel */
-    .carousel-controls {
-      display: flex; align-items: center; justify-content: center;
-      gap: 1rem; margin-top: 2rem;
-    }
-    .carousel-btn {
-      width: 44px; height: 44px; border-radius: 50%;
-      background: rgba(26,58,110,0.4); border: 1px solid rgba(255,140,0,0.2);
-      color: white; font-size: 1.1rem; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      transition: background .15s, border-color .15s;
-    }
-    .carousel-btn:hover { background: rgba(255,140,0,0.15); border-color: var(--accent); }
-    .carousel-dots { display: flex; gap: .5rem; }
-    .carousel-dot {
-      width: 8px; height: 8px; border-radius: 99px;
-      background: rgba(255,255,255,0.2); cursor: pointer;
-      transition: width .3s, background .3s;
-    }
-    .carousel-dot.active { width: 24px; background: var(--accent); }
-
-    /* ── POR QUÉ A MEDIDA ── */
-    .porque {
-      padding: 5rem 2rem;
-      background: linear-gradient(180deg, transparent, rgba(13,27,46,0.5), transparent);
-    }
-    .porque-inner { max-width: 1100px; margin: 0 auto; }
-    .porque-grid {
-      display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; margin-top: 3rem;
-    }
-    @media (max-width: 768px) { .porque-grid { grid-template-columns: 1fr; } }
-    .porque-card {
-      background: var(--card-bg);
-      border: 1px solid rgba(255,255,255,0.06);
-      border-radius: var(--radius); padding: 1.75rem;
-      transition: border-color .2s, transform .2s;
-    }
-    .porque-card:hover { border-color: rgba(255,140,0,0.25); transform: translateY(-3px); }
-    .porque-icon { font-size: 2rem; margin-bottom: 1rem; }
-    .porque-card h3 { font-size: 1.05rem; font-weight: 800; margin-bottom: .5rem; }
-    .porque-card p { font-size: .85rem; color: rgba(255,255,255,0.55); line-height: 1.65; }
-
-    /* ── PROCESO ── */
-    .proceso {
-      padding: 5rem 2rem;
-      max-width: 900px; margin: 0 auto;
-    }
-    .proceso-steps {
-      display: flex; flex-direction: column; gap: 0; margin-top: 3rem;
-      position: relative;
-    }
-    .proceso-steps::before {
-      content: ''; position: absolute; left: 22px; top: 0; bottom: 0; width: 2px;
-      background: linear-gradient(to bottom, var(--accent), transparent);
-    }
-    .paso {
-      display: flex; gap: 1.5rem; align-items: flex-start;
-      padding-bottom: 2.5rem;
-    }
-    .paso-num {
-      width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      color: #07101d; font-weight: 900; font-size: 1.1rem;
-      display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 4px 16px rgba(255,140,0,0.35); z-index: 1;
-    }
-    .paso-text h3 { font-size: 1.05rem; font-weight: 800; margin-bottom: .35rem; }
-    .paso-text p { font-size: .87rem; color: rgba(255,255,255,0.55); line-height: 1.65; }
-
-    /* ── CONTACTO ── */
-    .contacto {
-      padding: 6rem 2rem;
-      max-width: 900px; margin: 0 auto;
-    }
-    .contacto-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 24px; padding: 3rem 2.5rem;
-      backdrop-filter: blur(8px);
-      box-shadow: 0 30px 80px rgba(0,0,0,0.5);
-      display: grid; grid-template-columns: 1fr 1fr; gap: 3rem;
-      align-items: start;
-    }
-    @media (max-width: 768px) { .contacto-card { grid-template-columns: 1fr; gap: 2rem; } }
-    .contacto-info .section-tag { font-size: .75rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .1em; margin-bottom: .875rem; display: block; }
-    .contacto-info h2 { font-size: 2rem; font-weight: 900; margin-bottom: .875rem; }
-    .contacto-info p { color: rgba(255,255,255,0.55); line-height: 1.7; margin-bottom: 1.75rem; font-size: .95rem; }
-    .contacto-datos { display: flex; flex-direction: column; gap: .875rem; }
-    .contacto-dato {
-      display: flex; align-items: center; gap: .875rem;
-    }
-    .contacto-dato-icon {
-      width: 40px; height: 40px; border-radius: 10px;
-      background: rgba(26,58,110,0.5); border: 1px solid rgba(26,58,110,0.8);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.1rem; flex-shrink: 0;
-    }
-    .contacto-dato-text a, .contacto-dato-text span {
-      display: block; color: white; font-weight: 700; font-size: .95rem;
-      text-decoration: none;
-    }
-    .contacto-dato-text a:hover { color: var(--accent); }
-    .contacto-dato-text small { font-size: .75rem; color: var(--gray); }
-    .contacto-form { display: flex; flex-direction: column; gap: .875rem; }
-    .form-label { font-size: .78rem; font-weight: 700; color: var(--gray); text-transform: uppercase; letter-spacing: .06em; display: block; margin-bottom: .35rem; }
-    .form-input, .form-textarea {
-      width: 100%; padding: .8rem 1rem;
-      background: rgba(255,255,255,0.05);
-      border: 1.5px solid rgba(255,255,255,0.1);
-      border-radius: 10px; color: white; font-family: var(--font); font-size: .92rem;
-      outline: none; transition: border-color .2s;
-    }
-    .form-input::placeholder, .form-textarea::placeholder { color: rgba(255,255,255,0.22); }
-    .form-input:focus, .form-textarea:focus { border-color: rgba(255,140,0,0.5); }
-    .form-textarea { resize: vertical; min-height: 110px; }
-    .form-submit {
-      width: 100%; padding: .9rem;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      color: #07101d; font-weight: 900; font-size: .95rem; font-family: var(--font);
-      border: none; border-radius: 10px; cursor: pointer;
-      letter-spacing: .06em; text-transform: uppercase;
-      box-shadow: 0 6px 24px rgba(255,140,0,0.35);
-      transition: opacity .15s, transform .1s;
-    }
-    .form-submit:hover { opacity: .88; transform: translateY(-1px); }
+    .wa-float { position: relative; z-index: 2; }
 
     /* WhatsApp float */
     .wa-float {
@@ -552,751 +213,15 @@
     }
     .wa-float:hover { transform: scale(1.1); }
 
-    /* ── FOOTER ── */
-    footer {
-      text-align: center; padding: 2rem;
-      border-top: 1px solid rgba(255,255,255,0.05);
-      color: rgba(255,255,255,0.25); font-size: .8rem;
-    }
-    footer span { color: var(--accent); }
-
-    /* ── DISPOSITIVOS ── */
-    .devices-section {
-      padding: 4rem 2rem 5rem;
-      max-width: 1100px; margin: 0 auto;
-      text-align: center;
-    }
-    .devices-showcase {
-      position: relative; margin-top: 3.5rem;
-      display: flex; align-items: flex-end; justify-content: center;
-      gap: 0; flex-wrap: nowrap;
-      height: 380px;
-    }
-    @media (max-width: 768px) { .devices-showcase { height: auto; flex-wrap: wrap; gap: 1.5rem; align-items: center; } }
-
-    /* Monitor */
-    .dev-monitor {
-      position: relative; z-index: 2;
-      flex-shrink: 0;
-    }
-    .dev-monitor .dev-screen-wrap {
-      width: 320px; background: #0d1b2e;
-      border: 3px solid #2a3a50; border-radius: 8px 8px 0 0;
-      overflow: hidden;
-      box-shadow: 0 0 60px rgba(26,58,110,0.5), 0 20px 60px rgba(0,0,0,0.6);
-    }
-    .dev-monitor .dev-base { width: 80px; height: 14px; background: #2a3a50; border-radius: 0 0 4px 4px; margin: 0 auto; }
-    .dev-monitor .dev-foot { width: 140px; height: 6px; background: #1e2d3f; border-radius: 3px; margin: 0 auto; }
-
-    /* Laptop */
-    .dev-laptop {
-      position: relative; z-index: 3; margin-right: -20px; margin-bottom: 0;
-      flex-shrink: 0;
-    }
-    .dev-laptop .dev-lid {
-      width: 260px; background: #0a1628;
-      border: 2px solid #2a3a50; border-bottom: none; border-radius: 8px 8px 0 0;
-      overflow: hidden;
-      box-shadow: 0 0 40px rgba(255,140,0,0.12), 0 10px 40px rgba(0,0,0,0.5);
-    }
-    .dev-laptop .dev-keyboard { width: 280px; height: 16px; background: #1a2535; border-radius: 0 0 8px 8px; border: 2px solid #2a3a50; border-top: none; margin: 0 auto; }
-
-    /* Tablet */
-    .dev-tablet {
-      position: relative; z-index: 1; margin-left: -20px;
-      flex-shrink: 0; align-self: center;
-    }
-    .dev-tablet .dev-frame {
-      width: 140px; background: #0d1b2e;
-      border: 3px solid #2a3a50; border-radius: 12px;
-      overflow: hidden; padding: 8px 4px;
-      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
-    }
-    .dev-tablet .dev-screen-inner { border-radius: 6px; overflow: hidden; }
-
-    /* Phone */
-    .dev-phone {
-      position: relative; z-index: 4; margin-left: 20px;
-      flex-shrink: 0; align-self: flex-end; margin-bottom: 10px;
-    }
-    .dev-phone .dev-frame {
-      width: 80px; background: #0a1628;
-      border: 2px solid #2a3a50; border-radius: 14px;
-      overflow: hidden; padding: 6px 3px;
-      box-shadow: 0 8px 30px rgba(0,0,0,0.6);
-    }
-    .dev-phone .dev-notch {
-      width: 24px; height: 5px; background: #2a3a50; border-radius: 3px;
-      margin: 0 auto 4px;
-    }
-    .dev-phone .dev-screen-inner { border-radius: 6px; overflow: hidden; }
-
-    /* Mini dashboard inside devices */
-    .mini-dash {
-      background: #060e1a; font-size: 0;
-      display: flex; flex-direction: column;
-    }
-    .mini-topbar { background: #0d1b2e; display: flex; align-items: center; gap: 3px; padding: 3px 5px; border-bottom: 1px solid rgba(255,140,0,0.2); }
-    .mini-dot { width: 4px; height: 4px; border-radius: 50%; flex-shrink: 0; }
-    .mini-dot:nth-child(1){background:#ff5f56;} .mini-dot:nth-child(2){background:#ffbd2e;} .mini-dot:nth-child(3){background:#27c93f;}
-    .mini-url { flex:1; height:4px; background:rgba(255,255,255,0.08); border-radius:2px; margin-left:3px; }
-    .mini-body { padding: 4px; display: flex; flex-direction: column; gap: 3px; }
-    .mini-kpis { display: flex; gap: 2px; }
-    .mini-kpi { flex:1; background: rgba(26,58,110,0.4); border-radius:2px; padding:2px 3px; }
-    .mini-kpi-val { height: 5px; background: var(--accent); border-radius:1px; margin-bottom:1px; width:70%; }
-    .mini-kpi-lbl { height: 3px; background: rgba(255,255,255,0.15); border-radius:1px; width:80%; }
-    .mini-row { height: 4px; background: rgba(255,255,255,0.05); border-radius:2px; }
-    .mini-row.accent { background: rgba(255,140,0,0.15); }
-    .mini-chart { display:flex; align-items:flex-end; gap:1px; padding:2px; background:rgba(26,58,110,0.2); border-radius:2px; }
-    .mini-bar { flex:1; background: rgba(100,160,255,0.4); border-radius:1px 1px 0 0; }
-    .mini-bar.hi { background: var(--accent); opacity:.7; }
-
-    .devices-tags {
-      display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;
-      margin-top: 2.5rem;
-    }
-    .dev-tag {
-      display: flex; align-items: center; gap: .4rem;
-      background: rgba(26,58,110,0.3); border: 1px solid rgba(100,180,255,0.15);
-      border-radius: 99px; padding: .4rem 1rem;
-      font-size: .8rem; color: rgba(255,255,255,0.65); font-weight: 600;
-    }
-    .dev-tag span { color: var(--accent); font-size: .9rem; }
-
-    /* ── BUSINESS INTELLIGENCE ── */
-    .bi-section {
-      padding: 5rem 2rem;
-      background: linear-gradient(180deg, transparent, rgba(13,27,46,0.6), transparent);
-      position: relative; z-index: 1;
-    }
-    .bi-inner { max-width: 1200px; margin: 0 auto; }
-
-    .bi-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem;
-      margin: 3rem 0;
-    }
-    @media (max-width: 900px) { .bi-grid { grid-template-columns: 1fr; } }
-
-    .bi-sources-title {
-      font-size: .78rem; font-weight: 800; color: var(--accent);
-      text-transform: uppercase; letter-spacing: .08em;
-      margin-bottom: 1.1rem;
-    }
-    .bi-sources-grid { display: flex; flex-direction: column; gap: .65rem; }
-    .bi-source {
-      display: flex; align-items: flex-start; gap: .85rem;
-      background: var(--card-bg); border: 1px solid rgba(255,255,255,.06);
-      border-radius: 10px; padding: .75rem 1rem;
-      transition: border-color .2s, transform .15s;
-    }
-    .bi-source:hover { border-color: rgba(255,140,0,.25); transform: translateX(4px); }
-    .bi-source-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: .05rem; }
-    .bi-source div { display: flex; flex-direction: column; gap: .15rem; }
-    .bi-source strong { font-size: .85rem; font-weight: 700; }
-    .bi-source span { font-size: .73rem; color: var(--gray); }
-
-    .bi-feat-list { display: flex; flex-direction: column; gap: 1rem; }
-    .bi-feat {
-      display: flex; gap: 1rem; align-items: flex-start;
-      padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,.05);
-    }
-    .bi-feat:last-child { border-bottom: none; }
-    .bi-feat-num {
-      font-size: .7rem; font-weight: 900; color: var(--accent);
-      background: rgba(255,140,0,.1); border: 1px solid rgba(255,140,0,.2);
-      width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .bi-feat strong { display: block; font-size: .88rem; font-weight: 800; margin-bottom: .2rem; }
-    .bi-feat p { font-size: .78rem; color: rgba(255,255,255,.5); line-height: 1.55; margin: 0; }
-
-    /* Demo iframe */
-    .bi-demo { margin-top: 1rem; }
-    .bi-demo-label {
-      display: flex; align-items: center; gap: 1rem;
-      margin-bottom: .75rem;
-    }
-    .bi-demo-badge {
-      background: rgba(52,211,153,.12); border: 1px solid rgba(52,211,153,.3);
-      color: #34d399; font-size: .72rem; font-weight: 700; letter-spacing: .06em;
-      padding: .3rem .85rem; border-radius: 99px;
-    }
-    .bi-demo-sub { font-size: .75rem; color: var(--gray); }
-    .bi-browser {
-      border-radius: 14px; overflow: hidden;
-      border: 1px solid rgba(255,140,0,.2);
-      box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.04);
-    }
-    .bi-iframe-wrap {
-      position: relative; width: 100%; height: 520px; overflow: hidden;
-    }
-    .bi-iframe {
-      width: 1440px; height: 900px;
-      transform: scale(0.72); transform-origin: top left;
-      border: none; pointer-events: all;
-    }
-    @media (max-width: 900px) {
-      .bi-iframe-wrap { height: 320px; }
-      .bi-iframe { transform: scale(0.44); }
-    }
-    .bi-demo-cta {
-      display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
-      margin-top: 1.5rem;
-    }
-
-    /* Casos de uso */
-    .bi-casos {
-      display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem;
-      margin-top: 2.5rem;
-    }
-    @media (max-width: 900px) { .bi-casos { grid-template-columns: 1fr 1fr; } }
-    @media (max-width: 560px) { .bi-casos { grid-template-columns: 1fr; } }
-    .bi-caso {
-      background: var(--card-bg); border: 1px solid rgba(255,255,255,.06);
-      border-radius: var(--radius); padding: 1.25rem;
-      transition: border-color .2s, transform .2s;
-    }
-    .bi-caso:hover { border-color: rgba(255,140,0,.28); transform: translateY(-3px); }
-    .bi-caso > span { font-size: 1.6rem; display: block; margin-bottom: .6rem; }
-    .bi-caso strong { display: block; font-size: .88rem; font-weight: 800; margin-bottom: .4rem; }
-    .bi-caso p { font-size: .78rem; color: rgba(255,255,255,.5); line-height: 1.55; margin: 0; }
-
-    /* ── SOLUCIONES ── */
-    .sol-cta {
-      grid-column: 1 / -1;
-      background: linear-gradient(135deg, rgba(255,140,0,0.08), rgba(26,58,110,0.3));
-      border: 1px solid rgba(255,140,0,0.25);
-      border-radius: var(--radius); padding: 2rem;
-      display: flex; align-items: center; justify-content: space-between; gap: 2rem;
-      flex-wrap: wrap;
-    }
-    .sol-cta-text h3 { font-size: 1.1rem; font-weight: 900; margin-bottom: .4rem; }
-    .sol-cta-text p { font-size: .87rem; color: rgba(255,255,255,0.55); line-height: 1.6; max-width: 600px; }
-    .sol-cta-btn {
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      color: #07101d; font-weight: 800; font-size: .88rem;
-      padding: .75rem 1.75rem; border-radius: 10px; text-decoration: none;
-      white-space: nowrap; flex-shrink: 0;
-      box-shadow: 0 6px 20px rgba(255,140,0,0.35);
-      transition: opacity .15s, transform .15s;
-    }
-    .sol-cta-btn:hover { opacity: .88; transform: translateY(-2px); }
-
-    /* ── PORTAFOLIO DE SISTEMAS ── */
-    .portfolio-section { padding: 5rem 2rem; max-width: 1200px; margin: 0 auto; }
-
-    /* ── CASO DESTACADO ── */
-
-    /* ── FAQ ── */
-    .faq-section { padding: 5rem 2rem; max-width: 820px; margin: 0 auto; }
-    @media (max-width: 640px) { .faq-section { padding: 3.5rem 1.25rem; } }
-    .faq-item { background: var(--card-bg); border: 1px solid rgba(255,255,255,.07); border-radius: 12px; margin-bottom: .75rem; }
-    .faq-item[open] { border-color: rgba(255,140,0,.3); }
-    .faq-item summary {
-      list-style: none; cursor: pointer; padding: 1.1rem 1.35rem; font-weight: 700; font-size: .95rem;
-      display: flex; justify-content: space-between; align-items: center; gap: 1rem;
-    }
-    .faq-item summary::-webkit-details-marker { display: none; }
-    .faq-item summary::after { content: '+'; color: var(--accent); font-size: 1.3rem; font-weight: 400; flex-shrink: 0; }
-    .faq-item[open] summary::after { content: '−'; }
-    .faq-item p { padding: 0 1.35rem 1.2rem; font-size: .88rem; color: rgba(255,255,255,.6); line-height: 1.7; }
-    footer a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
-
-    /* ── LIGHTBOX ── */
-    .lb-overlay {
-      position: fixed; inset: 0; z-index: 1000;
-      background: rgba(0,0,0,0.92);
-      backdrop-filter: blur(12px);
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      opacity: 0; pointer-events: none;
-      transition: opacity .3s;
-    }
-    .lb-overlay.open { opacity: 1; pointer-events: all; }
-    .lb-header {
-      width: 100%; max-width: 1100px;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 1rem 1.5rem .75rem;
-      flex-shrink: 0;
-    }
-    .lb-title { font-size: 1rem; font-weight: 800; color: white; }
-    .lb-counter { font-size: .82rem; color: var(--gray); }
-    .lb-close {
-      width: 38px; height: 38px; border-radius: 50%;
-      background: rgba(255,255,255,0.1); border: none;
-      color: white; font-size: 1.3rem; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      transition: background .15s;
-    }
-    .lb-close:hover { background: rgba(255,140,0,0.3); }
-    .lb-stage {
-      flex: 1; width: 100%; max-width: 1100px;
-      display: flex; align-items: center; justify-content: center;
-      gap: 1rem; padding: 0 1rem;
-      min-height: 0;
-    }
-    .lb-nav {
-      width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
-      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
-      color: white; font-size: 1.3rem; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      transition: background .15s, border-color .15s;
-    }
-    .lb-nav:hover { background: rgba(255,140,0,0.2); border-color: var(--accent); }
-    .lb-img-wrap {
-      flex: 1; display: flex; align-items: center; justify-content: center;
-      min-height: 0; max-height: 62vh;
-      position: relative;
-    }
-    .lb-img-wrap img {
-      max-width: 100%; max-height: 62vh;
-      border-radius: 10px;
-      box-shadow: 0 20px 80px rgba(0,0,0,0.7);
-      object-fit: contain;
-      transition: opacity .25s;
-    }
-    .lb-img-wrap img.lb-fade { opacity: 0; }
-    .lb-caption {
-      text-align: center; font-size: .82rem;
-      color: rgba(255,255,255,0.5); padding: .5rem 1rem .25rem;
-      flex-shrink: 0;
-    }
-    .lb-thumbs {
-      display: flex; gap: .5rem; padding: .75rem 1.5rem 1rem;
-      overflow-x: auto; max-width: 1100px; width: 100%;
-      scrollbar-width: thin; scrollbar-color: rgba(255,140,0,0.3) transparent;
-      flex-shrink: 0;
-    }
-    .lb-thumb {
-      width: 72px; height: 48px; flex-shrink: 0;
-      border-radius: 6px; overflow: hidden;
-      border: 2px solid transparent;
-      cursor: pointer; transition: border-color .15s, opacity .15s;
-      opacity: .5;
-    }
-    .lb-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
-    .lb-thumb.active { border-color: var(--accent); opacity: 1; }
-    .lb-thumb:hover { opacity: .85; }
-
-    /* Botón galería en cada card */
-    .btn-galeria {
-      display: inline-flex; align-items: center; gap: .4rem;
-      color: rgba(255,255,255,0.6); font-size: .8rem; font-weight: 700;
-      text-decoration: none; border: 1px solid rgba(255,255,255,0.15);
-      padding: .45rem 1rem; border-radius: 8px; cursor: pointer;
-      background: transparent; font-family: var(--font);
-      transition: background .15s, border-color .15s, color .15s;
-      margin-left: .5rem;
-    }
-    .btn-galeria:hover { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.3); color: white; }
-
     /* ── MOBILE EXTRA ── */
     @media (max-width: 768px) {
       /* Tipografía base mobile */
       html { font-size: 15px; }
 
-      .btn-primary, .btn-outline { width: 100%; max-width: 300px; text-align: center; font-size: 1rem; }
-
-      /* Headings de sección */
-      .section-header h2 { font-size: clamp(1.5rem, 6vw, 2.2rem); }
-      .section-header p  { font-size: .88rem; }
-
-      /* Sobre mí */
-      .sobre-text h2 { font-size: clamp(1.4rem, 5.5vw, 2rem); }
-      .sobre-text p  { font-size: .9rem; }
-      .sobre-row-text strong { font-size: .88rem; }
-      .sobre-row-text span   { font-size: .75rem; }
-
-      /* Stats */
-      .stats { gap: 1.5rem; padding: 2rem 1.25rem; }
-      .stat-num { font-size: 1.8rem; }
-
-      /* Sobre */
-      .sobre { padding: 4rem 1.25rem; }
-
-      /* Sistemas */
-      .sistemas-section { padding: 3.5rem 1rem; }
-      .sistema-info { padding: 1.5rem 1.25rem; }
-      .sistema-features li { font-size: .8rem; }
-
-      /* BI */
-      .bi-section { padding: 3.5rem 1.25rem; }
-      .bi-iframe-wrap { height: 260px; }
-      .bi-iframe { transform: scale(0.35); }
-      .bi-demo-cta { flex-direction: column; align-items: stretch; }
-      .bi-demo-cta a { text-align: center; }
-
-      /* Soluciones */
-      .sol-cta { flex-direction: column; }
-
-      /* Proceso */
-      .proceso { padding: 3.5rem 1.25rem; }
-
-      /* Contacto */
-      .contacto { padding: 4rem 1.25rem; }
-      .contacto-card { padding: 1.75rem 1.25rem; }
-
-      /* Footer */
-      footer { padding: 1.5rem 1.25rem; font-size: .75rem; }
-
       /* WhatsApp float */
       .wa-float { bottom: 1.25rem; right: 1.25rem; width: 50px; height: 50px; font-size: 1.4rem; }
-
-      /* Porque */
-      .porque { padding: 3.5rem 1.25rem; }
     }
 
-    /* ── PROCESO CARDS ── */
-    .historia-section { padding: 5rem 2rem 4rem; max-width: 1200px; margin: 0 auto; }
-    .proceso-cards-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1.25rem;
-      margin-top: 3rem;
-    }
-    .proceso-card {
-      background: rgba(13,27,46,0.85);
-      border: 1px solid rgba(255,255,255,.08);
-      border-radius: 18px;
-      overflow: hidden;
-      position: relative;
-      transition: transform .35s cubic-bezier(.34,1.56,.64,1), box-shadow .35s, border-color .35s;
-      cursor: default;
-      animation-delay: var(--delay, 0s);
-    }
-    .proceso-card:hover {
-      transform: translateY(-8px) scale(1.02);
-      box-shadow: 0 20px 60px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.12);
-      border-color: rgba(255,255,255,.18);
-    }
-    .pc-num {
-      position: absolute;
-      top: .7rem; left: .8rem;
-      width: 26px; height: 26px;
-      border-radius: 50%;
-      background: rgba(0,0,0,.55);
-      border: 1px solid rgba(255,255,255,.2);
-      display: flex; align-items: center; justify-content: center;
-      font-size: .7rem; font-weight: 900; color: #fff;
-      z-index: 2;
-    }
-    .pc-img-wrap {
-      position: relative;
-      height: 180px;
-      overflow: hidden;
-    }
-    .pc-img {
-      width: 100%; height: 100%;
-      object-fit: cover;
-      transition: transform .5s ease;
-      display: block;
-    }
-    .proceso-card:hover .pc-img { transform: scale(1.06); }
-    .pc-img-wrap::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to bottom, transparent 40%, rgba(13,27,46,.95) 100%);
-    }
-    .pc-body {
-      padding: 1rem 1.1rem 1.2rem;
-    }
-    .pc-tag {
-      display: inline-flex; align-items: center; gap: .3rem;
-      font-size: .62rem; font-weight: 800; letter-spacing: .06em;
-      text-transform: uppercase; padding: .25rem .65rem;
-      border-radius: 99px; margin-bottom: .5rem;
-    }
-    .pc-title {
-      font-size: .88rem; font-weight: 800;
-      color: #fff; margin-bottom: .4rem; line-height: 1.2;
-    }
-    .pc-desc {
-      font-size: .72rem; color: rgba(255,255,255,.5); line-height: 1.6;
-    }
-    .pc-final { border-color: rgba(52,211,153,.25); }
-    @media(max-width:768px) {
-      .proceso-cards-grid { grid-template-columns: 1fr; }
-    }
-    @media(min-width:769px) and (max-width:1024px) {
-      .proceso-cards-grid { grid-template-columns: repeat(2,1fr); }
-    }
-
-    /* ── SCROLL REVEAL ── */
-    .reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
-    .reveal.visible { opacity: 1; transform: none; }
-
-    /* ════════════════════════════════
-       HISTORIA 9 PANELES
-    ════════════════════════════════ */
-    .historia-section { padding: 5rem 2rem 4rem; max-width: 1200px; margin: 0 auto; }
-    .historia-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1.25rem;
-      margin-top: 3rem;
-    }
-    .hpanel {
-      background: rgba(13,27,46,0.9);
-      border: 1px solid rgba(255,255,255,.08);
-      border-radius: 18px;
-      padding: 1.4rem 1.25rem 1.2rem;
-      position: relative;
-      overflow: hidden;
-      transition: transform .3s, box-shadow .3s, border-color .3s;
-    }
-    .hpanel:hover { transform: translateY(-4px); box-shadow: 0 16px 48px rgba(0,0,0,.5); border-color: rgba(255,255,255,.15); }
-    .hpanel::before { content:''; position:absolute; inset:0; border-radius:18px; background: linear-gradient(135deg, rgba(255,255,255,.03) 0%, transparent 60%); pointer-events:none; }
-
-    /* Colores por tipo */
-    .hpanel-problema { border-color: rgba(248,113,113,.25); background: rgba(20,10,10,.9); }
-    .hpanel-call     { border-color: rgba(245,158,11,.35); background: rgba(20,15,5,.9); }
-    .hpanel-final    { border-color: rgba(52,211,153,.3); background: rgba(5,20,15,.9); grid-column: 3; }
-
-    .hp-num {
-      position: absolute; top: 1rem; right: 1rem;
-      width: 28px; height: 28px; border-radius: 50%;
-      background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
-      display: flex; align-items: center; justify-content: center;
-      font-size: .72rem; font-weight: 800; color: rgba(255,255,255,.5);
-    }
-    .hp-tag {
-      display: inline-flex; align-items: center; gap: .35rem;
-      font-size: .68rem; font-weight: 800; letter-spacing: .06em;
-      text-transform: uppercase; padding: .3rem .75rem;
-      border-radius: 99px; margin-bottom: .4rem;
-    }
-    .hp-tag.problema     { background: rgba(248,113,113,.15); color: #f87171; }
-    .hp-tag.tiempo       { background: rgba(96,165,250,.15);  color: #60a5fa; }
-    .hp-tag.frustracion  { background: rgba(167,139,250,.15); color: #a78bfa; }
-    .hp-tag.solucion     { background: rgba(245,158,11,.15);  color: #f59e0b; }
-    .hp-tag.analisis     { background: rgba(45,212,191,.15);  color: #2dd4bf; }
-    .hp-tag.diseno       { background: rgba(96,165,250,.15);  color: #60a5fa; }
-    .hp-tag.implementacion { background: rgba(52,211,153,.15);color: #34d399; }
-    .hp-tag.resultados   { background: rgba(245,158,11,.15);  color: #f59e0b; }
-    .hp-tag.final        { background: rgba(52,211,153,.15);  color: #34d399; }
-
-    .hp-sub  { font-size: .65rem; color: rgba(255,255,255,.4); margin-bottom: .85rem; }
-    .hp-desc { font-size: .72rem; color: rgba(255,255,255,.5); line-height: 1.6; margin-top: .75rem; }
-
-    /* Visual area */
-    .hp-visual {
-      display: flex; align-items: center; gap: .75rem;
-      min-height: 90px; position: relative;
-      padding: .5rem 0;
-    }
-    .hp-emoji-big { font-size: 3.2rem; filter: drop-shadow(0 0 12px rgba(255,140,0,.4)); flex-shrink: 0; }
-
-    /* Burbujas */
-    .bubble {
-      position: absolute;
-      background: rgba(255,255,255,.08);
-      border: 1px solid rgba(255,255,255,.12);
-      border-radius: 10px 10px 10px 2px;
-      padding: .35rem .6rem;
-      font-size: .62rem; color: rgba(255,255,255,.75);
-      line-height: 1.4; max-width: 130px;
-      animation: bubblePop .6s cubic-bezier(.34,1.56,.64,1) both;
-    }
-    .b1 { top: 5%;  left: 30%; animation-delay: .1s; }
-    .b2 { top: 45%; left: 35%; animation-delay: .3s; }
-    .b3 { animation-delay: .5s; }
-    @keyframes bubblePop { from { opacity:0; transform: scale(.7); } to { opacity:1; transform: scale(1); } }
-
-    /* Reloj */
-    .hp-clock { flex-shrink: 0; }
-    @keyframes clockMin  { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    @keyframes clockHour { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    .hp-bubble-center {
-      background: rgba(96,165,250,.1); border: 1px solid rgba(96,165,250,.25);
-      border-radius: 10px; padding: .5rem .7rem;
-      font-size: .62rem; color: #60a5fa; line-height: 1.5;
-      text-align: center;
-    }
-
-    /* Phone widget */
-    .hp-phone { flex-shrink: 0; }
-    .phone-screen {
-      width: 80px; background: #0a111c;
-      border: 2px solid rgba(245,158,11,.4);
-      border-radius: 14px; padding: 10px 8px;
-      text-align: center;
-      box-shadow: 0 0 20px rgba(245,158,11,.2);
-    }
-
-    /* Lista análisis */
-    .hp-list { display: flex; flex-direction: column; gap: .3rem; }
-    .hpl-item {
-      font-size: .7rem; font-weight: 700; color: #2dd4bf;
-      padding: .25rem .6rem;
-      background: rgba(45,212,191,.08); border-radius: 6px;
-      border-left: 2px solid #2dd4bf;
-      animation: slideInLeft .4s ease both;
-    }
-    .hpl-item:nth-child(1){animation-delay:.05s}
-    .hpl-item:nth-child(2){animation-delay:.15s}
-    .hpl-item:nth-child(3){animation-delay:.25s}
-    .hpl-item:nth-child(4){animation-delay:.35s}
-    .hpl-item:nth-child(5){animation-delay:.45s}
-    @keyframes slideInLeft { from { opacity:0; transform:translateX(-12px); } to { opacity:1; transform:none; } }
-
-    /* Diagrama solución */
-    .hp-diagram {
-      position: relative; width: 110px; height: 100px;
-      flex-shrink: 0;
-    }
-    .hpd-center {
-      position: absolute; top: 50%; left: 50%;
-      transform: translate(-50%,-50%);
-      background: rgba(96,165,250,.15); border: 1px solid rgba(96,165,250,.4);
-      border-radius: 8px; padding: .3rem .5rem;
-      font-size: .6rem; font-weight: 800; color: #60a5fa;
-      white-space: nowrap; text-align: center;
-    }
-    .hpd-item {
-      position: absolute; font-size: .52rem; color: rgba(255,255,255,.55);
-      white-space: nowrap;
-      animation: diagramPop .5s ease both;
-    }
-    .hpd-item:nth-child(2) { top: 0;   left: 50%; transform: translateX(-50%); animation-delay:.1s }
-    .hpd-item:nth-child(3) { top: 20%; right: 0;  animation-delay:.2s }
-    .hpd-item:nth-child(4) { bottom: 5%; right: 5%; animation-delay:.3s }
-    .hpd-item:nth-child(5) { bottom: 5%; left: 0;  animation-delay:.4s }
-    .hpd-item:nth-child(6) { top: 20%; left: 0;   animation-delay:.5s }
-    @keyframes diagramPop { from{opacity:0;transform:scale(.5)} to{opacity:1;transform:scale(1)} }
-
-    /* Checklist + code */
-    .hp-checklist { display: flex; flex-direction: column; gap: .25rem; flex-shrink: 0; }
-    .hpck { font-size: .7rem; font-weight: 700; color: #34d399; padding: .2rem .5rem; background: rgba(52,211,153,.08); border-radius: 5px; }
-    .hp-code-mini { font-family: monospace; font-size: .65rem; color: rgba(255,255,255,.6); background: rgba(0,0,0,.3); border-radius: 8px; padding: .5rem .7rem; line-height: 1.6; margin-left: .5rem; }
-
-    /* Métricas */
-    .hp-metrics { display: grid; grid-template-columns: repeat(2,1fr); gap: .4rem; width: 100%; }
-    .hpm { background: rgba(255,255,255,.04); border-radius: 8px; padding: .4rem .5rem; text-align: center; }
-    .hpm-val { font-size: 1.1rem; font-weight: 900; line-height: 1; }
-    .hpm-val.up   { color: #34d399; text-shadow: 0 0 12px rgba(52,211,153,.5); }
-    .hpm-val.down { color: #f87171; text-shadow: 0 0 12px rgba(248,113,113,.5); }
-    .hpm-lbl { font-size: .55rem; color: rgba(255,255,255,.4); margin-top: 2px; }
-
-    /* Panel final */
-    .hp-star-row { font-size: 1rem; letter-spacing: 2px; }
-    .hp-final-badge {
-      background: rgba(52,211,153,.12); border: 1px solid rgba(52,211,153,.3);
-      border-radius: 10px; padding: .5rem .8rem;
-      font-size: .68rem; font-weight: 700; color: #34d399;
-      text-align: center; line-height: 1.5;
-    }
-    .hp-cta {
-      display: inline-block; margin-top: .85rem;
-      background: var(--accent); color: #000; font-weight: 800;
-      padding: .6rem 1.4rem; border-radius: 99px; font-size: .8rem;
-      text-decoration: none; transition: opacity .2s;
-    }
-    .hp-cta:hover { opacity: .85; }
-
-    /* Footer historia */
-    .historia-footer {
-      display: flex; align-items: center; gap: 1rem;
-      justify-content: center; margin-top: 2.5rem;
-      padding: 1.25rem; border-radius: 14px;
-      background: rgba(13,27,46,.7); border: 1px solid rgba(255,255,255,.07);
-      font-size: .8rem; color: rgba(255,255,255,.6);
-    }
-    .hf-tags { margin-left: auto; font-size: .7rem; font-weight: 700; color: rgba(255,140,0,.7); letter-spacing: .08em; }
-
-    /* ── IMAGEN PROCESO ── */
-    .proceso-img-wrap {
-      text-align: center;
-      padding: 0 1.5rem;
-      max-width: 1100px;
-      margin: 2rem auto 0;
-    }
-    .proceso-img-inner {
-      position: relative;
-      display: inline-block;
-      border-radius: 16px;
-      overflow: hidden;
-      /* Recortar el pie (footer JV Systems ~10% abajo) */
-      max-height: 680px;
-    }
-    .proceso-img {
-      width: 100%;
-      max-width: 1060px;
-      display: block;
-      border-radius: 16px;
-      animation: imgReveal 1s ease both;
-      /* Mostrar solo la parte superior, recortando el pie */
-      object-fit: cover;
-      object-position: top;
-    }
-    /* Grilla separadora entre cuadraditos */
-    .proceso-img-inner::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(7,16,29,0.9) 2px, transparent 2px),
-        linear-gradient(90deg, rgba(7,16,29,0.9) 2px, transparent 2px);
-      background-size: 33.33% 33.33%;
-      pointer-events: none;
-      border-radius: 16px;
-    }
-    @keyframes imgReveal {
-      from { opacity:0; transform: scale(.97); }
-      to   { opacity:1; transform: scale(1); }
-    }
-
-    /* Bordes de etapa — resaltan cada celda al pasar */
-    .petapa {
-      position: absolute;
-      border: 2px solid transparent;
-      border-radius: 10px;
-      pointer-events: none;
-      transition: border-color .4s, box-shadow .4s;
-      animation: etapaGlow 9s ease-in-out infinite;
-    }
-    /* Grid 3x3 — posiciones aproximadas en % */
-    .p1 { top:2%;    left:.5%;   width:32%; height:31%; animation-delay:0s; }
-    .p2 { top:2%;    left:33.5%; width:33%; height:31%; animation-delay:1s; }
-    .p3 { top:2%;    left:67%;   width:32.5%; height:31%; animation-delay:2s; }
-    .p4 { top:34%;   left:.5%;   width:32%; height:32%; animation-delay:3s; }
-    .p5 { top:34%;   left:33.5%; width:33%; height:32%; animation-delay:4s; }
-    .p6 { top:34%;   left:67%;   width:32.5%; height:32%; animation-delay:5s; }
-    .p7 { top:67%;   left:.5%;   width:32%; height:28%; animation-delay:6s; }
-    .p8 { top:67%;   left:33.5%; width:33%; height:28%; animation-delay:7s; }
-    .p9 { top:67%;   left:67%;   width:32.5%; height:28%; animation-delay:8s; }
-
-    @keyframes etapaGlow {
-      0%,8%  { border-color: rgba(245,158,11,.8); box-shadow: inset 0 0 20px rgba(245,158,11,.15), 0 0 12px rgba(245,158,11,.4); }
-      9%,100% { border-color: transparent; box-shadow: none; }
-    }
-
-    @media(max-width:768px) {
-      .historia-grid { grid-template-columns: 1fr; }
-      .hpanel-final { grid-column: 1; }
-    }
-    @media(min-width:769px) and (max-width:1024px) {
-      .historia-grid { grid-template-columns: repeat(2,1fr); }
-      .hpanel-final { grid-column: auto; }
-    }
-
-    /* ── CASO DE ÉXITO — mockup UI ── */
-    .cm-toolbar { display:flex; align-items:center; gap:.5rem; padding:.6rem .85rem; background:#0a1628; border-bottom:1px solid rgba(255,140,0,.15); }
-    .cm-toolbar-title { font-size:.68rem; font-weight:800; color:rgba(255,255,255,.6); letter-spacing:.03em; }
-    .cm-badge-live { margin-left:auto; display:flex; align-items:center; gap:.35rem; font-size:.6rem; font-weight:700; color:#34d399; letter-spacing:.04em; }
-    .cm-badge-live::before { content:''; width:6px; height:6px; border-radius:50%; background:#34d399; box-shadow:0 0 6px #34d399; animation: blink 1.4s infinite; }
-    .cm-body { padding:.75rem; display:flex; flex-direction:column; gap:.5rem; background:#060e1a; }
-    .cm-row { display:flex; align-items:center; gap:.6rem; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.06); border-radius:8px; padding:.55rem .7rem; }
-    .cm-row-id { font-size:.64rem; font-weight:800; color:rgba(255,255,255,.35); width:32px; flex-shrink:0; }
-    .cm-row-info { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
-    .cm-row-info strong { font-size:.72rem; font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .cm-row-info span { font-size:.6rem; color:rgba(255,255,255,.4); }
-    .cm-status { font-size:.58rem; font-weight:800; padding:.22rem .55rem; border-radius:99px; text-transform:uppercase; letter-spacing:.03em; flex-shrink:0; white-space:nowrap; }
-    .cm-status.facturada { background:rgba(96,165,250,.15); color:#60a5fa; }
-    .cm-status.cerrada   { background:rgba(52,211,153,.15); color:#34d399; }
-    .cm-status.abierta   { background:rgba(245,158,11,.15); color:#f59e0b; }
-    .cm-footer { display:flex; align-items:center; gap:.5rem; padding:.65rem .85rem; background:#0a1628; border-top:1px solid rgba(255,255,255,.06); font-size:.62rem; color:rgba(255,255,255,.45); }
-    .cm-footer .ok { color:#25d366; font-weight:900; }
 
     /* ── LANGUAGE SWITCH ── */
     .lang-switch {
@@ -1320,32 +245,6 @@
       .lang-switch:not(.lang-switch-mobile) { display: none; }
       .lang-switch-mobile { display: flex; }
     }
-
-    /* ── MARCACIÓN Y CONTROL DE ASISTENCIA ── */
-    .marcacion-section { padding: 5rem 2rem; max-width: 1100px; margin: 0 auto; }
-    .marc-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 3rem; align-items: start; }
-    @media (max-width: 900px) { .marc-modes { grid-template-columns: 1fr; } }
-    .marc-mode {
-      background: var(--card-bg); border: 1px solid rgba(255,255,255,0.06);
-      border-radius: var(--radius); padding: 2rem;
-    }
-    .marc-mode-icon { font-size: 2rem; margin-bottom: .75rem; }
-    .marc-mode h3 { font-size: 1.15rem; font-weight: 900; margin-bottom: .6rem; }
-    .marc-mode > p { font-size: .88rem; color: rgba(255,255,255,.55); line-height: 1.6; margin-bottom: 1.25rem; }
-    .marc-mode-list { list-style: none; display: flex; flex-direction: column; gap: .5rem; margin-bottom: 1.5rem; }
-    .marc-mode-list li { font-size: .82rem; color: rgba(255,255,255,.65); display: flex; gap: .5rem; align-items: flex-start; }
-    .marc-mode-list li::before { content: '✓'; color: var(--accent); font-weight: 800; flex-shrink: 0; }
-
-    .marc-app-mock {
-      background: #060e1a; border: 1px solid rgba(255,140,0,.15); border-radius: 12px;
-      padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .5rem;
-    }
-    .marc-app-badge { font-size: .8rem; font-weight: 700; color: #34d399; }
-    .marc-app-row { font-size: .72rem; color: rgba(255,255,255,.5); }
-
-    .marc-hw-text { font-size: .85rem; color: rgba(255,255,255,.6); line-height: 1.8; }
-    .marc-hw-text strong { color: var(--white); font-weight: 800; }
-    @media (max-width: 768px) { .marcacion-section { padding: 3.5rem 1.25rem; } }
 
     /* ── MENÚ (rediseño dic 2026) ── */
     :root { --font: 'Inter',system-ui,-apple-system,'Segoe UI',sans-serif; --ambar:#f59e0b; --linea:rgba(148,163,184,.16); }
@@ -1396,13 +295,9 @@
     .sis { background: #fff; color: #141a24; padding: 6rem var(--margen); }
     .sis h2 { font-size: clamp(1.9rem, 3vw, 2.7rem); font-weight: 700; letter-spacing: -.025em; line-height: 1.15; margin-bottom: .8rem; }
     .sis-intro { font-size: 1.1rem; line-height: 1.6; color: #4a5465; max-width: 42rem; margin-bottom: 3.5rem; }
-    .sis-grilla { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4.5rem 3rem; align-items: start; }
-    .sis-item { grid-column: span 7; }
-    .sis-item.corto { grid-column: span 5; }
+    .sis-grilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4rem 3rem; align-items: start; }
     .sis-foto { display: block; border-radius: 8px; overflow: hidden; border: 1px solid #d9dee6; margin-bottom: 1.3rem; background: #eef0f4; }
     .sis-foto img { display: block; width: 100%; height: auto; }
-    .sis-foto.alta { height: clamp(320px, 33vw, 520px); padding: 2rem 2rem 0; background: #e9e4da; border: 0; }
-    .sis-foto.alta img { width: min(100%, 330px); margin: 0 auto; border-radius: 14px 14px 0 0; }
     .sis h3 { font-size: 1.4rem; font-weight: 700; letter-spacing: -.015em; margin-bottom: .5rem; }
     .sis-item p { font-size: 1.05rem; line-height: 1.6; color: #3d4757; max-width: 38rem; }
     .sis-item p + p { margin-top: .8rem; }
@@ -1412,14 +307,59 @@
     @media (max-width: 960px) {
       .hero { grid-template-columns: minmax(0, 1fr); gap: 3rem; padding: 6.5rem 1.25rem 3.5rem; }
       .sis { padding: 4rem 1.25rem; }
-      .sis-grilla { gap: 3.25rem 0; }
-      .sis-item, .sis-item.corto { grid-column: 1 / -1; }
+      .sis-grilla { grid-template-columns: minmax(0, 1fr); gap: 3.25rem 0; }
       .sis-mas { grid-template-columns: minmax(0, 1fr); margin-top: 3.5rem; }
     }
     @media (max-width: 560px) {
       .hero h1 { font-size: clamp(2.1rem, 9.6vw, 2.6rem); }
       .btn-h { width: 100%; }
-      .sis-foto.alta { height: 400px; padding: 1.5rem 1.5rem 0; }
+    }
+
+    /* ── SECCIONES DE ABAJO ── */
+    .blq { background: #fff; color: #141a24; padding: 5.5rem var(--margen); }
+    .blq.gris { background: #f2f4f7; }
+    .blq.oscuro { background: #0b1019; color: #fff; }
+    .blq h2 { font-size: clamp(1.9rem, 3vw, 2.7rem); font-weight: 700; letter-spacing: -.025em; line-height: 1.15; text-wrap: balance; }
+    .blq h3 { font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; line-height: 1.3; margin-bottom: .45rem; }
+    .blq p { font-size: 1.05rem; line-height: 1.6; color: #3d4757; }
+    .blq.oscuro p { color: #c3cbd7; }
+    .blq p.blq-intro { font-size: 1.1rem; max-width: 42rem; margin-bottom: 1.1rem; }
+    .dos { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem 4rem; align-items: start; }
+    .dos h2 + .blq-intro { margin-top: 1rem; }
+    .lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 3rem; }
+    .tablero { display: block; width: 100%; height: auto; margin-top: 3rem; border-radius: 8px; }
+    .pasos { list-style: none; counter-reset: paso; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem; margin-top: 2.75rem; }
+    .pasos li { counter-increment: paso; border-top: 2px solid #141a24; padding-top: 1rem; }
+    .pasos li::before { content: counter(paso); display: block; font-size: 1.05rem; font-weight: 700; color: #a35f00; margin-bottom: .6rem; }
+    .preguntas details { border-bottom: 1px solid #d9dee6; }
+    .preguntas summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 1.5rem; padding: 1.1rem 0; font-size: 1.1rem; font-weight: 600; line-height: 1.4; }
+    .preguntas details:first-child summary { padding-top: .3rem; }
+    .preguntas summary::-webkit-details-marker { display: none; }
+    .preguntas summary::after { content: '+'; font-size: 1.5rem; font-weight: 400; line-height: 1; color: #6b7585; }
+    .preguntas details[open] summary::after { content: '−'; }
+    .preguntas details p { padding: 0 2.5rem 1.3rem 0; max-width: 44rem; }
+    .blq p.directo { font-size: 1.15rem; margin-top: .9rem; color: #fff; overflow-wrap: anywhere; }
+    .contacto-form { display: grid; gap: 1.1rem; }
+    .form-label { display: block; margin-bottom: .4rem; font-size: .98rem; font-weight: 600; color: #e6eaf0; }
+    .form-input, .form-textarea { width: 100%; padding: .85rem 1rem; border: 1px solid #465063; border-radius: 8px; background: #141b28; color: #fff; font: inherit; font-size: 1rem; }
+    .form-input::placeholder, .form-textarea::placeholder { color: #94a0b1; }
+    .form-input:focus, .form-textarea:focus { outline: 2px solid var(--ambar); outline-offset: 1px; border-color: transparent; }
+    .form-textarea { min-height: 130px; resize: vertical; }
+    .form-submit { justify-self: start; padding: .95rem 1.6rem; border: 0; border-radius: 8px; background: var(--ambar); color: #0b1019; font: inherit; font-size: 1.02rem; font-weight: 600; cursor: pointer; }
+    .form-submit:hover { background: #fbb034; }
+    footer { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: .5rem 2rem; padding: 1.75rem var(--margen); background: #0b1019; border-top: 1px solid var(--linea); color: #a3adbb; font-size: .95rem; }
+    footer a { color: inherit; text-underline-offset: 3px; }
+    #sistemas, .blq { scroll-margin-top: 56px; }
+    @media (max-width: 960px) {
+      .blq { padding: 3.75rem 1.25rem; }
+      .dos { grid-template-columns: minmax(0, 1fr); }
+      .pasos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      footer { padding: 1.5rem 1.25rem 6.5rem; }
+    }
+    @media (max-width: 560px) {
+      .lista, .pasos { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+      .tablero { height: 230px; object-fit: cover; object-position: left; margin-top: 2rem; }
+      .form-submit { width: 100%; }
     }
   </style>
 </head>
@@ -1437,7 +377,7 @@
     <a href="#marcacion" data-i18n="nav.marc">Marcación</a>
     <a href="#bi" data-i18n="nav.bi">Dashboards</a>
     <a href="#proceso" data-i18n="nav.proceso">Proceso</a>
-    <a href="#sobre" data-i18n="nav.sobre">Sobre mí</a>
+    <a href="#sobre" data-i18n="nav.sobre">Nosotros</a>
     <a href="#contacto" data-i18n="nav.contacto">Contacto</a>
   </div>
   <div class="nav-right">
@@ -1459,7 +399,7 @@
   <a href="#marcacion" data-i18n="nav.marc" onclick="cerrarMenu()">Marcación</a>
   <a href="#bi"       data-i18n="nav.bi" onclick="cerrarMenu()">Dashboards</a>
   <a href="#proceso"  data-i18n="nav.proceso" onclick="cerrarMenu()">Proceso</a>
-  <a href="#sobre"    data-i18n="nav.sobre" onclick="cerrarMenu()">Sobre mí</a>
+  <a href="#sobre"    data-i18n="nav.sobre" onclick="cerrarMenu()">Nosotros</a>
   <a href="#contacto" data-i18n="nav.contacto" onclick="cerrarMenu()">Contacto</a>
   <a href="#contacto" class="nav-mobile-cta" data-i18n="nav.cta2" onclick="cerrarMenu()">Consultá tu proyecto →</a>
   <div class="lang-switch lang-switch-mobile" role="group" aria-label="Idioma / Language / Idioma">
@@ -1473,54 +413,54 @@
 <section class="hero" id="inicio">
   <div>
     <h1 data-i18n="hero.title">Dejá de manejar tu negocio con Excel y WhatsApp</h1>
-    <p class="hero-desc" data-i18n="hero.desc">Soy Juan Villanueva y hago sistemas a medida: órdenes de trabajo, facturación, turnos, control de horarios. Me contás cómo trabajan hoy y armo algo que tu gente pueda usar desde el celular.</p>
+    <p class="hero-desc" data-i18n="hero.desc">En JV Systems desarrollamos sistemas a medida: órdenes de trabajo, facturación, turnos, control de horarios. Nos contás cómo trabajan hoy y armamos algo que tu gente pueda usar desde el celular.</p>
     <div class="hero-btns">
-      <a href="https://wa.me/543434728484?text=Hola%20Juan%2C%20me%20gustar%C3%ADa%20conocer%20c%C3%B3mo%20una%20soluci%C3%B3n%20digital%20a%20medida%20podr%C3%ADa%20mejorar%20la%20gesti%C3%B3n%20de%20mi%20negocio." target="_blank" rel="noopener" class="btn-h wa-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><span data-i18n="hero.cta">Escribime por WhatsApp</span></a>
-      <a href="#sistemas" class="enlace" data-i18n="hero.cta2">Ver lo que hice</a>
+      <a href="https://wa.me/543434728484?text=Hola%2C%20vi%20la%20p%C3%A1gina%20y%20quer%C3%ADa%20consultar%20por%20un%20sistema%20para%20mi%20negocio." target="_blank" rel="noopener" class="btn-h wa-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><span data-i18n="hero.cta">Escribinos por WhatsApp</span></a>
+      <a href="#sistemas" class="enlace" data-i18n="hero.cta2">Ver lo que hacemos</a>
     </div>
   </div>
   <figure class="hero-foto">
     <img src="img/sis-ordenpro.webp" width="1400" height="816" fetchpriority="high" alt="Pantalla de facturación de OrdenPro, con órdenes cobradas y pendientes" />
-    <figcaption><span data-i18n="hero.pie">OrdenPro, el sistema que hice para una empresa de servicios técnicos. Los datos son de ejemplo.</span> <a href="/ordenpro/" target="_blank" rel="noopener" class="enlace" data-i18n="hero.demo">Entrá y probalo</a></figcaption>
+    <figcaption><span data-i18n="hero.pie">OrdenPro, el sistema que desarrollamos para una empresa de servicios técnicos. Los datos son de ejemplo.</span> <a href="/ordenpro/" target="_blank" rel="noopener" class="enlace" data-i18n="hero.demo">Entrá y probalo</a></figcaption>
   </figure>
 </section>
 
 <!-- SISTEMAS -->
 <section class="sis" id="sistemas">
-  <h2 data-i18n="sis.title">Algunos sistemas que hice</h2>
-  <p class="sis-intro" data-i18n="sis.desc">Cada uno salió de un problema puntual de un negocio. Donde había información de clientes, puse datos de ejemplo.</p>
+  <h2 data-i18n="sis.title">Algunos sistemas que desarrollamos</h2>
+  <p class="sis-intro" data-i18n="sis.desc">Cada uno salió de un problema puntual de un negocio. Donde había información de clientes, pusimos datos de ejemplo.</p>
   <div class="sis-grilla">
     <article class="sis-item">
-      <div class="sis-foto"><img src="img/ordenpro-historial.jpg" width="1400" height="817" loading="lazy" alt="OrdenPro: historial de órdenes de servicio" /></div>
+      <div class="sis-foto"><img src="img/sis-ordenes.webp" width="1200" height="750" loading="lazy" alt="OrdenPro: historial de órdenes de servicio" /></div>
       <h3 data-i18n="sis.a.h">Órdenes de servicio y facturación</h3>
       <p data-i18n="sis.a.p1">Las órdenes iban en papel y por WhatsApp. Algunas se perdían y otras se facturaban tarde.</p>
       <p data-i18n="sis.a.p2">Ahora el técnico la carga desde el celular, el cliente firma en la pantalla y le llega el comprobante. La factura de AFIP sale del mismo sistema.</p>
       <p><a href="/ordenpro/" target="_blank" rel="noopener" class="enlace" data-i18n="sis.a.l">Probar OrdenPro</a></p>
     </article>
-    <article class="sis-item corto">
-      <div class="sis-foto alta"><img src="img/sis-tienda.webp" width="640" height="1028" loading="lazy" alt="Tienda online en el celular, con productos y ofertas" /></div>
+    <article class="sis-item">
+      <div class="sis-foto"><img src="img/sis-tienda.webp" width="1200" height="750" loading="lazy" alt="Tienda online con productos, precios y ofertas" /></div>
       <h3 data-i18n="sis.b.h">Tienda online</h3>
       <p data-i18n="sis.b.p1">El cliente elige, arma el carrito y paga con Mercado Pago. El dueño cambia precios y stock solo, y ve qué se vende y qué no.</p>
     </article>
-    <article class="sis-item corto">
-      <div class="sis-foto"><img src="img/sis-turnos.webp" width="1200" height="753" loading="lazy" alt="Agenda de turnos con recordatorios por WhatsApp" /></div>
+    <article class="sis-item">
+      <div class="sis-foto"><img src="img/sis-turnos.webp" width="1200" height="750" loading="lazy" alt="Agenda de turnos con recordatorios por WhatsApp" /></div>
       <h3 data-i18n="sis.c.h">Turnos online</h3>
       <p data-i18n="sis.c.p1">El cliente reserva solo y el negocio ve la agenda del día, los cobros y a quién hay que recordarle el turno.</p>
       <p><a href="/barberpro/demo/" target="_blank" rel="noopener" class="enlace" data-i18n="sis.c.l">Probar la demo de una barbería</a></p>
     </article>
     <article class="sis-item">
-      <div class="sis-foto"><img src="img/sis-horas.webp" width="1200" height="808" loading="lazy" alt="Panel de asistencia con el mapa de marcaciones del equipo" /></div>
+      <div class="sis-foto"><img src="img/sis-horas.webp" width="1200" height="750" loading="lazy" alt="Panel de asistencia con el mapa de marcaciones del equipo" /></div>
       <h3 data-i18n="sis.d.h">Control de horarios</h3>
       <p data-i18n="sis.d.p1">Cada empleado marca desde su teléfono, esté en planta o en una obra. En la oficina ven quién llegó, dónde está y cuántas horas lleva cada proyecto.</p>
     </article>
     <article class="sis-item">
-      <div class="sis-foto"><img src="img/sis-reparto.webp" width="1200" height="454" loading="lazy" alt="Flota de vehículos y mapa de entregas" /></div>
+      <div class="sis-foto"><img src="img/sis-reparto.webp" width="1200" height="750" loading="lazy" alt="Flota de vehículos y mapa de entregas" /></div>
       <h3 data-i18n="sis.e.h">Pedidos y reparto</h3>
       <p data-i18n="sis.e.p1">Del pedido a la entrega: qué hay que preparar, qué vehículo lo lleva y cómo vienen las ventas del mes.</p>
       <p><a href="sabores/dashboard-preview.html" target="_blank" rel="noopener" class="enlace" data-i18n="sis.e.l">Abrir el tablero de ejemplo</a></p>
     </article>
-    <div class="sis-item corto">
-      <h3 data-i18n="sis.f.h">También hice</h3>
+    <div class="sis-item">
+      <h3 data-i18n="sis.f.h">También desarrollamos</h3>
       <p data-i18n="sis.f.p1">Una app para organizar una fiesta patronal, con cobros y recepción de la gente.</p>
       <p data-i18n="sis.f.p2">Un panel web conectado a un PLC, para ver y manejar equipos de planta desde el navegador.</p>
       <p data-i18n="sis.f.p3">Un planificador de gastos que avisa cómo va a cerrar el mes.</p>
@@ -1530,350 +470,115 @@
     <h2 data-i18n="sis.g.h">¿Lo tuyo no está acá?</h2>
     <div>
       <p data-i18n="sis.g.p1">Es lo más común. Casi siempre el punto de partida es una planilla que ya no da más: presupuestos, stock, mantenimiento, cobranzas, caja, vacaciones del personal.</p>
-      <p data-i18n="sis.g.p2">Mandame esa planilla o contame cómo lo hacen hoy, y te digo si se puede resolver y cómo.</p>
-      <a href="https://wa.me/543434728484?text=Hola%20Juan%2C%20me%20gustar%C3%ADa%20conocer%20c%C3%B3mo%20una%20soluci%C3%B3n%20digital%20a%20medida%20podr%C3%ADa%20mejorar%20la%20gesti%C3%B3n%20de%20mi%20negocio." target="_blank" rel="noopener" class="btn-h wa-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><span data-i18n="sis.g.b">Contame tu caso</span></a>
+      <p data-i18n="sis.g.p2">Mandanos esa planilla o contanos cómo lo hacen hoy, y te decimos si se puede resolver y cómo.</p>
+      <a href="https://wa.me/543434728484?text=Hola%2C%20vi%20la%20p%C3%A1gina%20y%20quer%C3%ADa%20consultar%20por%20un%20sistema%20para%20mi%20negocio." target="_blank" rel="noopener" class="btn-h wa-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><span data-i18n="sis.g.b">Contanos tu caso</span></a>
     </div>
   </div>
 </section>
 
-<!-- MARCACIÓN Y CONTROL DE ASISTENCIA -->
-<section class="marcacion-section" id="marcacion">
-  <div class="section-header reveal">
-    <span class="section-tag" data-i18n="marc.tag">— Control de Asistencia</span>
-    <h2 data-i18n="marc.title">Marcación laboral, <em style="font-style:normal;color:var(--accent)">a tu manera</em></h2>
-    <p data-i18n="marc.desc">Desde el celular o con un lector en la puerta de planta. Vos elegís cómo tu equipo registra su jornada — el sistema se adapta.</p>
-  </div>
-
-  <div class="marc-modes reveal">
-    <div class="marc-mode">
-      <div class="marc-mode-icon">📱</div>
-      <h3 data-i18n="marc.app.h">Desde el celular</h3>
-      <p data-i18n="marc.app.p">Cada empleado marca su entrada y salida desde su propio teléfono, sin instalar nada — funciona como una app.</p>
-      <ul class="marc-mode-list" data-i18n="marc.app.li">
-        <li>Geolocalización en cada marcación</li>
-        <li>Verificación opcional con foto</li>
-        <li>Reportes de horas automáticos</li>
-        <li>Sin costo de hardware — funciona en cualquier celular</li>
-      </ul>
-      <div class="marc-app-mock">
-        <div class="marc-app-badge">🟢 <span data-i18n="marc.app.badge">Registrando Entrada</span></div>
-        <div class="marc-app-row" data-i18n="marc.app.gps">📍 Ubicación obtenida (±8m)</div>
-        <div class="marc-app-row" data-i18n="marc.app.cam">📷 Verificación por cámara</div>
-      </div>
+<!-- MARCACIÓN -->
+<section class="blq gris" id="marcacion">
+  <div class="dos">
+    <div>
+      <h2 data-i18n="marc.title">Tu equipo marca donde trabaja</h2>
+      <p class="blq-intro" data-i18n="marc.desc">Las horas se suman solas y a fin de mes no hay que pasar planillas a mano.</p>
     </div>
-
-    <div class="marc-mode">
-      <div class="marc-mode-icon">🖥️</div>
-      <h3 data-i18n="marc.hw.h">Con terminal física en planta</h3>
-      <p data-i18n="marc.hw.p">Para cuando querés un punto fijo de marcación en la entrada. Integramos el equipo con tu sistema — vos elegís qué tecnología usar.</p>
-
-      <p class="marc-hw-text" data-i18n="marc.hw.options"><strong>Tarjeta o llavero RFID:</strong> rápido y resistente a manos sucias o grasosas, ideal para plantas industriales. <strong>Reconocimiento facial:</strong> sin contacto y sin poder marcar por un compañero, ideal para oficinas y comercios. <strong>Lector de huella:</strong> la opción clásica y económica para ambientes de oficina. Te asesoro según el entorno de trabajo de tu equipo.</p>
+    <div class="lista">
+      <div><h3 data-i18n="marc.app.h">Con el celular</h3><p data-i18n="marc.app.p">Para los que andan en obras, en la calle o en varias sedes. Cada uno marca desde su teléfono y queda registrado dónde estaba. Si querés, también con foto. No hay que comprar equipos.</p></div>
+      <div><h3 data-i18n="marc.hw.h">Con un lector en la entrada</h3><p data-i18n="marc.hw.p">Para plantas, oficinas y comercios. Puede ser tarjeta o llavero, huella o reconocimiento facial. En un taller con las manos engrasadas conviene la tarjeta; te ayudamos a elegir.</p></div>
     </div>
-  </div>
-
-  <div class="reveal" style="text-align:center;margin-top:2.5rem">
-    <a href="#contacto" class="sol-cta-btn" data-i18n="marc.cta">Quiero controlar la asistencia de mi equipo →</a>
   </div>
 </section>
 
-<!-- BI SECTION -->
-<section class="bi-section" id="bi">
-  <div class="bi-inner">
-
-    <!-- Header -->
-    <div class="section-header reveal">
-      <span class="section-tag" data-i18n="bi.tag">— Business Intelligence</span>
-      <h2 data-i18n="bi.title">Convertí tus datos en <em style="font-style:normal;color:var(--accent)">decisiones</em></h2>
-      <p data-i18n="bi.desc">Conectamos cualquier fuente de datos a tableros de control interactivos en tiempo real. Sin importar cómo trabajás hoy.</p>
+<!-- TABLEROS -->
+<section class="blq oscuro" id="bi">
+  <div class="dos">
+    <h2 data-i18n="bi.title">Los números del negocio en una sola pantalla</h2>
+    <div>
+      <p class="blq-intro" data-i18n="bi.desc">Ventas, entregas, personal y gastos, sin esperar a que alguien arme el informe. Lo conectamos con lo que ya usás: Excel, Google Sheets, tu sistema de gestión o una base de datos.</p>
+      <a href="sabores/dashboard-preview.html" target="_blank" rel="noopener" class="enlace" data-i18n="bi.openBtn">Abrir el tablero de ejemplo</a>
     </div>
-
-    <!-- Sources + features -->
-    <div class="bi-grid reveal">
-      <!-- Left: fuentes de datos -->
-      <div class="bi-sources">
-        <div class="bi-sources-title" data-i18n="bi.sourcesTitle">📂 Conectamos tus datos desde cualquier fuente</div>
-        <div class="bi-sources-grid">
-          <div class="bi-source"><span class="bi-source-icon">📊</span><div data-i18n="bi.src1"><strong>Excel / Google Sheets</strong><span>Planillas existentes, sin migrar nada</span></div></div>
-          <div class="bi-source"><span class="bi-source-icon">🗄️</span><div data-i18n="bi.src2"><strong>SQL / Access / MySQL</strong><span>Bases de datos relacionales</span></div></div>
-          <div class="bi-source"><span class="bi-source-icon">🔌</span><div data-i18n="bi.src3"><strong>APIs y servicios web</strong><span>Datos en tiempo real desde sistemas externos</span></div></div>
-          <div class="bi-source"><span class="bi-source-icon">☁️</span><div data-i18n="bi.src4"><strong>Google Drive / OneDrive</strong><span>Archivos en la nube, sincronización automática</span></div></div>
-          <div class="bi-source"><span class="bi-source-icon">📋</span><div data-i18n="bi.src5"><strong>Formularios / Google Forms</strong><span>Respuestas convertidas en reportes al instante</span></div></div>
-          <div class="bi-source"><span class="bi-source-icon">⚙️</span><div data-i18n="bi.src6"><strong>Tus sistemas a medida</strong><span>Los sistemas JV Systems ya tienen integración nativa</span></div></div>
-        </div>
-      </div>
-
-      <!-- Right: outputs -->
-      <div class="bi-outputs">
-        <div class="bi-sources-title" data-i18n="bi.outputsTitle">📈 Y los transformamos en</div>
-        <div class="bi-feat-list">
-          <div class="bi-feat"><div class="bi-feat-num">01</div><div data-i18n="bi.feat1"><strong>Dashboards Power BI</strong><p>Tableros profesionales con gráficos, mapas, KPIs y filtros interactivos. Acceso desde cualquier dispositivo.</p></div></div>
-          <div class="bi-feat"><div class="bi-feat-num">02</div><div data-i18n="bi.feat2"><strong>Visualización en tiempo real</strong><p>Datos actualizados automáticamente. Sin exportar archivos ni armar reportes manuales.</p></div></div>
-          <div class="bi-feat"><div class="bi-feat-num">03</div><div data-i18n="bi.feat3"><strong>Reportes automáticos</strong><p>Envío programado por email. El informe llega solo, sin que nadie tenga que armarlo.</p></div></div>
-          <div class="bi-feat"><div class="bi-feat-num">04</div><div data-i18n="bi.feat4"><strong>Indicadores de gestión</strong><p>Ventas, logística, RRHH, finanzas — todo en un solo panel organizado por área.</p></div></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Dashboard demo iframe -->
-    <div class="bi-demo reveal">
-      <div class="bi-demo-label">
-        <span class="bi-demo-badge" data-i18n="bi.demoBadge">▶ Demo interactiva</span>
-        <span class="bi-demo-sub" data-i18n="bi.demoSub">Hacé clic en las pestañas para explorar cada módulo</span>
-      </div>
-      <div class="bi-browser">
-        <div class="mockup-bar" style="background:#0c1020;padding:.55rem .85rem">
-          <div class="mockup-dot"></div><div class="mockup-dot"></div><div class="mockup-dot"></div>
-          <div class="mockup-url" style="font-size:.68rem;color:rgba(255,255,255,.4)" data-i18n="bi.demoUrl">Dashboard Comercial · Análisis 360° · JV Systems</div>
-          <div style="margin-left:auto;font-size:.65rem;color:#34d399;display:flex;align-items:center;gap:.35rem"><span style="width:6px;height:6px;border-radius:50%;background:#34d399;animation:blink 1.4s infinite;display:inline-block"></span><span data-i18n="bi.live">En vivo</span></div>
-        </div>
-        <div class="bi-iframe-wrap">
-          <iframe src="sabores/dashboard-preview.html" class="bi-iframe" scrolling="no" frameborder="0"></iframe>
-        </div>
-      </div>
-      <div class="bi-demo-cta">
-        <a href="sabores/dashboard-preview.html" target="_blank" class="btn-primary" style="font-size:.85rem;padding:.7rem 1.6rem" data-i18n="bi.openBtn">Abrir dashboard completo ↗</a>
-        <a href="#contacto" class="btn-outline" style="font-size:.85rem;padding:.7rem 1.6rem" data-i18n="bi.ctaBtn">Quiero uno para mi empresa →</a>
-      </div>
-    </div>
-
-
   </div>
+  <img class="tablero" src="img/sis-tablero.webp" width="1800" height="489" loading="lazy" alt="Tablero de ventas con ingresos, órdenes y tendencia diaria, con datos de ejemplo" />
 </section>
 
-<!-- PROCESO / HISTORIA -->
-<section class="historia-section" id="proceso">
-  <div class="section-header reveal">
-    <span class="section-tag" data-i18n="proceso.tag">— Cómo trabajo</span>
-    <h2 data-i18n="proceso.title">De tu problema al sistema que necesitás</h2>
-    <p data-i18n="proceso.desc">Una historia que se repite con cada cliente. ¿Te identificás?</p>
-  </div>
-
-  <div class="proceso-cards-grid">
-
-    <div class="proceso-card reveal" style="--delay:0s">
-      <div class="pc-num">1</div>
-      <div class="pc-img-wrap"><img loading="lazy" decoding="async" src="proceso/1.png" alt="El Problema" class="pc-img"/></div>
-      <div class="pc-body">
-        <div class="pc-tag" style="background:rgba(248,113,113,.15);color:#f87171" data-i18n="proceso.s1.tag">⚠️ El Problema</div>
-        <h3 class="pc-title" data-i18n="proceso.s1.title">Gestión ineficiente</h3>
-        <p class="pc-desc" data-i18n="proceso.s1.desc">El negocio crece pero los procesos siguen siendo manuales. Planillas, papeles e información dispersa que cuesta dinero.</p>
-      </div>
-    </div>
-
-    <div class="proceso-card reveal" style="--delay:.1s">
-      <div class="pc-num">2</div>
-      <div class="pc-img-wrap"><img loading="lazy" decoding="async" src="proceso/2.png" alt="El Tiempo" class="pc-img"/></div>
-      <div class="pc-body">
-        <div class="pc-tag" style="background:rgba(96,165,250,.15);color:#60a5fa" data-i18n="proceso.s2.tag">⏰ El Tiempo</div>
-        <h3 class="pc-title" data-i18n="proceso.s2.title">El tiempo no alcanza</h3>
-        <p class="pc-desc" data-i18n="proceso.s2.desc">Reportes tardíos, decisiones equivocadas. Las tareas se acumulan y el crecimiento se frena.</p>
-      </div>
-    </div>
-
-    <div class="proceso-card reveal" style="--delay:.2s">
-      <div class="pc-num">3</div>
-      <div class="pc-img-wrap"><img loading="lazy" decoding="async" src="proceso/3.png" alt="Buscan Ayuda" class="pc-img"/></div>
-      <div class="pc-body">
-        <div class="pc-tag" style="background:rgba(167,139,250,.15);color:#a78bfa" data-i18n="proceso.s3.tag">🔍 La Búsqueda</div>
-        <h3 class="pc-title" data-i18n="proceso.s3.title">Deciden buscar ayuda</h3>
-        <p class="pc-desc" data-i18n="proceso.s3.desc">Saben que así no pueden seguir creciendo y buscan una solución real, no una planilla más.</p>
-      </div>
-    </div>
-
-    <div class="proceso-card reveal" style="--delay:.3s">
-      <div class="pc-num">4</div>
-      <div class="pc-img-wrap"><img loading="lazy" decoding="async" src="proceso/4.png" alt="Charla" class="pc-img"/></div>
-      <div class="pc-body">
-        <div class="pc-tag" style="background:rgba(245,158,11,.15);color:#f59e0b" data-i18n="proceso.s4.tag">📞 El Contacto</div>
-        <h3 class="pc-title" data-i18n="proceso.s4.title">Coordinamos una charla</h3>
-        <p class="pc-desc" data-i18n="proceso.s4.desc">Escucho cómo funciona el negocio hoy. Sin tecnicismos — entiendo el problema antes de proponer nada.</p>
-      </div>
-    </div>
-
-    <div class="proceso-card reveal" style="--delay:.4s">
-      <div class="pc-num">5</div>
-      <div class="pc-img-wrap"><img loading="lazy" decoding="async" src="proceso/5.png" alt="Relevamiento" class="pc-img"/></div>
-      <div class="pc-body">
-        <div class="pc-tag" style="background:rgba(45,212,191,.15);color:#2dd4bf" data-i18n="proceso.s5.tag">🔎 Relevamiento</div>
-        <h3 class="pc-title" data-i18n="proceso.s5.title">Analizo tu negocio a fondo</h3>
-        <p class="pc-desc" data-i18n="proceso.s5.desc">Procesos, recursos, flujos y oportunidades. Datos reales para decisiones reales.</p>
-      </div>
-    </div>
-
-    <div class="proceso-card reveal" style="--delay:.5s">
-      <div class="pc-num">6</div>
-      <div class="pc-img-wrap"><img loading="lazy" decoding="async" src="proceso/6.png" alt="Diseño" class="pc-img"/></div>
-      <div class="pc-body">
-        <div class="pc-tag" style="background:rgba(96,165,250,.15);color:#60a5fa" data-i18n="proceso.s6.tag">🎯 Diseño</div>
-        <h3 class="pc-title" data-i18n="proceso.s6.title">Diseño la solución</h3>
-        <p class="pc-desc" data-i18n="proceso.s6.desc">Sistema a medida con automatización, integración y reportes inteligentes. Te muestro el flujo antes de construirlo.</p>
-      </div>
-    </div>
-
-    <div class="proceso-card reveal" style="--delay:.6s">
-      <div class="pc-num">7</div>
-      <div class="pc-img-wrap"><img loading="lazy" decoding="async" src="proceso/7.png" alt="Implementación" class="pc-img"/></div>
-      <div class="pc-body">
-        <div class="pc-tag" style="background:rgba(52,211,153,.15);color:#34d399" data-i18n="proceso.s7.tag">💻 Desarrollo</div>
-        <h3 class="pc-title" data-i18n="proceso.s7.title">Implementación y pruebas</h3>
-        <p class="pc-desc" data-i18n="proceso.s7.desc">Desarrollo, pruebo, ajusto y capacito. Cada detalle bajo control antes de la puesta en marcha.</p>
-      </div>
-    </div>
-
-    <div class="proceso-card reveal" style="--delay:.7s">
-      <div class="pc-num">8</div>
-      <div class="pc-img-wrap"><img loading="lazy" decoding="async" src="proceso/8.png" alt="Resultados" class="pc-img"/></div>
-      <div class="pc-body">
-        <div class="pc-tag" style="background:rgba(245,158,11,.15);color:#f59e0b" data-i18n="proceso.s8.tag">📊 Datos</div>
-        <h3 class="pc-title" data-i18n="proceso.s8.title">Decisiones con datos</h3>
-        <p class="pc-desc" data-i18n="proceso.s8.desc">Información en tiempo real: reportes al instante y decisiones basadas en datos, no en intuición.</p>
-      </div>
-    </div>
-
-    <div class="proceso-card reveal pc-final" style="--delay:.8s">
-      <div class="pc-num">9</div>
-      <div class="pc-img-wrap"><img loading="lazy" decoding="async" src="proceso/9.png" alt="Clientes Satisfechos" class="pc-img"/></div>
-      <div class="pc-body">
-        <div class="pc-tag" style="background:rgba(52,211,153,.15);color:#34d399" data-i18n="proceso.s9.tag">🎉 Resultado</div>
-        <h3 class="pc-title" data-i18n="proceso.s9.title">Clientes satisfechos</h3>
-        <p class="pc-desc" data-i18n="proceso.s9.desc">Cuando tu negocio crece, nosotros también. Procesos ordenados, mejor gestión, crecimiento real.</p>
-        <a href="#contacto" class="hp-cta" style="display:inline-block;margin-top:.75rem" data-i18n="proceso.cta">Quiero mi sistema →</a>
-      </div>
-    </div>
-
-  </div>
+<!-- PROCESO -->
+<section class="blq" id="proceso">
+  <h2 data-i18n="proceso.title">Cómo trabajamos</h2>
+  <ol class="pasos">
+    <li><h3 data-i18n="proceso.s1.title">Nos contás cómo lo hacen hoy</h3><p data-i18n="proceso.s1.desc">Por WhatsApp o videollamada. Sirve la planilla que usan, una foto del cuaderno o un audio.</p></li>
+    <li><h3 data-i18n="proceso.s2.title">Te pasamos un presupuesto por escrito</h3><p data-i18n="proceso.s2.desc">Con lo que incluye, el plazo y el precio. Si te cierra, firmamos un contrato y arrancamos.</p></li>
+    <li><h3 data-i18n="proceso.s3.title">Probás una primera versión</h3><p data-i18n="proceso.s3.desc">La usa tu equipo con trabajo real y vamos corrigiendo lo que no cierra.</p></li>
+    <li><h3 data-i18n="proceso.s4.title">Seguimos después de la entrega</h3><p data-i18n="proceso.s4.desc">Si el negocio cambia, el sistema también. Nos escribís y lo ajustamos.</p></li>
+  </ol>
 </section>
 
-<!-- SOBRE MÍ -->
-<section class="sobre" id="sobre">
-  <div class="sobre-text reveal">
-    <div class="section-tag" data-i18n="sobre.tag">— Sobre mí</div>
-    <h2 data-i18n="sobre.title">Soy Juan Villanueva,<br><em>desarrollador</em> de sistemas a medida</h2>
-    <p data-i18n="sobre.p1">Me especializo en construir sistemas digitales que resuelven problemas reales de negocios. Cada proyecto nace de entender cómo opera tu empresa — los campos, los flujos, los problemas del día a día.</p>
-    <p data-i18n="sobre.p2">No vendo software de estantería. Hablo con vos, entiendo tu operatoria, construyo lo que necesitás y te acompaño después de la entrega.</p>
-  </div>
-  <div class="sobre-card reveal">
-    <div class="sobre-card-row">
-      <div class="sobre-icon">🎯</div>
-      <div class="sobre-row-text">
-        <strong data-i18n="sobre.row1.t">Enfoque en tu negocio</strong>
-        <span data-i18n="sobre.row1.d">El sistema refleja cómo trabajás vos, no al revés</span>
-      </div>
-    </div>
-    <div class="sobre-card-row">
-      <div class="sobre-icon">⚡</div>
-      <div class="sobre-row-text">
-        <strong data-i18n="sobre.row2.t">Entrega rápida</strong>
-        <span data-i18n="sobre.row2.d">Primeras versiones funcionales en días, no meses</span>
-      </div>
-    </div>
-    <div class="sobre-card-row">
-      <div class="sobre-icon">📱</div>
-      <div class="sobre-row-text">
-        <strong data-i18n="sobre.row3.t">Funciona en cualquier dispositivo</strong>
-        <span data-i18n="sobre.row3.d">Celular, tablet o computadora. Se instala como app, sin pasar por las tiendas</span>
-      </div>
-    </div>
-    <div class="sobre-card-row">
-      <div class="sobre-icon">🔧</div>
-      <div class="sobre-row-text">
-        <strong data-i18n="sobre.row4.t">Soporte y evolución</strong>
-        <span data-i18n="sobre.row4.d">El sistema crece con tu negocio</span>
-      </div>
-    </div>
-    <div class="sobre-card-row">
-      <div class="sobre-icon">💬</div>
-      <div class="sobre-row-text">
-        <strong data-i18n="sobre.row5.t">Comunicación directa</strong>
-        <span data-i18n="sobre.row5.d">Cambios y ajustes por WhatsApp durante todo el proyecto</span>
-      </div>
+<!-- NOSOTROS -->
+<section class="blq gris" id="sobre">
+  <div class="dos">
+    <h2 data-i18n="sobre.title">Hablás con quien desarrolla tu sistema</h2>
+    <div>
+      <p class="blq-intro" data-i18n="sobre.p1">Detrás de JV Systems está Juan Villanueva. Escucha el problema, desarrolla el sistema y responde los mensajes cuando algo no anda.</p>
+      <p class="blq-intro" data-i18n="sobre.p2">No hay vendedores ni mesa de ayuda en el medio, así que no tenés que explicar todo dos veces.</p>
     </div>
   </div>
 </section>
 
 <!-- PREGUNTAS FRECUENTES -->
-<section class="faq-section" id="faq">
-  <div class="section-header reveal">
-    <span class="section-tag" data-i18n="faq.tag">— Preguntas frecuentes</span>
-    <h2 data-i18n="faq.title">Antes de escribirme</h2>
-  </div>
-  <div class="reveal">
-    <details class="faq-item"><summary data-i18n="faq.q1">¿Cuánto tarda en estar listo un sistema?</summary><p data-i18n="faq.a1">Depende del alcance. Trabajo por etapas: una primera versión funcional en días, que después se ajusta y se amplía con el uso real de tu equipo.</p></details>
-    <details class="faq-item"><summary data-i18n="faq.q2">¿Cuánto cuesta?</summary><p data-i18n="faq.a2">Depende de lo que necesites resolver. Después de una charla inicial te paso un presupuesto por escrito, antes de empezar a trabajar.</p></details>
-    <details class="faq-item"><summary data-i18n="faq.q3">¿Necesito instalar algo o comprar equipos?</summary><p data-i18n="faq.a3">No. Funciona desde el navegador del celular, la tablet o la computadora, y se puede instalar como una app. Solo si querés control de asistencia con lector físico se suma un equipo.</p></details>
-    <details class="faq-item"><summary data-i18n="faq.q4">¿Pueden trabajar con lo que ya uso (Excel, otro sistema)?</summary><p data-i18n="faq.a4">Sí. Se parte de tus planillas y procesos actuales, y cuando hace falta se conecta con los sistemas que ya tenés, como facturación o bases de datos.</p></details>
-    <details class="faq-item"><summary data-i18n="faq.q5">¿Qué pasa después de la entrega?</summary><p data-i18n="faq.a5">El sistema no queda congelado: podés pedir ajustes y funciones nuevas a medida que tu negocio cambia, con contacto directo conmigo por WhatsApp.</p></details>
-    <details class="faq-item"><summary data-i18n="faq.q6">¿Hay contrato?</summary><p data-i18n="faq.a6">Sí. Cada proyecto se formaliza con un contrato de servicios donde quedan el alcance, los plazos y las condiciones.</p></details>
-    <details class="faq-item"><summary data-i18n="faq.q7">¿Trabajás con empresas de otras ciudades o países?</summary><p data-i18n="faq.a7">Sí. Trabajo de forma remota: las reuniones son por videollamada o WhatsApp y el sistema se usa desde cualquier lugar.</p></details>
+<section class="blq" id="faq">
+  <div class="dos">
+    <h2 data-i18n="faq.title">Preguntas que nos hacen siempre</h2>
+    <div class="preguntas">
+      <details><summary data-i18n="faq.q1">¿Cuánto tarda en estar listo un sistema?</summary><p data-i18n="faq.a1">Depende de lo que haga falta. Trabajamos por etapas: una primera versión en días, que después se ajusta y se amplía con el uso de tu equipo.</p></details>
+      <details><summary data-i18n="faq.q2">¿Cuánto cuesta?</summary><p data-i18n="faq.a2">Depende de lo que necesites resolver. Después de una primera charla te pasamos un presupuesto por escrito, antes de empezar a trabajar.</p></details>
+      <details><summary data-i18n="faq.q3">¿Necesito instalar algo o comprar equipos?</summary><p data-i18n="faq.a3">No. Funciona desde el navegador del celular, la tablet o la computadora, y se puede instalar como una app. Solo si querés control de asistencia con lector físico se suma un equipo.</p></details>
+      <details><summary data-i18n="faq.q4">¿Pueden trabajar con lo que ya uso (Excel, otro sistema)?</summary><p data-i18n="faq.a4">Sí. Se parte de tus planillas y procesos actuales, y cuando hace falta se conecta con los sistemas que ya tenés, como facturación o bases de datos.</p></details>
+      <details><summary data-i18n="faq.q5">¿Qué pasa después de la entrega?</summary><p data-i18n="faq.a5">Podés pedir ajustes y funciones nuevas a medida que tu negocio cambia. Nos escribís directo por WhatsApp.</p></details>
+      <details><summary data-i18n="faq.q6">¿Hay contrato?</summary><p data-i18n="faq.a6">Sí. Cada proyecto se formaliza con un contrato de servicios donde quedan el alcance, los plazos y las condiciones.</p></details>
+      <details><summary data-i18n="faq.q7">¿Trabajan con empresas de otras ciudades o países?</summary><p data-i18n="faq.a7">Sí. Trabajamos de forma remota: las reuniones son por videollamada o WhatsApp y el sistema se usa desde cualquier lugar.</p></details>
+    </div>
   </div>
 </section>
+
 <!-- CONTACTO -->
-<section class="contacto" id="contacto">
-  <div class="section-header reveal">
-    <span class="section-tag" data-i18n="contacto.tag">— Hablemos</span>
-    <h2 data-i18n="contacto.title">¿Tenés un problema que resolver?</h2>
-    <p data-i18n="contacto.desc">Contame qué hace tu negocio y cómo lo manejás hoy. Lo demás lo vemos juntos.</p>
-  </div>
-  <div class="contacto-card reveal">
-    <div class="contacto-info">
-      <span class="section-tag" data-i18n="contacto.infoTag">Contacto directo</span>
-      <h2>Juan Villanueva</h2>
-      <p data-i18n="contacto.infoDesc">Desarrollador de sistemas a medida. Respondo rápido — generalmente el mismo día.</p>
-      <div class="contacto-datos">
-        <div class="contacto-dato">
-          <div class="contacto-dato-icon">📱</div>
-          <div class="contacto-dato-text">
-            <a href="https://wa.me/543434728484" target="_blank">3434728484</a>
-            <small data-i18n="contacto.wa.small">WhatsApp disponible</small>
-          </div>
-        </div>
-        <div class="contacto-dato">
-          <div class="contacto-dato-icon">✉️</div>
-          <div class="contacto-dato-text">
-            <a href="mailto:jvillanueva@jvsystems.com.ar">jvillanueva@jvsystems.com.ar</a>
-            <small data-i18n="contacto.mail.small">Consultas y presupuestos</small>
-          </div>
-        </div>
-        <div class="contacto-dato">
-          <div class="contacto-dato-icon">📍</div>
-          <div class="contacto-dato-text">
-            <span data-i18n="contacto.loc.text">Remoto · En cualquier lugar</span>
-            <small data-i18n="contacto.loc.small">Trabajo con clientes de cualquier parte del mundo</small>
-          </div>
-        </div>
-      </div>
+<section class="blq oscuro" id="contacto">
+  <div class="dos">
+    <div>
+      <h2 data-i18n="contacto.title">Contanos qué querés resolver</h2>
+      <p class="blq-intro" data-i18n="contacto.desc">Respondemos en general el mismo día. Si preferís, escribinos directo:</p>
+      <p class="directo"><a href="https://wa.me/543434728484" target="_blank" rel="noopener" class="enlace wa-link">343 472-8484</a></p>
+      <p class="directo"><a href="mailto:jvillanueva@jvsystems.com.ar" class="enlace">jvillanueva@jvsystems.com.ar</a></p>
     </div>
     <div class="contacto-form">
       <div>
-        <label class="form-label" data-i18n="contacto.form.name.label">Tu nombre</label>
-        <input type="text" class="form-input" data-i18n-placeholder="contacto.form.name.ph" placeholder="¿Cómo te llamás?" />
+        <label class="form-label" for="f1" data-i18n="contacto.form.name.label">Tu nombre</label>
+        <input id="f1" type="text" class="form-input" data-i18n-placeholder="contacto.form.name.ph" placeholder="¿Cómo te llamás?" />
       </div>
       <div>
-        <label class="form-label" data-i18n="contacto.form.biz.label">Tu negocio / empresa</label>
-        <input type="text" class="form-input" data-i18n-placeholder="contacto.form.biz.ph" placeholder="¿A qué se dedica?" />
+        <label class="form-label" for="f2" data-i18n="contacto.form.biz.label">Tu negocio / empresa</label>
+        <input id="f2" type="text" class="form-input" data-i18n-placeholder="contacto.form.biz.ph" placeholder="¿A qué se dedica?" />
       </div>
       <div>
-        <label class="form-label" data-i18n="contacto.form.contact.label">WhatsApp o email</label>
-        <input type="text" class="form-input" data-i18n-placeholder="contacto.form.contact.ph" placeholder="Para responderte" />
+        <label class="form-label" for="f3" data-i18n="contacto.form.contact.label">WhatsApp o email</label>
+        <input id="f3" type="text" class="form-input" data-i18n-placeholder="contacto.form.contact.ph" placeholder="Para responderte" />
       </div>
       <div>
-        <label class="form-label" data-i18n="contacto.form.problem.label">¿Qué problema querés resolver?</label>
-        <textarea class="form-textarea" data-i18n-placeholder="contacto.form.problem.ph" placeholder="Contame cómo manejás las cosas hoy y qué te gustaría mejorar. No hace falta que sea técnico."></textarea>
+        <label class="form-label" for="f4" data-i18n="contacto.form.problem.label">¿Qué problema querés resolver?</label>
+        <textarea id="f4" class="form-textarea" data-i18n-placeholder="contacto.form.problem.ph" placeholder="Contanos cómo lo manejan hoy y qué te gustaría mejorar."></textarea>
       </div>
-      <button class="form-submit" onclick="enviarFormulario()" data-i18n="contacto.form.submit">Enviar consulta →</button>
+      <button class="form-submit" onclick="enviarFormulario()" data-i18n="contacto.form.submit">Enviar por WhatsApp</button>
     </div>
   </div>
 </section>
 
 <!-- FOOTER -->
 <footer>
-  <p><span data-i18n="footer.copy">© 2026 <span>JV Systems</span> · Juan Villanueva · Soluciones Digitales Inteligentes</span></p>
-  <p style="margin-top:.4rem" data-i18n="footer.sub">Todos los sistemas son desarrollos originales a medida.</p>
-  <p style="margin-top:.4rem"><a href="privacidad.html" data-i18n="footer.priv">Política de privacidad</a></p>
+  <p data-i18n="footer.copy">© 2026 JV Systems · Juan Villanueva</p>
+  <p><a href="privacidad.html" data-i18n="footer.priv">Política de privacidad</a></p>
 </footer>
 
 <!-- WhatsApp flotante -->
-<a href="https://wa.me/543434728484?text=Hola%20Juan%2C%20me%20gustar%C3%ADa%20conocer%20c%C3%B3mo%20una%20soluci%C3%B3n%20digital%20a%20medida%20podr%C3%ADa%20mejorar%20la%20gesti%C3%B3n%20de%20mi%20negocio." target="_blank" class="wa-float" id="waFloat" data-i18n-title="wa.title" title="Escribir por WhatsApp" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+<a href="https://wa.me/543434728484?text=Hola%2C%20vi%20la%20p%C3%A1gina%20y%20quer%C3%ADa%20consultar%20por%20un%20sistema%20para%20mi%20negocio." target="_blank" class="wa-float" id="waFloat" data-i18n-title="wa.title" title="Escribir por WhatsApp" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
 
 <!-- BARRA INFERIOR MÓVIL -->
 <nav class="nav-bottom" aria-label="Navegación móvil">
@@ -1884,9 +589,6 @@
     <a href="#contacto" class="nav-bottom-item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 01-8 8H4l2-3.2A8 8 0 1121 12z"/></svg><span data-i18n="nav.contacto">Contacto</span></a>
   </div>
 </nav>
-
-<script>
-</script>
 
 <script>
   // ── NAV MÓVIL ──
@@ -1904,12 +606,6 @@
   document.addEventListener('click', e => {
     if (!burger.contains(e.target) && !mobileMenu.contains(e.target)) cerrarMenu();
   });
-
-  // ── SCROLL REVEAL ──
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
-  }, { threshold: 0.12 });
-  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
   // ── FORMULARIO (WhatsApp) ──
   function enviarFormulario() {
@@ -1936,28 +632,28 @@
 const FORM_MSGS = {
   es: {
     missing: 'Por favor completá tu nombre y el problema que querés resolver.',
-    template: (n, neg, c, p) => `Hola Juan, me interesa mejorar la gestión de mi negocio con una solución digital a medida.\n\n*Nombre:* ${n}\n*Negocio:* ${neg || '—'}\n*Contacto:* ${c || '—'}\n*Consulta:* ${p}`,
+    template: (n, neg, c, p) => `Hola, quería consultar por un sistema para mi negocio.\n\n*Nombre:* ${n}\n*Negocio:* ${neg || '—'}\n*Contacto:* ${c || '—'}\n*Consulta:* ${p}`,
   },
   en: {
     missing: `Please fill in your name and the problem you'd like to solve.`,
-    template: (n, neg, c, p) => `Hi Juan, I'm interested in improving my business management with a custom digital solution.\n\n*Name:* ${n}\n*Business:* ${neg || '—'}\n*Contact:* ${c || '—'}\n*Inquiry:* ${p}`,
+    template: (n, neg, c, p) => `Hi, I'd like to ask about a system for my business.\n\n*Name:* ${n}\n*Business:* ${neg || '—'}\n*Contact:* ${c || '—'}\n*Inquiry:* ${p}`,
   },
   pt: {
     missing: 'Por favor, preencha seu nome e o problema que deseja resolver.',
-    template: (n, neg, c, p) => `Olá Juan, tenho interesse em melhorar a gestão do meu negócio com uma solução digital sob medida.\n\n*Nome:* ${n}\n*Negócio:* ${neg || '—'}\n*Contato:* ${c || '—'}\n*Consulta:* ${p}`,
+    template: (n, neg, c, p) => `Olá, queria consultar sobre um sistema para o meu negócio.\n\n*Nome:* ${n}\n*Negócio:* ${neg || '—'}\n*Contato:* ${c || '—'}\n*Consulta:* ${p}`,
   },
 };
 
 const WA_MSGS = {
-  es: 'Hola Juan, me gustaría conocer cómo una solución digital a medida podría mejorar la gestión de mi negocio.',
-  en: `Hi Juan, I'd like to learn how a custom digital solution could improve my business management.`,
-  pt: 'Olá Juan, gostaria de saber como uma solução digital sob medida poderia melhorar a gestão do meu negócio.',
+  es: 'Hola, vi la página y quería consultar por un sistema para mi negocio.',
+  en: 'Hi, I saw your website and would like to ask about a system for my business.',
+  pt: 'Olá, vi o site e queria consultar sobre um sistema para o meu negócio.',
 };
 
 const META = {
   es: {
     title: 'JV Systems — Sistemas a Medida | Juan Villanueva',
-    desc: 'Desarrollo sistemas digitales a medida para empresas: gestión de órdenes, facturación, dashboards y automatización de procesos. Casos reales en producción, sin plantillas genéricas.',
+    desc: 'Desarrollamos sistemas digitales a medida para empresas: gestión de órdenes, facturación, dashboards y automatización de procesos. Casos reales en producción, sin plantillas genéricas.',
   },
   en: {
     title: 'JV Systems — Custom Software Systems | Juan Villanueva',
@@ -1965,275 +661,189 @@ const META = {
   },
   pt: {
     title: 'JV Systems — Sistemas sob Medida | Juan Villanueva',
-    desc: 'Desenvolvo sistemas digitais sob medida para empresas: gestão de ordens, faturamento, dashboards e automação de processos. Casos reais em produção, sem modelos genéricos.',
+    desc: 'Desenvolvemos sistemas digitais sob medida para empresas: gestão de ordens, faturamento, dashboards e automação de processos. Casos reais em produção, sem modelos genéricos.',
   },
 };
 
 const I18N = {
   en: {
-    "hero.title": "Stop running your business on Excel and WhatsApp",
-    "hero.desc": "I'm Juan Villanueva and I build custom systems: work orders, invoicing, bookings, time tracking. You tell me how you work today and I build something your team can use from their phones.",
-    "hero.cta": "Message me on WhatsApp",
-    "hero.cta2": "See my work",
-    "hero.pie": "OrdenPro, the system I built for a technical services company. Sample data shown.",
-    "hero.demo": "Try it yourself",
-    "sis.title": "Some of the systems I have built",
-    "sis.desc": "Each one came out of a specific problem in a business. Where there was client information, I used sample data.",
-    "sis.a.l": "Try OrdenPro",
-    "sis.a.h": "Service orders and invoicing",
-    "sis.a.p1": "Orders were on paper and WhatsApp. Some got lost and others were invoiced late.",
-    "sis.a.p2": "Now the technician enters it on a phone, the customer signs on screen and gets the receipt. The AFIP invoice comes out of the same system.",
-    "sis.b.h": "Online store",
-    "sis.b.p1": "Customers choose, fill the cart and pay with Mercado Pago. The owner updates prices and stock, and sees what sells and what does not.",
-    "sis.c.l": "Try the barbershop demo",
-    "sis.c.h": "Online bookings",
-    "sis.c.p1": "Customers book on their own and the business sees the day, the payments and who needs a reminder.",
-    "sis.d.h": "Time tracking",
-    "sis.d.p1": "Each employee clocks in from their phone, at the plant or on site. The office sees who arrived, where they are and how many hours each project takes.",
-    "sis.e.l": "Open the sample dashboard",
-    "sis.e.h": "Orders and delivery",
-    "sis.e.p1": "From order to delivery: what to prepare, which vehicle takes it and how sales are going this month.",
-    "sis.f.h": "I also built",
-    "sis.f.p1": "An app to run a large community celebration, with payments and guest reception.",
-    "sis.f.p2": "A web panel connected to a PLC, to monitor and operate plant equipment from the browser.",
-    "sis.f.p3": "A budget planner that shows how the month will close.",
-    "sis.g.h": "Is yours not here?",
-    "sis.g.p1": "That is the usual case. It almost always starts with a spreadsheet that has reached its limit: quotes, stock, maintenance, collections, cash, staff leave.",
-    "sis.g.p2": "Send me that spreadsheet or tell me how you do it today, and I will tell you if it can be solved and how.",
-    "sis.g.b": "Tell me about your case",
-    'nav.sobre': 'About', 'nav.casos': 'Success stories', 'nav.sis': 'Systems','nav.marc': 'Attendance', 'nav.bi': 'Dashboards', 'nav.proceso': 'Process', 'nav.contacto': 'Contact',
-    'nav.cta': 'Discuss your project', 'nav.cta2': 'Discuss your project →',
-
-
-
-
-    'sobre.tag': '— About me',
-    'sobre.title': `I'm Juan Villanueva,<br><em>developer</em> of custom systems`,
-    'sobre.p1': `I specialize in building digital systems that solve real business problems. Every project starts with understanding how your company operates — the fields, the workflows, the day-to-day problems.`,
-    'sobre.p2': `I don't sell off-the-shelf software. I talk with you, understand how you operate, build what you need, and stay with you after delivery.`,
-    'sobre.row1.t': 'Focused on your business', 'sobre.row1.d': 'The system reflects how you work, not the other way around',
-    'sobre.row2.t': 'Fast delivery', 'sobre.row2.d': 'First working versions in days, not months',
-    'sobre.row3.t': 'Works on any device', 'sobre.row3.d': 'Phone, tablet or computer. Installs as an app, no app stores needed',
-    'sobre.row4.t': 'Support & evolution', 'sobre.row4.d': 'The system grows with your business',
-    'sobre.row5.t': 'Direct communication', 'sobre.row5.d': 'Changes and tweaks over WhatsApp throughout the project',
-
-
-    'marc.tag': '— Attendance Control',
-    'marc.title': `Time & attendance, <em style="font-style:normal;color:var(--accent)">your way</em>`,
-    'marc.desc': `From a phone or with a reader at the plant door. You choose how your team clocks in — the system adapts.`,
-    'marc.app.h': 'From the phone',
-    'marc.app.p': `Each employee clocks in and out from their own phone, nothing to install — it works like an app.`,
-    'marc.app.li': '<li>Geolocation on every clock-in</li><li>Optional photo verification</li><li>Automatic hours reports</li><li>No hardware cost — works on any phone</li>',
-    'marc.app.badge': 'Clocking In',
-    'marc.app.gps': '📍 Location acquired (±8m)',
-    'marc.app.cam': '📷 Camera verification',
-    'marc.hw.h': 'With a physical terminal on-site',
-    'marc.hw.p': `For when you want a fixed clock-in point at the entrance. We integrate the device with your system — you choose the technology.`,
-    'marc.hw.options': '<strong>Card or RFID fob:</strong> fast and resistant to dirty or greasy hands, ideal for industrial plants. <strong>Facial recognition:</strong> contactless, and nobody can clock in for a coworker — ideal for offices and retail. <strong>Fingerprint reader:</strong> the classic, budget-friendly option for office environments. I can advise based on your team\'s work environment.',
-    'marc.cta': `I want to track my team's attendance →`,
-
-    'bi.tag': '— Business Intelligence',
-    'bi.title': `Turn your data into <em style="font-style:normal;color:var(--accent)">decisions</em>`,
-    'bi.desc': 'We connect any data source to interactive, real-time control dashboards. No matter how you work today.',
-    'bi.sourcesTitle': '📂 We connect your data from any source',
-    'bi.src1': '<strong>Excel / Google Sheets</strong><span>Existing spreadsheets, nothing to migrate</span>',
-    'bi.src2': '<strong>SQL / Access / MySQL</strong><span>Relational databases</span>',
-    'bi.src3': '<strong>APIs and web services</strong><span>Real-time data from external systems</span>',
-    'bi.src4': '<strong>Google Drive / OneDrive</strong><span>Cloud files, automatic sync</span>',
-    'bi.src5': '<strong>Forms / Google Forms</strong><span>Responses turned into reports instantly</span>',
-    'bi.src6': '<strong>Your custom systems</strong><span>JV Systems builds already have native integration</span>',
-    'bi.outputsTitle': '📈 And we turn them into',
-    'bi.feat1': '<strong>Power BI Dashboards</strong><p>Professional dashboards with charts, maps, KPIs and interactive filters. Access from any device.</p>',
-    'bi.feat2': '<strong>Real-time visualization</strong><p>Data updated automatically. No exporting files or building reports by hand.</p>',
-    'bi.feat3': `<strong>Automatic reports</strong><p>Scheduled email delivery. The report shows up on its own — nobody has to build it.</p>`,
-    'bi.feat4': '<strong>Management indicators</strong><p>Sales, logistics, HR, finance — all in one panel, organized by area.</p>',
-    'bi.demoBadge': '▶ Interactive demo', 'bi.demoSub': 'Click through the tabs to explore each module',
-    'bi.demoUrl': 'Commercial Dashboard · 360° Analysis · JV Systems', 'bi.live': 'Live',
-    'bi.openBtn': 'Open full dashboard ↗', 'bi.ctaBtn': 'I want one for my company →',
-
-
+    'hero.title': "Stop running your business on Excel and WhatsApp",
+    'hero.desc': "At JV Systems we build custom systems: work orders, invoicing, bookings, time tracking. You tell us how you work today and we build something your team can use from their phones.",
+    'hero.cta': "Message us on WhatsApp",
+    'hero.cta2': "See what we do",
+    'hero.pie': "OrdenPro, the system we built for a technical services company. Sample data shown.",
+    'hero.demo': "Try it yourself",
+    'sis.title': "Some of the systems we have built",
+    'sis.desc': "Each one came out of a specific problem in a business. Where there was client information, we used sample data.",
+    'sis.a.l': "Try OrdenPro",
+    'sis.a.h': "Service orders and invoicing",
+    'sis.a.p1': "Orders were on paper and WhatsApp. Some got lost and others were invoiced late.",
+    'sis.a.p2': "Now the technician enters it on a phone, the customer signs on screen and gets the receipt. The AFIP invoice comes out of the same system.",
+    'sis.b.h': "Online store",
+    'sis.b.p1': "Customers choose, fill the cart and pay with Mercado Pago. The owner updates prices and stock, and sees what sells and what does not.",
+    'sis.c.l': "Try the barbershop demo",
+    'sis.c.h': "Online bookings",
+    'sis.c.p1': "Customers book on their own and the business sees the day, the payments and who needs a reminder.",
+    'sis.d.h': "Time tracking",
+    'sis.d.p1': "Each employee clocks in from their phone, at the plant or on site. The office sees who arrived, where they are and how many hours each project takes.",
+    'sis.e.l': "Open the sample dashboard",
+    'sis.e.h': "Orders and delivery",
+    'sis.e.p1': "From order to delivery: what to prepare, which vehicle takes it and how sales are going this month.",
+    'sis.f.h': "We also built",
+    'sis.f.p1': "An app to run a large community celebration, with payments and guest reception.",
+    'sis.f.p2': "A web panel connected to a PLC, to monitor and operate plant equipment from the browser.",
+    'sis.f.p3': "A budget planner that shows how the month will close.",
+    'sis.g.h': "Is yours not here?",
+    'sis.g.p1': "That is the usual case. It almost always starts with a spreadsheet that has reached its limit: quotes, stock, maintenance, collections, cash, staff leave.",
+    'sis.g.p2': "Send us that spreadsheet or tell us how you do it today, and we will tell you if it can be solved and how.",
+    'sis.g.b': "Tell us about your case",
+    'nav.sobre': "About us",
+    'nav.sis': 'Systems',
+    'nav.marc': 'Attendance',
+    'nav.bi': 'Dashboards',
+    'nav.proceso': 'Process',
+    'nav.contacto': 'Contact',
+    'nav.cta': 'Discuss your project',
+    'nav.cta2': 'Discuss your project →',
+    'sobre.title': "You talk to the person who builds your system",
+    'sobre.p1': "Behind JV Systems is Juan Villanueva, who listens to the problem, builds the system and answers when something is not working.",
+    'sobre.p2': "There are no salespeople or help desk in between, so you do not have to explain everything twice.",
+    'marc.title': "Your team clocks in where they work",
+    'marc.desc': "Hours add up on their own, so nobody has to copy timesheets at the end of the month.",
+    'marc.app.h': "From the phone",
+    'marc.app.p': "For people on site, on the road or across several branches. Each person clocks in from their phone and the location is recorded. A photo too, if you want. No equipment to buy.",
+    'marc.hw.h': "With a reader at the entrance",
+    'marc.hw.p': "For plants, offices and shops. It can be a card or key fob, fingerprint or facial recognition. In a workshop with greasy hands a card works best; we help you choose.",
+    'bi.title': "Your business numbers on one screen",
+    'bi.desc': "Sales, deliveries, staff and expenses, without waiting for someone to put the report together. We connect it to what you already use: Excel, Google Sheets, your management system or a database.",
+    'bi.openBtn': "Open the sample dashboard",
     'footer.priv': 'Privacy policy',
-    'faq.tag': '— FAQ', 'faq.title': 'Before you write to me',
-    'faq.q1': 'How long does it take to get a system ready?', 'faq.a1': 'It depends on the scope. I work in stages: a first working version within days, then adjusted and expanded with your team’s real use.',
-    'faq.q2': 'How much does it cost?', 'faq.a2': 'It depends on what you need to solve. After an initial conversation I send you a written quote before any work starts.',
-    'faq.q3': 'Do I need to install anything or buy equipment?', 'faq.a3': 'No. It works from the browser on a phone, tablet or computer, and can be installed as an app. Only if you want attendance control with a physical reader is a device added.',
-    'faq.q4': 'Can you work with what I already use (Excel, another system)?', 'faq.a4': 'Yes. We start from your current spreadsheets and processes and, when needed, connect with the systems you already have, such as invoicing or databases.',
-    'faq.q5': 'What happens after delivery?', 'faq.a5': 'The system is not frozen: you can ask for adjustments and new features as your business changes, with direct contact with me over WhatsApp.',
-    'faq.q6': 'Is there a contract?', 'faq.a6': 'Yes. Every project is formalized with a services contract that sets out the scope, deadlines and conditions.',
-    'faq.q7': 'Do you work with companies in other cities or countries?', 'faq.a7': 'Yes. I work remotely: meetings are by video call or WhatsApp, and the system is used from anywhere.',
-
-
-    'proceso.tag': '— How I work', 'proceso.title': 'From your problem to the system you need',
-    'proceso.desc': 'A story that repeats with every client. Sound familiar?',
-    'proceso.s1.tag': '⚠️ The Problem', 'proceso.s1.title': 'Inefficient management',
-    'proceso.s1.desc': 'The business grows but processes stay manual. Spreadsheets, paper and scattered information that costs money.',
-    'proceso.s2.tag': '⏰ The Time', 'proceso.s2.title': `There's never enough time`,
-    'proceso.s2.desc': 'Late reports, wrong decisions. Tasks pile up and growth stalls.',
-    'proceso.s3.tag': '🔍 The Search', 'proceso.s3.title': 'They decide to look for help',
-    'proceso.s3.desc': `They know they can't keep growing like this, and look for a real solution, not just another spreadsheet.`,
-    'proceso.s4.tag': '📞 The Contact', 'proceso.s4.title': 'We set up a call',
-    'proceso.s4.desc': 'I listen to how the business runs today. No jargon — I understand the problem before proposing anything.',
-    'proceso.s5.tag': '🔎 Discovery', 'proceso.s5.title': 'I analyze your business in depth',
-    'proceso.s5.desc': 'Processes, resources, workflows and opportunities. Real data for real decisions.',
-    'proceso.s6.tag': '🎯 Design', 'proceso.s6.title': 'I design the solution',
-    'proceso.s6.desc': 'A custom system with automation, integration and smart reports. I show you the flow before building it.',
-    'proceso.s7.tag': '💻 Development', 'proceso.s7.title': 'Implementation and testing',
-    'proceso.s7.desc': 'I build, test, adjust and train. Every detail under control before going live.',
-    'proceso.s8.tag': '📊 Data', 'proceso.s8.title': 'Data-driven decisions',
-    'proceso.s8.desc': 'Real-time information: instant reports and decisions based on data, not gut feeling.',
-    'proceso.s9.tag': '🎉 Outcome', 'proceso.s9.title': 'Satisfied clients',
-    'proceso.s9.desc': 'When your business grows, we grow too. Organized processes, better management, real growth.',
-    'proceso.cta': 'I want my system →',
-
-    'contacto.tag': `— Let's talk`, 'contacto.title': 'Got a problem to solve?',
-    'contacto.desc': `Tell me what your business does and how you run it today. We'll figure out the rest together.`,
-    'contacto.infoTag': 'Direct contact',
-    'contacto.infoDesc': 'Custom systems developer. I reply fast — usually the same day.',
-    'contacto.wa.small': 'WhatsApp available', 'contacto.mail.small': 'Inquiries and quotes',
-    'contacto.loc.text': 'Remote · Anywhere', 'contacto.loc.small': 'I work with clients from anywhere in the world',
-    'contacto.form.name.label': 'Your name', 'contacto.form.name.ph': `What's your name?`,
-    'contacto.form.biz.label': 'Your business / company', 'contacto.form.biz.ph': 'What does it do?',
-    'contacto.form.contact.label': 'WhatsApp or email', 'contacto.form.contact.ph': 'So I can reply',
+    'faq.title': "Questions we always get",
+    'faq.q1': 'How long does it take to get a system ready?',
+    'faq.a1': "It depends on what is needed. We work in stages: a first version within days, then adjusted and expanded as your team uses it.",
+    'faq.q2': 'How much does it cost?',
+    'faq.a2': "It depends on what you need to solve. After a first conversation we send you a written quote, before any work starts.",
+    'faq.q3': 'Do I need to install anything or buy equipment?',
+    'faq.a3': 'No. It works from the browser on a phone, tablet or computer, and can be installed as an app. Only if you want attendance control with a physical reader is a device added.',
+    'faq.q4': 'Can you work with what I already use (Excel, another system)?',
+    'faq.a4': 'Yes. We start from your current spreadsheets and processes and, when needed, connect with the systems you already have, such as invoicing or databases.',
+    'faq.q5': 'What happens after delivery?',
+    'faq.a5': "You can ask for adjustments and new features as your business changes. You write to us directly on WhatsApp.",
+    'faq.q6': 'Is there a contract?',
+    'faq.a6': 'Yes. Every project is formalized with a services contract that sets out the scope, deadlines and conditions.',
+    'faq.q7': "Do you work with companies in other cities or countries?",
+    'faq.a7': "Yes. We work remotely: meetings are by video call or WhatsApp, and the system can be used from anywhere.",
+    'proceso.title': "How we work",
+    'proceso.s1.title': "You tell us how you do it today",
+    'proceso.s1.desc': "By WhatsApp or video call. The spreadsheet you use, a photo of the notebook or a voice message is enough.",
+    'proceso.s2.title': "We send you a written quote",
+    'proceso.s2.desc': "With what it includes, the timeline and the price. If it works for you, we sign a contract and start.",
+    'proceso.s3.title': "You try a first version",
+    'proceso.s3.desc': "Your team uses it for real work and we fix what does not fit.",
+    'proceso.s4.title': "We stay after delivery",
+    'proceso.s4.desc': "If the business changes, so does the system. Write to us and we adjust it.",
+    'contacto.title': "Tell us what you want to solve",
+    'contacto.desc': "We usually reply the same day. If you prefer, write to us directly:",
+    'contacto.form.name.label': 'Your name',
+    'contacto.form.name.ph': `What's your name?`,
+    'contacto.form.biz.label': 'Your business / company',
+    'contacto.form.biz.ph': 'What does it do?',
+    'contacto.form.contact.label': 'WhatsApp or email',
+    'contacto.form.contact.ph': "So we can reply",
     'contacto.form.problem.label': 'What problem do you want to solve?',
-    'contacto.form.problem.ph': `Tell me how you handle things today and what you'd like to improve. No need to get technical.`,
-    'contacto.form.submit': 'Send inquiry →',
-
-    'footer.copy': '© 2026 <span>JV Systems</span> · Juan Villanueva · Intelligent Digital Solutions',
-    'footer.sub': 'All systems are original, custom-built developments.',
-
+    'contacto.form.problem.ph': "Tell us how you handle it today and what you would like to improve.",
+    'contacto.form.submit': "Send on WhatsApp",
+    'footer.copy': "© 2026 JV Systems · Juan Villanueva",
     'wa.title': 'Message on WhatsApp',
   },
   pt: {
-    "hero.title": "Pare de tocar seu negócio com Excel e WhatsApp",
-    "hero.desc": "Sou Juan Villanueva e faço sistemas sob medida: ordens de serviço, faturamento, agendamentos, controle de ponto. Você me conta como trabalha hoje e eu monto algo que sua equipe possa usar pelo celular.",
-    "hero.cta": "Me chame no WhatsApp",
-    "hero.cta2": "Ver o que já fiz",
-    "hero.pie": "OrdenPro, o sistema que fiz para uma empresa de serviços técnicos. Os dados são de exemplo.",
-    "hero.demo": "Entre e teste",
-    "sis.title": "Alguns sistemas que já fiz",
-    "sis.desc": "Cada um nasceu de um problema específico de um negócio. Onde havia informações de clientes, usei dados de exemplo.",
-    "sis.a.l": "Testar o OrdenPro",
-    "sis.a.h": "Ordens de serviço e faturamento",
-    "sis.a.p1": "As ordens ficavam no papel e no WhatsApp. Algumas se perdiam e outras eram faturadas com atraso.",
-    "sis.a.p2": "Agora o técnico registra pelo celular, o cliente assina na tela e recebe o comprovante. A fatura da AFIP sai do mesmo sistema.",
-    "sis.b.h": "Loja online",
-    "sis.b.p1": "O cliente escolhe, monta o carrinho e paga com Mercado Pago. O dono altera preços e estoque sozinho e vê o que vende e o que não vende.",
-    "sis.c.l": "Testar a demo de uma barbearia",
-    "sis.c.h": "Agendamento online",
-    "sis.c.p1": "O cliente agenda sozinho e o negócio vê a agenda do dia, os pagamentos e quem precisa de lembrete.",
-    "sis.d.h": "Controle de ponto",
-    "sis.d.p1": "Cada funcionário marca pelo telefone, na fábrica ou na obra. No escritório veem quem chegou, onde está e quantas horas cada projeto leva.",
-    "sis.e.l": "Abrir o painel de exemplo",
-    "sis.e.h": "Pedidos e entregas",
-    "sis.e.p1": "Do pedido à entrega: o que preparar, qual veículo leva e como estão as vendas do mês.",
-    "sis.f.h": "Também fiz",
-    "sis.f.p1": "Um app para organizar uma festa de padroeira, com cobranças e recepção das pessoas.",
-    "sis.f.p2": "Um painel web conectado a um CLP, para ver e operar equipamentos da fábrica pelo navegador.",
-    "sis.f.p3": "Um planejador de gastos que mostra como o mês vai fechar.",
-    "sis.g.h": "O seu não está aqui?",
-    "sis.g.p1": "É o mais comum. Quase sempre o ponto de partida é uma planilha que já não dá conta: orçamentos, estoque, manutenção, cobranças, caixa, férias da equipe.",
-    "sis.g.p2": "Me mande essa planilha ou conte como fazem hoje, e eu digo se dá para resolver e como.",
-    "sis.g.b": "Conte seu caso",
-    'nav.sobre': 'Sobre mim', 'nav.casos': 'Casos de sucesso', 'nav.sis': 'Sistemas','nav.marc': 'Marcação', 'nav.bi': 'Dashboards', 'nav.proceso': 'Processo', 'nav.contacto': 'Contato',
-    'nav.cta': 'Consulte seu projeto', 'nav.cta2': 'Consulte seu projeto →',
-
-
-
-
-    'sobre.tag': '— Sobre mim',
-    'sobre.title': 'Sou Juan Villanueva,<br><em>desenvolvedor</em> de sistemas sob medida',
-    'sobre.p1': 'Sou especializado em construir sistemas digitais que resolvem problemas reais de negócios. Cada projeto nasce de entender como sua empresa opera — os campos, os fluxos, os problemas do dia a dia.',
-    'sobre.p2': 'Não vendo software de prateleira. Converso com você, entendo sua operação, construo o que você precisa e acompanho depois da entrega.',
-    'sobre.row1.t': 'Foco no seu negócio', 'sobre.row1.d': 'O sistema reflete como você trabalha, não o contrário',
-    'sobre.row2.t': 'Entrega rápida', 'sobre.row2.d': 'Primeiras versões funcionais em dias, não meses',
-    'sobre.row3.t': 'Funciona em qualquer dispositivo', 'sobre.row3.d': 'Celular, tablet ou computador. Instala-se como app, sem passar pelas lojas',
-    'sobre.row4.t': 'Suporte e evolução', 'sobre.row4.d': 'O sistema cresce junto com seu negócio',
-    'sobre.row5.t': 'Comunicação direta', 'sobre.row5.d': 'Mudanças e ajustes pelo WhatsApp durante todo o projeto',
-
-
-    'marc.tag': '— Controle de Ponto',
-    'marc.title': 'Marcação de ponto, <em style="font-style:normal;color:var(--accent)">do seu jeito</em>',
-    'marc.desc': 'Pelo celular ou com um leitor na porta da fábrica. Você escolhe como sua equipe registra o ponto — o sistema se adapta.',
-    'marc.app.h': 'Pelo celular',
-    'marc.app.p': 'Cada funcionário registra entrada e saída pelo próprio celular, sem instalar nada — funciona como um app.',
-    'marc.app.li': '<li>Geolocalização em cada marcação</li><li>Verificação opcional por foto</li><li>Relatórios de horas automáticos</li><li>Sem custo de hardware — funciona em qualquer celular</li>',
-    'marc.app.badge': 'Registrando Entrada',
-    'marc.app.gps': '📍 Localização obtida (±8m)',
-    'marc.app.cam': '📷 Verificação por câmera',
-    'marc.hw.h': 'Com terminal físico na planta',
-    'marc.hw.p': 'Para quando você quer um ponto fixo de marcação na entrada. Integramos o equipamento com seu sistema — você escolhe a tecnologia.',
-    'marc.hw.options': '<strong>Cartão ou chaveiro RFID:</strong> rápido e resistente a mãos sujas ou engraxadas, ideal para plantas industriais. <strong>Reconhecimento facial:</strong> sem contato e sem poder marcar por um colega — ideal para escritórios e comércios. <strong>Leitor de digital:</strong> a opção clássica e econômica para ambientes de escritório. Te oriento de acordo com o ambiente de trabalho da sua equipe.',
-    'marc.cta': 'Quero controlar a assiduidade da minha equipe →',
-
-    'bi.tag': '— Business Intelligence',
-    'bi.title': 'Transforme seus dados em <em style="font-style:normal;color:var(--accent)">decisões</em>',
-    'bi.desc': 'Conectamos qualquer fonte de dados a painéis de controle interativos em tempo real. Não importa como você trabalha hoje.',
-    'bi.sourcesTitle': '📂 Conectamos seus dados de qualquer fonte',
-    'bi.src1': '<strong>Excel / Google Sheets</strong><span>Planilhas existentes, sem migrar nada</span>',
-    'bi.src2': '<strong>SQL / Access / MySQL</strong><span>Bancos de dados relacionais</span>',
-    'bi.src3': '<strong>APIs e serviços web</strong><span>Dados em tempo real de sistemas externos</span>',
-    'bi.src4': '<strong>Google Drive / OneDrive</strong><span>Arquivos na nuvem, sincronização automática</span>',
-    'bi.src5': '<strong>Formulários / Google Forms</strong><span>Respostas convertidas em relatórios na hora</span>',
-    'bi.src6': '<strong>Seus sistemas sob medida</strong><span>Os sistemas JV Systems já têm integração nativa</span>',
-    'bi.outputsTitle': '📈 E transformamos em',
-    'bi.feat1': '<strong>Dashboards em Power BI</strong><p>Painéis profissionais com gráficos, mapas, KPIs e filtros interativos. Acesso de qualquer dispositivo.</p>',
-    'bi.feat2': '<strong>Visualização em tempo real</strong><p>Dados atualizados automaticamente. Sem exportar arquivos nem montar relatórios manuais.</p>',
-    'bi.feat3': '<strong>Relatórios automáticos</strong><p>Envio programado por e-mail. O relatório chega sozinho, sem que ninguém precise montá-lo.</p>',
-    'bi.feat4': '<strong>Indicadores de gestão</strong><p>Vendas, logística, RH, finanças — tudo em um só painel organizado por área.</p>',
-    'bi.demoBadge': '▶ Demo interativa', 'bi.demoSub': 'Clique nas abas para explorar cada módulo',
-    'bi.demoUrl': 'Dashboard Comercial · Análise 360° · JV Systems', 'bi.live': 'Ao vivo',
-    'bi.openBtn': 'Abrir dashboard completo ↗', 'bi.ctaBtn': 'Quero um para minha empresa →',
-
-
+    'hero.title': "Pare de tocar seu negócio com Excel e WhatsApp",
+    'hero.desc': "Na JV Systems desenvolvemos sistemas sob medida: ordens de serviço, faturamento, agendamentos, controle de ponto. Você nos conta como trabalha hoje e montamos algo que sua equipe possa usar pelo celular.",
+    'hero.cta': "Fale conosco no WhatsApp",
+    'hero.cta2': "Ver o que fazemos",
+    'hero.pie': "OrdenPro, o sistema que desenvolvemos para uma empresa de serviços técnicos. Os dados são de exemplo.",
+    'hero.demo': "Entre e teste",
+    'sis.title': "Alguns sistemas que desenvolvemos",
+    'sis.desc': "Cada um nasceu de um problema específico de um negócio. Onde havia informações de clientes, usamos dados de exemplo.",
+    'sis.a.l': "Testar o OrdenPro",
+    'sis.a.h': "Ordens de serviço e faturamento",
+    'sis.a.p1': "As ordens ficavam no papel e no WhatsApp. Algumas se perdiam e outras eram faturadas com atraso.",
+    'sis.a.p2': "Agora o técnico registra pelo celular, o cliente assina na tela e recebe o comprovante. A fatura da AFIP sai do mesmo sistema.",
+    'sis.b.h': "Loja online",
+    'sis.b.p1': "O cliente escolhe, monta o carrinho e paga com Mercado Pago. O dono altera preços e estoque sozinho e vê o que vende e o que não vende.",
+    'sis.c.l': "Testar a demo de uma barbearia",
+    'sis.c.h': "Agendamento online",
+    'sis.c.p1': "O cliente agenda sozinho e o negócio vê a agenda do dia, os pagamentos e quem precisa de lembrete.",
+    'sis.d.h': "Controle de ponto",
+    'sis.d.p1': "Cada funcionário marca pelo telefone, na fábrica ou na obra. No escritório veem quem chegou, onde está e quantas horas cada projeto leva.",
+    'sis.e.l': "Abrir o painel de exemplo",
+    'sis.e.h': "Pedidos e entregas",
+    'sis.e.p1': "Do pedido à entrega: o que preparar, qual veículo leva e como estão as vendas do mês.",
+    'sis.f.h': "Também desenvolvemos",
+    'sis.f.p1': "Um app para organizar uma festa de padroeira, com cobranças e recepção das pessoas.",
+    'sis.f.p2': "Um painel web conectado a um CLP, para ver e operar equipamentos da fábrica pelo navegador.",
+    'sis.f.p3': "Um planejador de gastos que mostra como o mês vai fechar.",
+    'sis.g.h': "O seu não está aqui?",
+    'sis.g.p1': "É o mais comum. Quase sempre o ponto de partida é uma planilha que já não dá conta: orçamentos, estoque, manutenção, cobranças, caixa, férias da equipe.",
+    'sis.g.p2': "Mande essa planilha ou conte como fazem hoje, e dizemos se dá para resolver e como.",
+    'sis.g.b': "Conte seu caso",
+    'nav.sobre': "Sobre nós",
+    'nav.sis': 'Sistemas',
+    'nav.marc': 'Marcação',
+    'nav.bi': 'Dashboards',
+    'nav.proceso': 'Processo',
+    'nav.contacto': 'Contato',
+    'nav.cta': 'Consulte seu projeto',
+    'nav.cta2': 'Consulte seu projeto →',
+    'sobre.title': "Você fala com quem desenvolve seu sistema",
+    'sobre.p1': "Por trás da JV Systems está Juan Villanueva, que ouve o problema, desenvolve o sistema e responde quando algo não funciona.",
+    'sobre.p2': "Não há vendedores nem central de atendimento no meio, então você não precisa explicar tudo duas vezes.",
+    'marc.title': "Sua equipe marca onde trabalha",
+    'marc.desc': "As horas se somam sozinhas e no fim do mês ninguém precisa passar planilhas à mão.",
+    'marc.app.h': "Pelo celular",
+    'marc.app.p': "Para quem trabalha em obras, na rua ou em várias unidades. Cada um marca pelo telefone e fica registrado onde estava. Se quiser, também com foto. Não é preciso comprar equipamentos.",
+    'marc.hw.h': "Com um leitor na entrada",
+    'marc.hw.p': "Para fábricas, escritórios e lojas. Pode ser cartão ou chaveiro, digital ou reconhecimento facial. Numa oficina com as mãos engraxadas o cartão é melhor; ajudamos você a escolher.",
+    'bi.title': "Os números do negócio em uma só tela",
+    'bi.desc': "Vendas, entregas, equipe e despesas, sem esperar que alguém monte o relatório. Conectamos com o que você já usa: Excel, Google Sheets, seu sistema de gestão ou um banco de dados.",
+    'bi.openBtn': "Abrir o painel de exemplo",
     'footer.priv': 'Política de privacidade',
-    'faq.tag': '— Perguntas frequentes', 'faq.title': 'Antes de me escrever',
-    'faq.q1': 'Quanto tempo leva para um sistema ficar pronto?', 'faq.a1': 'Depende do escopo. Trabalho em etapas: uma primeira versão funcional em dias, que depois é ajustada e ampliada com o uso real da sua equipe.',
-    'faq.q2': 'Quanto custa?', 'faq.a2': 'Depende do que você precisa resolver. Depois de uma conversa inicial envio um orçamento por escrito, antes de começar a trabalhar.',
-    'faq.q3': 'Preciso instalar algo ou comprar equipamentos?', 'faq.a3': 'Não. Funciona no navegador do celular, tablet ou computador, e pode ser instalado como app. Só se você quiser controle de ponto com leitor físico é que se soma um equipamento.',
-    'faq.q4': 'Vocês conseguem trabalhar com o que eu já uso (Excel, outro sistema)?', 'faq.a4': 'Sim. Partimos das suas planilhas e processos atuais e, quando necessário, conectamos com os sistemas que você já tem, como faturamento ou bancos de dados.',
-    'faq.q5': 'O que acontece depois da entrega?', 'faq.a5': 'O sistema não fica congelado: você pode pedir ajustes e novas funções conforme seu negócio muda, com contato direto comigo pelo WhatsApp.',
-    'faq.q6': 'Existe contrato?', 'faq.a6': 'Sim. Cada projeto é formalizado com um contrato de serviços em que ficam definidos o escopo, os prazos e as condições.',
-    'faq.q7': 'Você trabalha com empresas de outras cidades ou países?', 'faq.a7': 'Sim. Trabalho de forma remota: as reuniões são por videochamada ou WhatsApp e o sistema é usado de qualquer lugar.',
-
-
-    'proceso.tag': '— Como trabalho', 'proceso.title': 'Do seu problema ao sistema que você precisa',
-    'proceso.desc': 'Uma história que se repete com cada cliente. Você se identifica?',
-    'proceso.s1.tag': '⚠️ O Problema', 'proceso.s1.title': 'Gestão ineficiente',
-    'proceso.s1.desc': 'O negócio cresce, mas os processos continuam manuais. Planilhas, papéis e informações espalhadas que custam dinheiro.',
-    'proceso.s2.tag': '⏰ O Tempo', 'proceso.s2.title': 'O tempo não é suficiente',
-    'proceso.s2.desc': 'Relatórios atrasados, decisões erradas. As tarefas se acumulam e o crescimento trava.',
-    'proceso.s3.tag': '🔍 A Busca', 'proceso.s3.title': 'Decidem buscar ajuda',
-    'proceso.s3.desc': 'Sabem que assim não conseguem continuar crescendo e buscam uma solução real, não mais uma planilha.',
-    'proceso.s4.tag': '📞 O Contato', 'proceso.s4.title': 'Marcamos uma conversa',
-    'proceso.s4.desc': 'Escuto como o negócio funciona hoje. Sem tecnicismos — entendo o problema antes de propor qualquer coisa.',
-    'proceso.s5.tag': '🔎 Levantamento', 'proceso.s5.title': 'Analiso seu negócio a fundo',
-    'proceso.s5.desc': 'Processos, recursos, fluxos e oportunidades. Dados reais para decisões reais.',
-    'proceso.s6.tag': '🎯 Design', 'proceso.s6.title': 'Desenho a solução',
-    'proceso.s6.desc': 'Sistema sob medida com automação, integração e relatórios inteligentes. Mostro o fluxo antes de construir.',
-    'proceso.s7.tag': '💻 Desenvolvimento', 'proceso.s7.title': 'Implementação e testes',
-    'proceso.s7.desc': 'Desenvolvo, testo, ajusto e capacito. Cada detalhe sob controle antes de entrar em produção.',
-    'proceso.s8.tag': '📊 Dados', 'proceso.s8.title': 'Decisões com dados',
-    'proceso.s8.desc': 'Informação em tempo real: relatórios instantâneos e decisões baseadas em dados, não em intuição.',
-    'proceso.s9.tag': '🎉 Resultado', 'proceso.s9.title': 'Clientes satisfeitos',
-    'proceso.s9.desc': 'Quando seu negócio cresce, nós também crescemos. Processos organizados, melhor gestão, crescimento real.',
-    'proceso.cta': 'Quero meu sistema →',
-
-    'contacto.tag': '— Vamos conversar', 'contacto.title': 'Tem um problema para resolver?',
-    'contacto.desc': 'Me conte o que sua empresa faz e como você a gerencia hoje. O resto a gente vê juntos.',
-    'contacto.infoTag': 'Contato direto',
-    'contacto.infoDesc': 'Desenvolvedor de sistemas sob medida. Respondo rápido — geralmente no mesmo dia.',
-    'contacto.wa.small': 'WhatsApp disponível', 'contacto.mail.small': 'Consultas e orçamentos',
-    'contacto.loc.text': 'Remoto · Em qualquer lugar', 'contacto.loc.small': 'Trabalho com clientes de qualquer lugar do mundo',
-    'contacto.form.name.label': 'Seu nome', 'contacto.form.name.ph': 'Qual é o seu nome?',
-    'contacto.form.biz.label': 'Seu negócio / empresa', 'contacto.form.biz.ph': 'O que ela faz?',
-    'contacto.form.contact.label': 'WhatsApp ou e-mail', 'contacto.form.contact.ph': 'Para eu te responder',
+    'faq.title': "Perguntas que sempre nos fazem",
+    'faq.q1': 'Quanto tempo leva para um sistema ficar pronto?',
+    'faq.a1': "Depende do que for necessário. Trabalhamos em etapas: uma primeira versão em dias, que depois é ajustada e ampliada com o uso da sua equipe.",
+    'faq.q2': 'Quanto custa?',
+    'faq.a2': "Depende do que você precisa resolver. Depois de uma primeira conversa enviamos um orçamento por escrito, antes de começar a trabalhar.",
+    'faq.q3': 'Preciso instalar algo ou comprar equipamentos?',
+    'faq.a3': 'Não. Funciona no navegador do celular, tablet ou computador, e pode ser instalado como app. Só se você quiser controle de ponto com leitor físico é que se soma um equipamento.',
+    'faq.q4': 'Vocês conseguem trabalhar com o que eu já uso (Excel, outro sistema)?',
+    'faq.a4': 'Sim. Partimos das suas planilhas e processos atuais e, quando necessário, conectamos com os sistemas que você já tem, como faturamento ou bancos de dados.',
+    'faq.q5': 'O que acontece depois da entrega?',
+    'faq.a5': "Você pode pedir ajustes e novas funções conforme seu negócio muda. Fala direto conosco pelo WhatsApp.",
+    'faq.q6': 'Existe contrato?',
+    'faq.a6': 'Sim. Cada projeto é formalizado com um contrato de serviços em que ficam definidos o escopo, os prazos e as condições.',
+    'faq.q7': "Vocês trabalham com empresas de outras cidades ou países?",
+    'faq.a7': "Sim. Trabalhamos de forma remota: as reuniões são por videochamada ou WhatsApp e o sistema é usado de qualquer lugar.",
+    'proceso.title': "Como trabalhamos",
+    'proceso.s1.title': "Você nos conta como fazem hoje",
+    'proceso.s1.desc': "Por WhatsApp ou videochamada. Serve a planilha que usam, uma foto do caderno ou um áudio.",
+    'proceso.s2.title': "Enviamos um orçamento por escrito",
+    'proceso.s2.desc': "Com o que inclui, o prazo e o preço. Se estiver de acordo, assinamos um contrato e começamos.",
+    'proceso.s3.title': "Você testa uma primeira versão",
+    'proceso.s3.desc': "Sua equipe usa no trabalho real e vamos corrigindo o que não encaixa.",
+    'proceso.s4.title': "Continuamos depois da entrega",
+    'proceso.s4.desc': "Se o negócio muda, o sistema também. Você nos escreve e ajustamos.",
+    'contacto.title': "Conte o que você quer resolver",
+    'contacto.desc': "Geralmente respondemos no mesmo dia. Se preferir, escreva direto:",
+    'contacto.form.name.label': 'Seu nome',
+    'contacto.form.name.ph': 'Qual é o seu nome?',
+    'contacto.form.biz.label': 'Seu negócio / empresa',
+    'contacto.form.biz.ph': 'O que ela faz?',
+    'contacto.form.contact.label': 'WhatsApp ou e-mail',
+    'contacto.form.contact.ph': "Para respondermos",
     'contacto.form.problem.label': 'Que problema você quer resolver?',
-    'contacto.form.problem.ph': 'Conte como você faz as coisas hoje e o que gostaria de melhorar. Não precisa ser técnico.',
-    'contacto.form.submit': 'Enviar consulta →',
-
-    'footer.copy': '© 2026 <span>JV Systems</span> · Juan Villanueva · Soluções Digitais Inteligentes',
-    'footer.sub': 'Todos os sistemas são desenvolvimentos originais sob medida.',
-
+    'contacto.form.problem.ph': "Conte como fazem hoje e o que gostaria de melhorar.",
+    'contacto.form.submit': "Enviar pelo WhatsApp",
+    'footer.copy': "© 2026 JV Systems · Juan Villanueva",
     'wa.title': 'Escrever no WhatsApp',
   },
 };
