@@ -253,6 +253,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#13182a;color:#e2e8f
 ::-webkit-scrollbar{width:5px;height:5px}
 ::-webkit-scrollbar-track{background:rgba(255,255,255,.04)}
 ::-webkit-scrollbar-thumb{background:rgba(245,158,11,.3);border-radius:3px}
+.mapa-oscuro{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.5)}
 </style>
 </head>
 <body>
@@ -1995,11 +1996,11 @@ function buildFlotaMap(vehiculos) {
 
   flotaMap = L.map('flota-map', {
     center: [-33, -63], zoom: 4.2, zoomSnap: 0.1,
-    zoomControl: true, attributionControl: false,
+    zoomControl: true, attributionControl: true,
     scrollWheelZoom: true, dragging: true
   });
 
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(flotaMap);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, className: 'mapa-oscuro', attribution: '© OpenStreetMap' }).addTo(flotaMap);
 
   const coords = {
     'Córdoba':      [-31.42, -64.18], 'Rosario':      [-32.94, -60.65],
@@ -3342,7 +3343,7 @@ function initMap() {
     zoom: 3.8,
     zoomSnap: 0.1,
     zoomControl: true,
-    attributionControl: false,
+    attributionControl: true,
     scrollWheelZoom: true,
     dragging: true,
     doubleClickZoom: true,
@@ -3350,9 +3351,7 @@ function initMap() {
   });
   leafletMap = map;
 
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-    maxZoom: 19
-  }).addTo(map);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, className: 'mapa-oscuro', attribution: '© OpenStreetMap' }).addTo(map);
 
   // Provincias con datos
   // Datos por provincia: ventas, tickets, tkt_prom, clientes, costo, margen, pts, meses[6]
