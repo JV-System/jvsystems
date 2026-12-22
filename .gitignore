@@ -17,3 +17,10 @@ juegos/_muestras_voz/
 
 # Clave para ver las opiniones de La Juntada
 juegos/firebase/CLAVE_OPINIONES.txt
+
+# Privado: queda solo en la compu, nunca se publica
+/Contrato_*
+/gen_branca_doc.js
+*_backup_*.json
+/marcacion/js/*.py
+/marcacion/js/*.csv
