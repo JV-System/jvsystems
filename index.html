@@ -292,21 +292,23 @@
     .hero-foto figcaption a { color: #fff; white-space: nowrap; }
 
     /* ── SISTEMAS ── */
-    .sis { background: #fff; color: #141a24; padding: 6rem var(--margen); }
+    .sis { background: #fff; color: #141a24; padding: 5.5rem var(--margen); }
     .sis h2 { font-size: clamp(1.9rem, 3vw, 2.7rem); font-weight: 700; letter-spacing: -.025em; line-height: 1.15; margin-bottom: .8rem; }
     .sis-intro { font-size: 1.1rem; line-height: 1.6; color: #4a5465; max-width: 42rem; margin-bottom: 3.5rem; }
-    .sis-grilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4rem 3rem; align-items: start; }
-    .sis-foto { display: block; border-radius: 8px; overflow: hidden; border: 1px solid #d9dee6; margin-bottom: 1.3rem; background: #eef0f4; }
-    .sis-foto img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; object-position: top; }
-    .sis h3 { font-size: 1.4rem; font-weight: 700; letter-spacing: -.015em; margin-bottom: .5rem; }
-    .sis-item p { font-size: 1.05rem; line-height: 1.6; color: #3d4757; max-width: 38rem; }
-    .sis-item p + p { margin-top: .8rem; }
-    .sis-mas { margin-top: 5rem; padding-top: 2.5rem; border-top: 1px solid #d9dee6; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem 3rem; }
+    .sis-grilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3.5rem 3rem; }
+    .sis-foto { display: block; width: 100%; border-radius: 8px; overflow: hidden; border: 1px solid #d9dee6; margin-bottom: 1.3rem; background: #eef0f4; }
+    .sis-foto img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: top; }
+    .sis h3 { font-size: 1.3rem; font-weight: 700; letter-spacing: -.01em; line-height: 1.3; margin-bottom: .45rem; }
+    .sis-item { display: flex; flex-direction: column; align-items: flex-start; }
+    .sis-item .enlace { margin-top: .9rem; font-size: 1.05rem; color: #3d4757; }
+    .sis-item p { flex-grow: 1; font-size: 1.05rem; line-height: 1.6; color: #3d4757; max-width: 38rem; }
+    
+    .sis-mas { margin-top: 3.5rem; padding-top: 2.5rem; border-top: 1px solid #d9dee6; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.5rem 4rem; }
     .sis-mas p { font-size: 1.05rem; line-height: 1.65; color: #3d4757; margin-bottom: 1.1rem; max-width: 44rem; }
     .sis-mas p strong { color: #141a24; }
     @media (max-width: 960px) {
       .hero { grid-template-columns: minmax(0, 1fr); gap: 3rem; padding: 6.5rem 1.25rem 3.5rem; }
-      .sis { padding: 4rem 1.25rem; }
+      .sis { padding: 3.75rem 1.25rem; }
       .sis-grilla { grid-template-columns: minmax(0, 1fr); gap: 3.25rem 0; }
       .sis-mas { grid-template-columns: minmax(0, 1fr); margin-top: 3.5rem; }
     }
@@ -320,7 +322,7 @@
     .blq.gris { background: #f2f4f7; }
     .blq.oscuro { background: #0b1019; color: #fff; }
     .blq h2 { font-size: clamp(1.9rem, 3vw, 2.7rem); font-weight: 700; letter-spacing: -.025em; line-height: 1.15; text-wrap: balance; }
-    .blq h3 { font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; line-height: 1.3; margin-bottom: .45rem; }
+    .blq h3 { font-size: 1.3rem; font-weight: 700; letter-spacing: -.01em; line-height: 1.3; margin-bottom: .45rem; }
     .blq p { font-size: 1.05rem; line-height: 1.6; color: #3d4757; }
     .blq.oscuro p { color: #c3cbd7; }
     .blq p.blq-intro { font-size: 1.1rem; max-width: 42rem; margin-bottom: 1.1rem; }
@@ -428,39 +430,48 @@
 <!-- SISTEMAS -->
 <section class="sis" id="sistemas">
   <h2 data-i18n="sis.title">Algunos sistemas que desarrollamos</h2>
-  <p class="sis-intro" data-i18n="sis.desc">Cada uno salió de un problema puntual de un negocio. Donde había información de clientes, pusimos datos de ejemplo.</p>
+  <p class="sis-intro" data-i18n="sis.desc">La mayoría salió de un problema puntual de un negocio. Donde había información de clientes, pusimos datos de ejemplo.</p>
   <div class="sis-grilla">
     <article class="sis-item">
-      <div class="sis-foto"><img src="img/sis-ordenes.webp?v=2" width="1200" height="750" loading="lazy" alt="OrdenPro: historial de órdenes de servicio" /></div>
-      <h3 data-i18n="sis.a.h">Órdenes de servicio y facturación</h3>
-      <p data-i18n="sis.a.p1">Las órdenes iban en papel y por WhatsApp. Algunas se perdían y otras se facturaban tarde.</p>
-      <p data-i18n="sis.a.p2">Ahora el técnico la carga desde el celular, el cliente firma en la pantalla y le llega el comprobante. La factura de AFIP sale del mismo sistema.</p>
-      <p><a href="/ordenpro/" target="_blank" rel="noopener" class="enlace" data-i18n="sis.a.l">Probar OrdenPro</a></p>
+      <div class="sis-foto"><img src="img/sis-ordenes.webp?v=3" width="1200" height="675" loading="lazy" alt="OrdenPro: historial de órdenes de servicio" /></div>
+      <h3 data-i18n="sis.a.h">Órdenes y facturación</h3>
+      <p data-i18n="sis.a.p1">El técnico carga la orden desde el celular, el cliente firma en la pantalla y la factura de AFIP sale del mismo sistema.</p>
+      <a href="/ordenpro/" target="_blank" rel="noopener" class="enlace" data-i18n="sis.a.l">Probar OrdenPro</a>
     </article>
     <article class="sis-item">
-      <div class="sis-foto"><img src="img/sis-tienda.webp?v=2" width="1200" height="750" loading="lazy" alt="Tienda online con productos, precios y ofertas" /></div>
+      <div class="sis-foto"><img src="img/sis-tienda.webp?v=3" width="1200" height="675" loading="lazy" alt="Tienda online con productos, precios y ofertas" /></div>
       <h3 data-i18n="sis.b.h">Tienda online</h3>
-      <p data-i18n="sis.b.p1">El cliente elige, arma el carrito y paga con Mercado Pago. El dueño cambia precios y stock solo, y ve qué se vende y qué no.</p>
+      <p data-i18n="sis.b.p1">El cliente elige, arma el carrito y paga con Mercado Pago. El dueño cambia precios y stock, y ve qué se vende y qué no.</p>
+      <a href="https://wa.me/543434728484?text=Hola%2C%20vi%20la%20p%C3%A1gina%20y%20quer%C3%ADa%20consultar%20por%20un%20sistema%20para%20mi%20negocio." target="_blank" rel="noopener" class="enlace wa-link" data-i18n="sis.b.l">Consultar por una tienda</a>
     </article>
     <article class="sis-item">
-      <div class="sis-foto"><img src="img/sis-turnos.webp?v=2" width="1200" height="750" loading="lazy" alt="Agenda de turnos con recordatorios por WhatsApp" /></div>
+      <div class="sis-foto"><img src="img/sis-turnos.webp?v=3" width="1200" height="675" loading="lazy" alt="Agenda de turnos con recordatorios por WhatsApp" /></div>
       <h3 data-i18n="sis.c.h">Turnos online</h3>
-      <p data-i18n="sis.c.p1">El cliente reserva solo y el negocio ve la agenda del día, los cobros y a quién hay que recordarle el turno.</p>
-      <p><a href="/barberpro/demo/" target="_blank" rel="noopener" class="enlace" data-i18n="sis.c.l">Probar la demo de una barbería</a></p>
+      <p data-i18n="sis.c.p1">El cliente reserva solo, sin llamar. El negocio ve la agenda del día, los cobros y a quién hay que recordarle el turno.</p>
+      <a href="/barberpro/demo/" target="_blank" rel="noopener" class="enlace" data-i18n="sis.c.l">Probar la demo de turnos</a>
     </article>
     <article class="sis-item">
-      <div class="sis-foto"><img src="img/sis-horas.webp?v=2" width="1200" height="750" loading="lazy" alt="Panel de asistencia con el mapa de marcaciones del equipo" /></div>
+      <div class="sis-foto"><img src="img/sis-horas.webp?v=3" width="1200" height="675" loading="lazy" alt="Panel de asistencia con el mapa de marcaciones del equipo" /></div>
       <h3 data-i18n="sis.d.h">Control de horarios</h3>
-      <p data-i18n="sis.d.p1">Cada empleado marca desde su teléfono, esté en planta o en una obra. En la oficina ven quién llegó, dónde está y cuántas horas lleva cada proyecto.</p>
+      <p data-i18n="sis.d.p1">Cada empleado marca desde su teléfono. En la oficina ven quién llegó, dónde está y cuántas horas lleva cada proyecto.</p>
+      <a href="#marcacion" class="enlace" data-i18n="sis.d.l">Ver cómo se marca</a>
     </article>
     <article class="sis-item">
-      <div class="sis-foto"><img src="img/sis-reparto.webp?v=2" width="1200" height="750" loading="lazy" alt="Flota de vehículos y mapa de entregas" /></div>
+      <div class="sis-foto"><img src="img/sis-reparto.webp?v=3" width="1200" height="675" loading="lazy" alt="Flota de vehículos y mapa de entregas" /></div>
       <h3 data-i18n="sis.e.h">Pedidos y reparto</h3>
-      <p data-i18n="sis.e.p1">Del pedido a la entrega: qué hay que preparar, qué vehículo lo lleva y cómo vienen las ventas del mes.</p>
-      <p><a href="sabores/dashboard-preview.html" target="_blank" rel="noopener" class="enlace" data-i18n="sis.e.l">Abrir el tablero de ejemplo</a></p>
+      <p data-i18n="sis.e.p1">Del pedido a la entrega: qué hay que preparar, qué vehículo lo lleva, por dónde anda y cómo vienen las ventas del mes.</p>
+      <a href="/sabores/dashboard-preview.html" target="_blank" rel="noopener" class="enlace" data-i18n="sis.e.l">Abrir el tablero de ejemplo</a>
     </article>
-    <div class="sis-item">
-      <h3 data-i18n="sis.f.h">También desarrollamos</h3>
+    <article class="sis-item">
+      <div class="sis-foto"><img src="img/sis-eventos.webp?v=3" width="1200" height="675" loading="lazy" alt="Invitación digital de 15 con entrada en QR" /></div>
+      <h3 data-i18n="sis.h.h">Fiestas y eventos</h3>
+      <p data-i18n="sis.h.p1">Los invitados confirman desde la invitación y eligen el menú. En la puerta se escanea el QR y se ve cuántos pasan y su mesa.</p>
+      <a href="/eventos/" target="_blank" rel="noopener" class="enlace" data-i18n="sis.h.l">Probar la demo de eventos</a>
+    </article>
+  </div>
+  <div class="sis-mas">
+    <h2 data-i18n="sis.f.h">También desarrollamos</h2>
+    <div>
       <p data-i18n="sis.f.p1">Una app para organizar una fiesta patronal, con cobros y recepción de la gente.</p>
       <p data-i18n="sis.f.p2">Un panel web conectado a un PLC, para ver y manejar equipos de planta desde el navegador.</p>
       <p data-i18n="sis.f.p3">Un planificador de gastos que avisa cómo va a cerrar el mes.</p>
@@ -499,7 +510,7 @@
       <a href="sabores/dashboard-preview.html" target="_blank" rel="noopener" class="enlace" data-i18n="bi.openBtn">Abrir el tablero de ejemplo</a>
     </div>
   </div>
-  <img class="tablero" src="img/sis-tablero.webp?v=2" width="1800" height="489" loading="lazy" alt="Tablero de ventas con ingresos, órdenes y tendencia diaria, con datos de ejemplo" />
+  <img class="tablero" src="img/sis-tablero.webp?v=3" width="1800" height="489" loading="lazy" alt="Tablero de ventas con ingresos, órdenes y tendencia diaria, con datos de ejemplo" />
 </section>
 
 <!-- PROCESO -->
@@ -674,21 +685,25 @@ const I18N = {
     'hero.pie': "OrdenPro, the system we built for a technical services company. Sample data shown.",
     'hero.demo': "Try it yourself",
     'sis.title': "Some of the systems we have built",
-    'sis.desc': "Each one came out of a specific problem in a business. Where there was client information, we used sample data.",
+    'sis.desc': "Most of them came out of a specific problem in a business. Where there was client information, we used sample data.",
     'sis.a.l': "Try OrdenPro",
-    'sis.a.h': "Service orders and invoicing",
-    'sis.a.p1': "Orders were on paper and WhatsApp. Some got lost and others were invoiced late.",
-    'sis.a.p2': "Now the technician enters it on a phone, the customer signs on screen and gets the receipt. The AFIP invoice comes out of the same system.",
+    'sis.a.h': "Orders and invoicing",
+    'sis.a.p1': "The technician enters the order on a phone, the customer signs on screen and the AFIP invoice comes out of the same system.",
     'sis.b.h': "Online store",
-    'sis.b.p1': "Customers choose, fill the cart and pay with Mercado Pago. The owner updates prices and stock, and sees what sells and what does not.",
-    'sis.c.l': "Try the barbershop demo",
+    'sis.b.p1': "Customers choose, fill the cart and pay with Mercado Pago. The owner updates prices and stock, and sees what sells.",
+    'sis.c.l': "Try the bookings demo",
     'sis.c.h': "Online bookings",
-    'sis.c.p1': "Customers book on their own and the business sees the day, the payments and who needs a reminder.",
+    'sis.c.p1': "Customers book on their own, without calling. The business sees the day, the payments and who needs a reminder.",
     'sis.d.h': "Time tracking",
-    'sis.d.p1': "Each employee clocks in from their phone, at the plant or on site. The office sees who arrived, where they are and how many hours each project takes.",
+    'sis.d.p1': "Each employee clocks in from their phone. The office sees who arrived, where they are and the hours on each project.",
     'sis.e.l': "Open the sample dashboard",
     'sis.e.h': "Orders and delivery",
-    'sis.e.p1': "From order to delivery: what to prepare, which vehicle takes it and how sales are going this month.",
+    'sis.e.p1': "From order to delivery: what to prepare, which vehicle takes it, where it is and how sales are going this month.",
+    'sis.b.l': "Ask about a store",
+    'sis.d.l': "See how it works",
+    'sis.h.h': "Parties and events",
+    'sis.h.p1': "Guests confirm from the invitation and choose their menu. At the door you scan the QR to see how many enter and their table.",
+    'sis.h.l': "Try the events demo",
     'sis.f.h': "We also built",
     'sis.f.p1': "An app to run a large community celebration, with payments and guest reception.",
     'sis.f.p2': "A web panel connected to a PLC, to monitor and operate plant equipment from the browser.",
@@ -764,21 +779,25 @@ const I18N = {
     'hero.pie': "OrdenPro, o sistema que desenvolvemos para uma empresa de serviços técnicos. Os dados são de exemplo.",
     'hero.demo': "Entre e teste",
     'sis.title': "Alguns sistemas que desenvolvemos",
-    'sis.desc': "Cada um nasceu de um problema específico de um negócio. Onde havia informações de clientes, usamos dados de exemplo.",
+    'sis.desc': "A maioria nasceu de um problema específico de um negócio. Onde havia informações de clientes, usamos dados de exemplo.",
     'sis.a.l': "Testar o OrdenPro",
-    'sis.a.h': "Ordens de serviço e faturamento",
-    'sis.a.p1': "As ordens ficavam no papel e no WhatsApp. Algumas se perdiam e outras eram faturadas com atraso.",
-    'sis.a.p2': "Agora o técnico registra pelo celular, o cliente assina na tela e recebe o comprovante. A fatura da AFIP sai do mesmo sistema.",
+    'sis.a.h': "Ordens e faturamento",
+    'sis.a.p1': "O técnico registra a ordem pelo celular, o cliente assina na tela e a fatura da AFIP sai do mesmo sistema.",
     'sis.b.h': "Loja online",
-    'sis.b.p1': "O cliente escolhe, monta o carrinho e paga com Mercado Pago. O dono altera preços e estoque sozinho e vê o que vende e o que não vende.",
-    'sis.c.l': "Testar a demo de uma barbearia",
+    'sis.b.p1': "O cliente escolhe, monta o carrinho e paga com Mercado Pago. O dono altera preços e estoque e vê o que vende.",
+    'sis.c.l': "Testar a demo de agendamento",
     'sis.c.h': "Agendamento online",
-    'sis.c.p1': "O cliente agenda sozinho e o negócio vê a agenda do dia, os pagamentos e quem precisa de lembrete.",
+    'sis.c.p1': "O cliente agenda sozinho, sem ligar. O negócio vê a agenda do dia, os pagamentos e quem precisa de lembrete.",
     'sis.d.h': "Controle de ponto",
-    'sis.d.p1': "Cada funcionário marca pelo telefone, na fábrica ou na obra. No escritório veem quem chegou, onde está e quantas horas cada projeto leva.",
+    'sis.d.p1': "Cada funcionário marca pelo telefone. No escritório veem quem chegou, onde está e quantas horas leva cada projeto.",
     'sis.e.l': "Abrir o painel de exemplo",
     'sis.e.h': "Pedidos e entregas",
-    'sis.e.p1': "Do pedido à entrega: o que preparar, qual veículo leva e como estão as vendas do mês.",
+    'sis.e.p1': "Do pedido à entrega: o que preparar, qual veículo leva, por onde anda e como estão as vendas do mês.",
+    'sis.b.l': "Consultar sobre uma loja",
+    'sis.d.l': "Ver como funciona",
+    'sis.h.h': "Festas e eventos",
+    'sis.h.p1': "Os convidados confirmam pelo convite e escolhem o menu. Na porta o QR mostra quantos entram e qual é a mesa.",
+    'sis.h.l': "Testar a demo de eventos",
     'sis.f.h': "Também desenvolvemos",
     'sis.f.p1': "Um app para organizar uma festa de padroeira, com cobranças e recepção das pessoas.",
     'sis.f.p2': "Um painel web conectado a um CLP, para ver e operar equipamentos da fábrica pelo navegador.",
