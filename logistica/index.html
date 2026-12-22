@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sistema de logística: depósito, pedidos, flota y entregas | JV Systems</title>
+<meta name="description" content="Probá la demo: ingreso de mercadería, stock por ubicación, pedidos, carga de camiones, reparto con firma y seguimiento por lote." />
+<link rel="canonical" href="https://jvsystems.com.ar/logistica/" />
+<meta name="theme-color" content="#0b1019" />
+<link rel="icon" type="image/png" href="../jvs-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+<style>
+  :root { --tinta:#141a24; --gris:#4a5465; --linea:#d9dee6; --suave:#eceff3; --ambar:#f59e0b; --ok:#14683c; --alerta:#9a5200; --mal:#b3261e; --azul:#1d4f91; --margen:max(1.25rem, calc((100vw - 1240px) / 2)); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', system-ui, sans-serif; color: var(--tinta); background: #f2f4f7; line-height: 1.5; }
+  button, input, select { font: inherit; color: inherit; } button { cursor: pointer; }
+  :is(a, button, input, select, canvas):focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  .barra { position: sticky; top: 0; z-index: 5; background: #0b1019; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: .6rem 1.5rem; padding: .7rem var(--margen); flex-wrap: wrap; }
+  .barra a { color: #fff; text-decoration: none; font-weight: 700; display: flex; align-items: center; gap: .55rem; }
+  .barra img { width: 30px; height: 30px; }
+  .vistas { display: flex; gap: .2rem; overflow-x: auto; scrollbar-width: none; }
+  .vistas button { background: none; border: 0; color: #b7c0ce; padding: .55rem .85rem; border-radius: 8px; font-weight: 600; min-height: 44px; white-space: nowrap; }
+  .vistas button[aria-selected="true"] { background: #fff; color: var(--tinta); }
+  main { padding: 2rem var(--margen) 4rem; min-height: 78vh; }
+  .cab { display: flex; justify-content: space-between; align-items: flex-end; gap: .8rem 1.5rem; flex-wrap: wrap; margin-bottom: 1.3rem; }
+  h2 { font-size: 1.7rem; letter-spacing: -.02em; line-height: 1.2; } .cab p, .nota { color: var(--gris); }
+  h3 { font-size: 1.1rem; margin-bottom: .8rem; }
+  .caja { background: #fff; border: 1px solid var(--linea); border-radius: 10px; padding: 1.2rem 1.3rem; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 1.4rem; align-items: start; } .cols > div:not(.caja) { display: grid; gap: 1.4rem; }
+  .pasos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: #fff; border: 1px solid var(--linea); border-radius: 10px; overflow: hidden; margin-bottom: 1.4rem; }
+  .pasos button { background: none; border: 0; text-align: left; padding: 1rem 1.2rem; } .pasos button + button { border-left: 1px solid var(--linea); } .pasos button:hover { background: #f7f8fa; }
+  .pasos b { display: block; font-size: 2rem; line-height: 1.15; font-variant-numeric: tabular-nums; } .pasos strong { display: block; } .pasos span { color: var(--gris); }
+  table { width: 100%; border-collapse: collapse; } th { text-align: left; font-weight: 600; color: var(--gris); font-size: .92rem; padding: .5rem .5rem .5rem 0; border-bottom: 1px solid var(--linea); }
+  td { padding: .7rem .6rem .7rem 0; border-bottom: 1px solid var(--suave); vertical-align: middle; } tr:last-child td { border-bottom: 0; } td small { display: block; color: var(--gris); font-size: .9rem; } .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .est { font-weight: 600; } .c-ok { color: var(--ok); } .c-al { color: var(--alerta); } .c-mal { color: var(--mal); } .c-az { color: var(--azul); }
+  .boton { border: 0; border-radius: 8px; background: var(--ambar); color: #0b1019; font-weight: 600; padding: .75rem 1.2rem; min-height: 46px; text-decoration: none; display: inline-block; } .boton:hover { background: #fbb034; } .boton:disabled { background: #dde1e7; color: #5b6575; cursor: not-allowed; }
+  .chico { background: #fff; border: 1px solid #aab3c0; border-radius: 7px; padding: .4rem .75rem; font-weight: 600; min-height: 42px; white-space: nowrap; } .chico:hover { background: #eef1f5; }
+  .linkb { background: none; border: 0; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; padding: .5rem 0; }
+  label { display: block; font-weight: 600; margin-bottom: .3rem; } .campo { margin-bottom: 1rem; } .par { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+  input:not([type=checkbox]), select { width: 100%; min-height: 46px; padding: .55rem .75rem; border: 1px solid #aab3c0; border-radius: 8px; background: #fff; }
+  .lista { list-style: none; } .lista li { padding: .6rem 0; border-bottom: 1px solid var(--suave); display: flex; justify-content: space-between; gap: 1rem; align-items: center; } .lista li:last-child { border: 0; } .lista time { color: var(--gris); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .aviso { border-radius: 8px; padding: .8rem 1rem; margin-bottom: 1.2rem; font-weight: 600; background: #dff1e6; color: #0d4a2a; } .aviso.mal { background: #fbe2e0; color: #7d1a14; }
+  .rack { display: grid; grid-template-columns: 1.4rem repeat(6, minmax(0, 1fr)); gap: .4rem; align-items: stretch; } .rack + .rack { margin-top: .4rem; } .rack > b { align-self: center; }
+  .hueco { border: 1px dashed #aab3c0; border-radius: 6px; background: none; min-height: 62px; padding: .4rem .5rem; text-align: left; font-size: .88rem; line-height: 1.3; overflow: hidden; color: var(--gris); } .hueco.lleno { border: 0; background: #dbe6f4; color: #12315a; } .hueco.vence { background: #ffe0a8; color: #5c3200; } .hueco.sel { box-shadow: 0 0 0 3px var(--tinta); } .hueco b { display: block; }
+  .carga { height: 14px; background: var(--suave); border-radius: 7px; overflow: hidden; margin: .4rem 0 .5rem; } .carga i { display: block; height: 100%; background: var(--azul); } .carga.pasa i { background: var(--mal); }
+  .elige { display: flex; gap: .8rem; align-items: center; padding: .7rem 0; border-bottom: 1px solid var(--suave); font-weight: 400; margin: 0; cursor: pointer; } .elige input { width: 22px; height: 22px; accent-color: var(--azul); flex-shrink: 0; } .elige span { flex: 1; } .elige small { display: block; color: var(--gris); font-size: .9rem; }
+  .viaje + .viaje { border-top: 1px solid var(--linea); margin-top: 1.1rem; padding-top: 1.1rem; } .viaje header { display: flex; justify-content: space-between; gap: 1rem; align-items: center; flex-wrap: wrap; }
+  .tel { max-width: 440px; margin: 0 auto; } .tel .caja + .caja { margin-top: 1rem; } .firma { width: 100%; height: 150px; border: 1px solid #aab3c0; border-radius: 8px; touch-action: none; background: #fff; display: block; }
+  .linea { list-style: none; border-left: 3px solid var(--azul); margin-left: .4rem; } .linea li { padding: 0 0 1.2rem 1.3rem; position: relative; } .linea li::before { content: ''; position: absolute; left: -8px; top: .4rem; width: 13px; height: 13px; border-radius: 50%; background: var(--azul); } .linea li:last-child { padding-bottom: 0; } .linea small { display: block; color: var(--gris); font-size: .95rem; }
+  .cierre { background: #0b1019; color: #fff; padding: 3.2rem var(--margen); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.5rem 4rem; } .cierre h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); } .cierre p { color: #c3cbd7; font-size: 1.08rem; margin-bottom: 1.2rem; max-width: 42rem; }
+  @media (max-width: 900px) {
+    .cols, .cierre { grid-template-columns: minmax(0, 1fr); } .barra { padding: .6rem 1rem; } .vistas { width: 100%; } main { padding-top: 1.5rem; }
+    .pasos { grid-template-columns: 1fr 1fr; } .pasos button + button { border-left: 0; } .pasos button { border-bottom: 1px solid var(--linea); } .pasos button:nth-child(even) { border-left: 1px solid var(--linea); } .pasos button:last-child { grid-column: 1 / -1; border-bottom: 0; }
+    .rack { grid-template-columns: 1.2rem repeat(3, minmax(0, 1fr)); } .rack > b { grid-row: span 2; }
+  }
+  @media (max-width: 560px) {
+    .t thead { display: none; } .t tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem .8rem; padding: .8rem 0; border-bottom: 1px solid var(--suave); } .t td { border: 0; padding: 0; } .t td:nth-child(even) { text-align: right; }
+  }
+</style>
+</head>
+<body>
+<header class="barra">
+  <a href="../"><img src="../jvs-icon.png" alt="" />JV Systems</a>
+  <div class="vistas" role="tablist" aria-label="Partes del sistema" id="vistas"></div>
+</header>
+<main><div id="aviso" role="status" aria-live="polite"></div><div id="vista"></div></main>
+<section class="cierre">
+  <h2>¿Tenés un depósito o una flota?</h2>
+  <div><p>Lo armamos según cómo trabajan ustedes: con sus productos, sus camiones y sus recorridos. Se puede empezar por una parte, como el depósito o el reparto, y sumar el resto después. Esta demo guarda todo solo en tu navegador: no se envía ningún dato.</p>
+  <a class="boton" target="_blank" rel="noopener" href="https://wa.me/543434728484?text=Hola%2C%20vi%20la%20demo%20de%20log%C3%ADstica%20y%20quer%C3%ADa%20consultar%20para%20mi%20empresa.">Consultar por WhatsApp</a></div>
+</section>
+<script>
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CLAVE = 'jvs-logistica-demo-1', DIA = 864e5;
+const PROD = { YER: ['Yerba 1 kg, caja x10', 11, 40], ACE: ['Aceite 1,5 l, caja x8', 13, 30], AZU: ['Azúcar 1 kg, fardo x10', 10, 40], FID: ['Fideos 500 g, caja x20', 11, 30], LEC: ['Leche 1 l, caja x12', 13, 50], GAL: ['Galletitas, caja x24', 6, 25] };
+const CAMION = { C1: ['Camión 01', 3500, 'Ramiro Paz'], C2: ['Camión 02', 1500, 'Elena Duarte'], C3: ['Utilitario 03', 600, 'Iván Costa'] };
+const UBIC = ['A', 'B', 'C'].flatMap(f => [1, 2, 3, 4, 5, 6].map(n => f + n));
+const nom = p => PROD[p][0], fecha = t => new Date(t).toLocaleDateString('es-AR', { day: 'numeric', month: 'numeric', year: 'numeric' });
+const cuando = t => new Date(t).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+const kilos = p => p.items.reduce((a, i) => a + i.c * PROD[i.p][1], 0), kg = n => n.toLocaleString('es-AR') + ' kg', bultos = n => n === 1 ? '1 bulto' : n + ' bultos';
+
+function ejemplo() {
+  const h = Date.now(), L = (lote, p, c, ini, ub, v, d) => ({ lote, p, c, ini, ub, vence: h + v * DIA, t: h - d * DIA });
+  const P = (id, cli, loc, estado, items, extra) => ({ id, cli, loc, estado, items: items.map(([p, c]) => ({ p, c })), lotes: [], t: h - 5 * 36e5, ...extra });
+  const D = { n: { lote: 1009, ped: 508, via: 72 }, lotes: [L('L1001','YER',64,80,'A1',240,9), L('L1002','ACE',48,60,'A2',300,8), L('L1003','LEC',22,60,'A4',12,7), L('L1004','LEC',60,60,'A5',70,2), L('L1005','AZU',18,50,'B1',400,8), L('L1006','FID',55,70,'B3',365,6), L('L1007','GAL',40,40,'C2',150,3)],
+    pedidos: [ P('P507','Almacén Doña Rosa','Villa Norte','nuevo',[['YER',6],['LEC',8]]), P('P506','Autoservicio El Puente','San Marcos','nuevo',[['AZU',24],['ACE',6]]), P('P505','Kiosco La Esquina','Centro','nuevo',[['GAL',5]]),
+      P('P504','Súper Los Tilos','Villa Norte','preparado',[['FID',15],['YER',10]],{ lotes: [{ lote:'L1006', p:'FID', c:15 },{ lote:'L1001', p:'YER', c:10 }] }), P('P503','Despensa Marta','Puerto Viejo','preparado',[['LEC',18]],{ lotes: [{ lote:'L1003', p:'LEC', c:18 }] }),
+      P('P502','Comedor Las Flores','Centro','viaje',[['LEC',20],['ACE',12]],{ via:'V71', lotes: [{ lote:'L1003', p:'LEC', c:20 },{ lote:'L1002', p:'ACE', c:12 }] }), P('P501','Mercadito Sur','Barrio Sur','entregado',[['YER',6],['AZU',32]],{ via:'V71', recibe:'Nora Gil', fin: h - 36e5, lotes: [{ lote:'L1001', p:'YER', c:6 },{ lote:'L1005', p:'AZU', c:32 }] }) ],
+    viajes: [{ id: 'V71', cam: 'C2', peds: ['P501', 'P502'], estado: 'ruta', t: h - 2 * 36e5 }], mov: [] };
+  const m = (t, tx, ped, lotes) => D.mov.push({ t, tx, ped, lotes });
+  D.lotes.forEach(l => m(l.t, `Ingresaron ${l.ini} bultos de ${nom(l.p)} a ${l.ub}`, '', [l.lote]));
+  D.pedidos.forEach(p => { m(p.t, `Pedido de ${p.cli}`, p.id, []); if (p.lotes.length) m(p.t + 36e5, `Se preparó el pedido de ${p.cli}`, p.id, p.lotes.map(x => x.lote)); if (p.via) m(h - 2 * 36e5, `Salió a reparto en ${CAMION.C2[0]} con ${CAMION.C2[2]}`, p.id, p.lotes.map(x => x.lote)); if (p.fin) m(p.fin, `Entregado a ${p.cli}. Recibió ${p.recibe}`, p.id, p.lotes.map(x => x.lote)); });
+  D.mov.sort((a, b) => b.t - a.t);
+  return D;
+}
+let D; try { D = JSON.parse(localStorage.getItem(CLAVE)); } catch (e) {} if (!D || !D.lotes) D = ejemplo();
+const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(D)); } catch (e) {} };
+const mov = (tx, ped = '', lotes = []) => { D.mov.unshift({ t: Date.now(), tx, ped, lotes }); };
+const stock = p => D.lotes.filter(l => l.p === p).reduce((a, l) => a + l.c, 0), en = e => D.pedidos.filter(p => p.estado === e), ped = id => D.pedidos.find(p => p.id === id);
+const faltan = p => p.items.filter(i => stock(i.p) < i.c).map(i => ({ ...i, f: i.c - stock(i.p) }));
+const items = p => p.items.map(i => `${i.c} de ${esc(nom(i.p).split(', ')[0])}`).join(', ');
+const libre = () => UBIC.find(u => !D.lotes.some(l => l.ub === u && l.c > 0));
+const avisar = (t, mal) => { $('aviso').innerHTML = t ? `<div class="aviso${mal ? ' mal' : ''}">${esc(t)}</div>` : ''; };
+const opts = (o, f, sel) => Object.keys(o).map(k => `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(f(k))}</option>`).join('');
+const cab = (t, d, x = '') => `<div class="cab"><div><h2>${t}</h2><p>${d}</p></div>${x}</div>`;
+const EST = { nuevo: ['Para preparar', 'c-al'], preparado: ['Preparado', 'c-az'], viaje: ['En camino', 'c-az'], entregado: ['Entregado', 'c-ok'] };
+
+let hueco = '', cam = 'C1', marcados = new Set(), busca = 'P501', entrega = '';
+const V = {
+  Resumen() {
+    const al = [];
+    D.pedidos.filter(p => p.estado === 'nuevo').forEach(p => faltan(p).forEach(f => al.push(['c-mal', `Al pedido ${p.id} le faltan ${bultos(f.f)} de ${nom(f.p).split(', ')[0]}`, 'Ingreso'])));
+    Object.keys(PROD).forEach(p => { if (stock(p) < PROD[p][2]) al.push(['c-al', `Queda poco ${nom(p).split(', ')[0]}: ${bultos(stock(p))}`, 'Ingreso']); });
+    D.lotes.filter(l => l.c > 0 && l.vence - Date.now() < 20 * DIA).forEach(l => al.push(['c-al', `${nom(l.p).split(', ')[0]} en ${l.ub} vence el ${fecha(l.vence)}`, 'Depósito']));
+    const pas = [['Depósito', D.lotes.reduce((a, l) => a + l.c, 0), 'En depósito', 'bultos'], ['Pedidos', en('nuevo').length, 'Para preparar', 'pedidos'], ['Viajes', en('preparado').length, 'Para cargar', 'pedidos'], ['Chofer', en('viaje').length, 'En camino', 'pedidos'], ['Seguimiento', en('entregado').length, 'Entregados', 'pedidos']];
+    return cab('Hoy en la distribuidora', 'Una empresa de ejemplo. Todo lo que hagas acá mueve el resto del sistema.', '<button class="linkb" data-a="reset">Reiniciar la demo</button>') +
+      `<div class="pasos">${pas.map(([v, n, t, u]) => `<button data-v="${v}"><strong>${t}</strong><b>${n}</b><span>${n === 1 ? u.slice(0, -1) : u}</span></button>`).join('')}</div>
+      <div class="cols"><div class="caja"><h3>Últimos movimientos</h3><ul class="lista">${D.mov.slice(0, 8).map(m => `<li><span>${esc(m.tx)}</span><time>${cuando(m.t)}</time></li>`).join('')}</ul></div>
+      <div class="caja"><h3>Para resolver</h3><ul class="lista">${al.map(([c, t, v]) => `<li><span class="est ${c}">${esc(t)}</span><button class="chico" data-v="${v}">Ver</button></li>`).join('') || '<li>No hay nada pendiente.</li>'}</ul></div></div>`;
+  },
+  Ingreso() {
+    const u = libre();
+    return cab('Ingreso de mercadería', 'Al guardar se suma al stock y queda con su lote y su lugar.') +
+      `<div class="cols"><div class="caja"><h3>Últimos ingresos</h3><table class="t"><thead><tr><th>Producto</th><th class="num">Bultos</th><th>Lugar</th><th>Vence</th></tr></thead><tbody>${[...D.lotes].sort((a, b) => b.t - a.t).slice(0, 8).map(l => `<tr><td>${esc(nom(l.p))}<small>Lote ${esc(l.lote)}, ${cuando(l.t)}</small></td><td class="num">${l.ini}</td><td>${l.ub}</td><td>${fecha(l.vence)}</td></tr>`).join('')}</tbody></table></div>
+      <form class="caja" data-f="ingreso"><h3>Cargar un ingreso</h3><div class="campo"><label for="ip">Producto</label><select id="ip">${opts(PROD, nom, 'AZU')}</select></div>
+      <div class="par"><div class="campo"><label for="ic">Bultos</label><input id="ic" type="number" min="1" max="500" value="50" required /></div><div class="campo"><label for="iu">Lugar</label><select id="iu">${UBIC.filter(x => !D.lotes.some(l => l.ub === x && l.c > 0)).map(x => `<option>${x}</option>`).join('')}</select></div></div>
+      <div class="campo"><label for="iv">Vencimiento</label><input id="iv" type="date" required min="${new Date().toLocaleDateString('sv')}" value="${new Date(Date.now() + 365 * DIA).toLocaleDateString('sv')}" /></div>
+      <button class="boton"${u ? '' : ' disabled'}>${u ? 'Guardar ingreso' : 'El depósito está lleno'}</button></form></div>`;
+  },
+  Depósito() {
+    const l = D.lotes.find(x => x.ub === hueco && x.c > 0);
+    return cab('Depósito', 'Tocá un lugar para ver qué hay. En amarillo, lo que vence en menos de 20 días.') +
+      `<div class="cols"><div><div class="caja">${['A', 'B', 'C'].map(f => `<div class="rack"><b>${f}</b>${UBIC.filter(u => u[0] === f).map(u => { const x = D.lotes.find(y => y.ub === u && y.c > 0); return `<button class="hueco${x ? ' lleno' : ''}${x && x.vence - Date.now() < 20 * DIA ? ' vence' : ''}${u === hueco ? ' sel' : ''}" data-u="${u}" aria-pressed="${u === hueco}"><b>${u}</b>${x ? `${esc(nom(x.p).split(/,? /)[0])}<br>${x.c}` : 'Libre'}</button>`; }).join('')}</div>`).join('')}</div>
+      <div class="caja" aria-live="polite">${l ? `<h3>${l.ub}: ${esc(nom(l.p))}</h3><p>Quedan ${l.c} de ${l.ini} bultos. Lote ${esc(l.lote)}, vence el ${fecha(l.vence)}.</p><button class="linkb" data-s="${esc(l.lote)}">Ver el recorrido de este lote</button>` : `<p class="nota">${hueco ? hueco + ' está libre.' : 'Elegí un lugar del depósito.'}</p>`}</div></div>
+      <div class="caja"><h3>Stock por producto</h3><table><thead><tr><th>Producto</th><th class="num">Hay</th><th class="num">Mínimo</th></tr></thead><tbody>${Object.keys(PROD).map(p => `<tr><td>${esc(nom(p))}</td><td class="num est ${stock(p) < PROD[p][2] ? 'c-al' : ''}">${stock(p)}</td><td class="num">${PROD[p][2]}</td></tr>`).join('')}</tbody></table></div></div>`;
+  },
+  Pedidos() {
+    return cab('Pedidos', 'Al preparar, el sistema toma primero lo que vence antes.') +
+      `<div class="cols"><div class="caja"><table class="t"><thead><tr><th>Cliente</th><th>Estado</th><th>Peso</th><th></th></tr></thead><tbody>${D.pedidos.map(p => { const f = p.estado === 'nuevo' ? faltan(p) : []; return `<tr><td>${esc(p.cli)}<small>${p.id}, ${esc(p.loc)}. ${items(p)}</small>${p.nota ? `<small class="c-al">${esc(p.nota)}</small>` : ''}</td><td><span class="est ${f.length ? 'c-mal' : EST[p.estado][1]}">${f.length ? 'Falta stock' : EST[p.estado][0]}</span></td><td>${kg(kilos(p))}</td><td>${p.estado === 'nuevo' ? (f.length ? '<button class="chico" data-v="Ingreso">Reponer</button>' : `<button class="chico" data-a="preparar" data-id="${p.id}">Preparar</button>`) : `<button class="chico" data-s="${p.id}">Seguir</button>`}</td></tr>`; }).join('')}</tbody></table></div>
+      <form class="caja" data-f="pedido"><h3>Pedido nuevo</h3><div class="campo"><label for="pc">Cliente</label><input id="pc" maxlength="50" required autocomplete="off" /></div><div class="campo"><label for="pl">Zona</label><input id="pl" maxlength="40" required autocomplete="off" /></div>
+      <div class="par"><div class="campo"><label for="pp">Producto</label><select id="pp">${opts(PROD, nom)}</select></div><div class="campo"><label for="pn">Bultos</label><input id="pn" type="number" min="1" max="300" value="10" required /></div></div><button class="boton">Cargar pedido</button></form></div>`;
+  },
+  Viajes() {
+    const l = en('preparado'); marcados = new Set([...marcados].filter(i => l.some(p => p.id === i)));
+    const libres = Object.keys(CAMION).filter(c => !D.viajes.some(v => v.cam === c && v.estado === 'ruta')); if (!libres.includes(cam)) cam = libres[0] || '';
+    const w = [...marcados].reduce((a, i) => a + kilos(ped(i)), 0), max = cam ? CAMION[cam][1] : 0, pasa = w > max;
+    return cab('Viajes y flota', 'Elegí el camión y qué pedidos lleva. El sistema controla el peso.') +
+      `<div class="cols"><div class="caja"><h3>Armar un viaje</h3>${cam ? `<div class="campo"><label for="vc">Camión</label><select id="vc">${libres.map(c => `<option value="${c}"${c === cam ? ' selected' : ''}>${CAMION[c][0]}, ${CAMION[c][2]}, hasta ${kg(CAMION[c][1])}</option>`).join('')}</select></div>
+      ${l.map(p => `<label class="elige"><input type="checkbox" value="${p.id}"${marcados.has(p.id) ? ' checked' : ''} /><span>${esc(p.cli)}<small>${esc(p.loc)}. ${items(p)}</small></span><b>${kg(kilos(p))}</b></label>`).join('') || '<p class="nota">No hay pedidos preparados. Preparalos desde Pedidos.</p>'}
+      <div style="margin:1.2rem 0"><b>${kg(w)}</b> de ${kg(max)}<div class="carga${pasa ? ' pasa' : ''}"><i style="width:${Math.min(100, max ? w / max * 100 : 0)}%"></i></div>${pasa ? '<span class="est c-mal">Se pasa del peso. Sacá un pedido o cambiá de camión.</span>' : ''}</div>
+      <button class="boton" data-a="salir"${!w || pasa ? ' disabled' : ''}>Cargar y salir</button>` : '<p class="nota">Todos los camiones están en la calle.</p>'}</div>
+      <div class="caja"><h3>Flota</h3>${Object.keys(CAMION).map(c => { const v = D.viajes.find(x => x.cam === c && x.estado === 'ruta'), n = v ? v.peds.filter(i => ped(i).via === v.id && ped(i).estado === 'entregado').length : 0; return `<div class="viaje"><header><b>${CAMION[c][0]}</b><span class="est ${v ? 'c-az' : 'c-ok'}">${v ? 'En la calle' : 'Disponible'}</span></header><p class="nota">${CAMION[c][2]}, ${kg(CAMION[c][1])}</p>${v ? `<p>${n} de ${v.peds.length} entregas hechas</p><button class="linkb" data-v="Chofer">Ver lo que ve el chofer</button>` : ''}</div>`; }).join('')}</div></div>`;
+  },
+  Chofer() {
+    const vs = D.viajes.filter(v => v.estado === 'ruta');
+    return `<div class="tel">${cab('Reparto', 'Esta pantalla la usa el chofer en su celular.')}${vs.map(v => `<div class="caja"><h3>${CAMION[v.cam][0]}, ${CAMION[v.cam][2]}</h3><ul class="lista">${v.peds.map(i => { const p = ped(i), ok = p.estado === 'entregado'; return `<li><span><b>${esc(p.cli)}</b><br><span class="nota">${esc(p.loc)}. ${items(p)}</span></span>${ok ? '<span class="est c-ok">Entregado</span>' : `<button class="chico" data-e="${p.id}">Entregar</button>`}</li>`; }).join('')}</ul></div>`).join('') || '<div class="caja"><p>No hay viajes en la calle.</p><button class="linkb" data-v="Viajes">Armar un viaje</button></div>'}
+      ${entrega ? `<form class="caja" data-f="entregar"><h3>Entregar a ${esc(ped(entrega).cli)}</h3><div class="campo"><label for="er">¿Quién recibe?</label><input id="er" maxlength="50" required autocomplete="off" /></div><div class="campo"><label for="firma">Firma</label><canvas class="firma" id="firma" width="800" height="300"></canvas></div><button class="boton">Confirmar entrega</button> <button type="button" class="linkb" data-a="volver" style="display:block;margin-top:.6rem">No se pudo entregar</button></form>` : ''}</div>`;
+  },
+  Seguimiento() {
+    const q = busca.trim().toUpperCase(), p = ped(q), l = D.lotes.find(x => x.lote === q);
+    const ms = D.mov.filter(m => p ? m.ped === q : l ? m.lotes.includes(q) : false).sort((a, b) => a.t - b.t);
+    return cab('Seguimiento', 'Buscá un pedido, por ejemplo P501, o un lote, por ejemplo L1003.') +
+      `<div class="cols"><div class="caja">${p || l ? `<h3>${p ? `Pedido ${p.id}, ${esc(p.cli)}` : `Lote ${l.lote}, ${esc(nom(l.p))}`}</h3><p class="nota" style="margin-bottom:1.2rem">${p ? `${items(p)}. ${EST[p.estado][0]}.` : `Quedan ${l.c} de ${l.ini} bultos en ${l.ub}.`}</p><ol class="linea">${ms.map(m => `<li>${esc(m.tx)}<small>${cuando(m.t)}${p && m.lotes.length ? '. Lotes ' + m.lotes.map(esc).join(', ') : ''}</small></li>`).join('')}</ol>` : '<p>No encontramos ese número.</p>'}</div>
+      <div><form class="caja" data-f="buscar"><div class="campo"><label for="sq">Pedido o lote</label><input id="sq" value="${esc(busca)}" autocomplete="off" /></div><button class="boton">Buscar</button></form>
+      ${l ? `<div class="caja"><h3>Clientes que recibieron este lote</h3><ul class="lista">${D.pedidos.filter(x => x.estado === 'entregado' && x.lotes.some(y => y.lote === q)).map(x => `<li><span>${esc(x.cli)}</span><b>${bultos(x.lotes.filter(y => y.lote === q).reduce((a, y) => a + y.c, 0))}</b></li>`).join('') || '<li>Todavía ninguno.</li>'}</ul></div>` : ''}</div></div>`;
+  }
+};
+let actual = 'Resumen';
+$('vistas').innerHTML = Object.keys(V).map(v => `<button role="tab" data-v="${v}">${v}</button>`).join('');
+function pintar() {
+  $('vista').innerHTML = V[actual]();
+  document.querySelectorAll('#vistas button').forEach(b => { const s = b.dataset.v === actual; b.setAttribute('aria-selected', s); if (s) b.parentNode.scrollLeft = b.offsetLeft - b.parentNode.offsetLeft - 60; });
+  if ($('firma')) firmar($('firma'));
+}
+function ir(v) { actual = v; entrega = ''; avisar(''); pintar(); scrollTo(0, 0); }
+function listo(t, mal) { guardar(); pintar(); avisar(t, mal); if ($('aviso').getBoundingClientRect().top < 60) scrollTo(0, 0); }
+let trazos = 0;
+function firmar(c) {
+  const x = c.getContext('2d'); x.lineWidth = 5; x.lineCap = 'round'; x.strokeStyle = '#141a24'; let on = false; trazos = 0;
+  const pt = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
+  c.onpointerdown = e => { on = true; c.setPointerCapture(e.pointerId); x.beginPath(); x.moveTo(...pt(e)); }; c.onpointermove = e => { if (on) { trazos++; x.lineTo(...pt(e)); x.stroke(); } }; c.onpointerup = c.onpointercancel = () => on = false;
+}
+const cerrar = id => { const v = D.viajes.find(x => x.id === id); if (v.peds.every(i => ped(i).estado === 'entregado')) v.estado = 'cerrado'; };
+const A = {
+  reset() { D = ejemplo(); marcados.clear(); hueco = entrega = ''; busca = 'P501'; listo('La demo volvió al principio.'); },
+  preparar(id) {
+    const p = ped(id); if (p.estado !== 'nuevo' || faltan(p).length) return;
+    p.lotes = []; p.nota = '';
+    p.items.forEach(i => { let r = i.c; D.lotes.filter(l => l.p === i.p && l.c > 0).sort((a, b) => a.vence - b.vence).forEach(l => { const n = Math.min(r, l.c); if (n) { l.c -= n; r -= n; p.lotes.push({ lote: l.lote, p: i.p, c: n, ub: l.ub }); } }); });
+    p.estado = 'preparado'; mov(`Se preparó el pedido de ${p.cli}`, id, p.lotes.map(x => x.lote));
+    listo(`${p.id} preparado. Retirar: ${p.lotes.map(x => `${x.c} de ${x.ub}`).join(', ')}.`);
+  },
+  salir() {
+    const ids = [...marcados]; if (!ids.length || !cam || ids.reduce((a, i) => a + kilos(ped(i)), 0) > CAMION[cam][1]) return;
+    const v = { id: 'V' + D.n.via++, cam, peds: ids, estado: 'ruta', t: Date.now() }; D.viajes.push(v);
+    ids.forEach(i => { const p = ped(i); p.estado = 'viaje'; p.via = v.id; mov(`Salió a reparto en ${CAMION[v.cam][0]} con ${CAMION[v.cam][2]}`, i, p.lotes.map(x => x.lote)); });
+    marcados.clear(); listo(`${CAMION[v.cam][0]} salió con ${ids.length === 1 ? '1 pedido' : ids.length + ' pedidos'}.`);
+  },
+  volver() {
+    const p = ped(entrega), v = D.viajes.find(x => x.id === p.via), lot = p.lotes.map(x => x.lote);
+    // La mercadería vuelve a su lote; si el lugar ya lo ocupa otro, va al primero libre
+    p.lotes.forEach(x => { const l = D.lotes.find(y => y.lote === x.lote); if (!l.c && D.lotes.some(y => y !== l && y.ub === l.ub && y.c > 0)) l.ub = libre() || l.ub; l.c += x.c; });
+    v.peds = v.peds.filter(i => i !== p.id); if (!v.peds.length) v.estado = 'cerrado'; else cerrar(v.id);
+    Object.assign(p, { estado: 'nuevo', via: '', lotes: [], nota: 'Volvió sin entregar' }); mov(`No se pudo entregar a ${p.cli}. La mercadería volvió al depósito`, p.id, lot); entrega = ''; listo('La mercadería volvió al stock y el pedido quedó para preparar de nuevo.');
+  }
+};
+const F = {
+  ingreso() {
+    const p = $('ip').value, c = Math.floor(+$('ic').value), ub = $('iu').value, v = new Date($('iv').value + 'T12:00'); if (!(c > 0) || !ub || isNaN(v)) return;
+    const lote = 'L' + ++D.n.lote; D.lotes.push({ lote, p, c, ini: c, ub, vence: +v, t: Date.now() }); mov(`Ingresaron ${bultos(c)} de ${nom(p)} a ${ub}`, '', [lote]); listo(`Guardado con el lote ${lote} en ${ub}.`);
+  },
+  pedido() {
+    const cli = $('pc').value.trim(), loc = $('pl').value.trim(), c = Math.floor(+$('pn').value); if (!cli || !loc || !(c > 0)) return avisar('Completá el cliente y la zona.', true);
+    const p = { id: 'P' + D.n.ped++, cli, loc, estado: 'nuevo', items: [{ p: $('pp').value, c }], lotes: [], t: Date.now() }; D.pedidos.unshift(p); mov(`Pedido de ${cli}`, p.id); listo(`Pedido ${p.id} cargado.`, false);
+  },
+  entregar() {
+    const r = $('er').value.trim(); if (!r) return avisar('Anotá quién recibe.', true); if (!trazos) return avisar('Falta la firma.', true);
+    const p = ped(entrega); Object.assign(p, { estado: 'entregado', recibe: r, fin: Date.now() }); mov(`Entregado a ${p.cli}. Recibió ${r}`, p.id, p.lotes.map(x => x.lote)); cerrar(p.via); entrega = ''; listo(`Entregado a ${p.cli}. En la oficina ya lo ven.`);
+  },
+  buscar() { busca = $('sq').value; pintar(); }
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.v) ir(d.v); else if (d.s) { busca = d.s; ir('Seguimiento'); } else if (d.u) { hueco = d.u; pintar(); document.querySelector('.hueco.sel').focus({ preventScroll: true }); } else if (d.e) { entrega = d.e; avisar(''); pintar(); $('er').focus(); } else if (d.a) A[d.a](d.id);
+});
+document.addEventListener('submit', e => { e.preventDefault(); F[e.target.dataset.f](); });
+document.addEventListener('change', e => { if (e.target.id === 'vc') { cam = e.target.value; pintar(); } else if (e.target.matches('.elige input')) { const v = e.target.value; marcados[e.target.checked ? 'add' : 'delete'](v); pintar(); document.querySelector(`.elige input[value="${v}"]`).focus({ preventScroll: true }); } });
+pintar();
+</script>
+</body>
+</html>
