@@ -1793,6 +1793,32 @@
     .header-branca-fb .fb-srl   { font-size: 8px !important;  letter-spacing: 1px !important; }
     .logo-area { min-width: 0; overflow: hidden; }
   }
+  /* barra de arriba: cada pestaña en un renglón y sin cortes */
+  #app-version-tag { display: none; }
+  .nav-tabs { gap: 2px; padding: 0 10px; min-width: 0; }
+  .nav-tab { white-space: nowrap; flex: none; padding: 0 13px; font-size: 13.5px; letter-spacing: 0; color: rgba(255,255,255,0.72); }
+  .header-actions { flex: none; padding: 0 14px; }
+  .header-actions button, #sync-status { white-space: nowrap; }
+  @media (min-width: 769px) and (max-width: 1420px) {
+    .header-branca-box { min-width: 0; padding: 0 20px; }
+    .header-user-name-text, #sync-status { display: none !important; }
+    .nav-tab { padding: 0 11px; }
+  }
+  @media (max-width: 1180px) {
+    #btn-instructivo { width: 34px; overflow: hidden; text-align: left; padding: 7px 8px 7px 9px !important; letter-spacing: 6px; }
+    .header-actions { padding: 0 8px; gap: 4px; }
+    #header-user-display { margin-left: 0 !important; }
+  }
+  @media (min-width: 769px) and (max-width: 1000px) {
+    .nav-tab { padding: 0 7px; font-size: 12.5px; }
+    .btn-logout { font-size: 0 !important; }
+  }
+  @media (max-width: 900px) { #btn-instructivo { display: none; } }
+  @media (min-width: 769px) and (max-width: 860px) { .nav-tab { padding: 0 5px; font-size: 12px; } .nav-tabs { padding: 0 4px; gap: 0; } .header-branca-box { padding: 0 12px; } }
+  #btn-refresh { background: rgba(255,255,255,0.12) !important; border: none !important; border-radius: 7px; }
+  @media (max-width: 768px) {
+    .form-tab { padding: 12px 2px !important; font-size: 11.5px !important; flex: 0 0 25% !important; text-align: center; } .form-tabs > :not(.form-tab) { flex: none; white-space: nowrap; }
+  }
   #splash-logo { background: transparent !important; }
 </style>
 </head>

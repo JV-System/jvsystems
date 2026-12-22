@@ -7,10 +7,10 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Segoe UI',system-ui,sans-serif;background:#13182a;color:#e2e8f0;width:1440px;overflow-x:hidden}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#13182a;color:#e2e8f0;width:100%;max-width:1440px;margin:0 auto;overflow-x:hidden}
 
 /* ── TOP BAR ── */
-.topbar{background:#0c1020;padding:.55rem 1.5rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.07);position:sticky;top:0;z-index:100}
+.topbar{background:#0c1020;padding:.55rem 1.5rem;display:flex;flex-wrap:wrap;gap:.45rem 1rem;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.07);position:sticky;top:0;z-index:100}
 .tb-logo{display:flex;align-items:center;gap:.6rem;flex-shrink:0}
 .tb-logo img{width:38px;height:38px;border-radius:8px}
 .tb-logo-txt{font-size:.82rem;font-weight:900;letter-spacing:.04em;color:#fff;line-height:1.1}
@@ -22,7 +22,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#13182a;color:#e2e8f
 .tb-tab:hover .tb-tab-icon{opacity:1}
 .tb-tab.active{background:rgba(245,158,11,.12);color:#f59e0b;border-bottom:2px solid #f59e0b;border-radius:8px 8px 0 0}
 .tb-tab.active .tb-tab-icon{opacity:1}
-.tb-right{display:flex;align-items:center;gap:.6rem}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:.6rem}
 .tb-filter-btn{display:flex;align-items:center;gap:.4rem;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:8px;color:rgba(255,255,255,.7);font-size:.72rem;padding:.32rem .75rem;outline:none;cursor:pointer;transition:all .15s;font-family:inherit}
 .tb-filter-btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2)}
 .tb-filter-btn select{background:none;border:none;color:inherit;font-size:.72rem;outline:none;cursor:pointer;font-family:inherit}
@@ -260,7 +260,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#13182a;color:#e2e8f
 
 <!-- TOP BAR -->
 <div class="topbar">
-  <div style="display:flex;align-items:center;gap:0;overflow:hidden">
+  <div style="display:flex;align-items:center;gap:0;overflow:hidden;flex:1 1 100%">
     <div class="tb-logo">
       <img src="jvs-icon.png" alt="JV Systems" onerror="this.style.display='none'">
       <div class="tb-logo-txt">JV Systems<span>Soluciones Digitales</span></div>
@@ -2430,6 +2430,7 @@ function buildLineWithDates(id){
   svg+=`</svg>`;
   el.innerHTML=svg;
   // Leyenda
+  if(el.nextElementSibling)el.nextElementSibling.remove();
   el.insertAdjacentHTML('afterend',`<div style="display:flex;gap:.75rem;margin-top:.35rem;font-size:.62rem;color:rgba(255,255,255,.4)">
     <span style="display:flex;align-items:center;gap:.3rem"><span style="display:inline-block;width:10px;height:3px;background:${colors.amber};border-radius:2px"></span>Ventas reales</span>
     <span style="display:flex;align-items:center;gap:.3rem"><span style="display:inline-block;width:10px;height:3px;background:${colors.blue};border-radius:2px"></span>Objetivo diario</span>
@@ -2450,7 +2451,7 @@ function buildBarChartCanal(id){
   ];
   const max=canales[0].val;
   const total=canales.reduce((a,c)=>a+c.val,0);
-  el.style.height='auto';
+  el.style.height='auto';el.style.display='block';
   el.innerHTML=`
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.65rem">
       <span style="font-size:.62rem;color:rgba(255,255,255,.35)">Total: <strong style="color:white">${total.toLocaleString()}</strong> transacciones</span>
